@@ -4672,7 +4672,7 @@ if(!DB.kitComp) DB.kitComp={};
 function kcOf(p){ return DB.kitComp[p]; }
 function kSes(s){ const m=String(s||'').match(/\d+/); return m?+m[0]:0; }
 function kSesEnd(s){ const m=String(s||'').match(/\d+/g); return m?+m[m.length-1]:0; }
-function kAuto(k,it){ const per=it.per==null?1:+it.per, cls=Math.max(1,+k.cls||1), st=kSes(it.ses); return (!st||st<=(+k.ses||0))?per*cls:0; }
+function kAuto(k,it){ const per=it.per==null?1:+it.per, cls=Math.max(1,+k.cls||1), st=kSes(it.ses); return (!st||st<=(+k.ses||0))?(it.by==='stu'?per*(+k.n||0):per*cls):0; }   /* by:'stu' = 학생 수만큼(교구 단가표의 학생 수 기준 회차) */
 function kQty(k,it){ const v=k.q&&k.q[it.id]; return v!=null&&v!==''?+v:kAuto(k,it); }
 function kHas(p){ const c=kcOf(p); return !!(c&&c.items&&c.items.length); }
 function kitCost(k){ return kHas(k.prog)?kcOf(k.prog).items.reduce((s,it)=>s+kQty(k,it)*(+it.unit||0),0):(+k.cost||0); }
@@ -4680,6 +4680,24 @@ function kitUsed(){ return kitProgs().reduce((s,x)=>s+x.cost,0); }
 /* 교구비는 1학기 운영 프로그램만: 프로그램 메뉴 2027 1학기 목록 × 운영 데이터 연결 이름 */
 function kitProgs(){ return (DB.terms&&DB.terms['2027-1']||[]).map(catOf).filter(Boolean).map(c=>{ const p=plinkOf(c)||c.name, rows=DB.kit.filter(k=>k.prog===p); return {p,label:c.name,field:c.field,rows,cost:rows.reduce((a,k)=>a+kitCost(k),0)}; }).sort((a,b)=>b.cost-a.cost||a.label.localeCompare(b.label,'ko')); }
 const kitLabel=p=>(kitProgs().find(x=>x.p===p)||{}).label||p;
+/* 교구비를 운영 학급에서 자동으로(config ICAN_BIZ.kitOps, 방학집중형)
+   - 구성품: config ICAN_KIT(교구 단가표 · 운영 시트 「숮」 「둘」)를 넣음. 직접 만든 구성품은 덮어쓰지 않고, 단가표 ver가 바뀌면 단가표에서 온 것만 새로 넣음
+   - 학교 칸: 운영현황 학급마다 하나(학급 1 · 인원 · 차시는 운영현황 값). 학급이 없어지면 칸도 지움. 수량을 손으로 고친 값(q)은 남김 */
+const KIT_OPS=BIZ.kitOps===true, kitKey=c=>plinkOf(c)||c.name;
+function kitSeed(){ let ch=false;
+ CATALOG.forEach(c=>{ const p=kitKey(c); if(DB.kitComp[p]) return; const alt=[c.name,c.opName,c.alias].find(x=>x&&x!==p&&DB.kitComp[x]); if(alt){ DB.kitComp[p]=DB.kitComp[alt]; delete DB.kitComp[alt]; ch=true; } });   /* 운영 데이터 이름이 바뀌면 구성품도 따라 옮김 */
+ const K=window.ICAN_KIT; if(!K||!K.progs||DB.kitSeedVer===K.ver) return ch;
+ Object.entries(K.progs).forEach(([nm,v])=>{ const c=progOf({prog:nm}), p=c?kitKey(c):nm, cur=DB.kitComp[p];
+  if(cur&&cur.items&&cur.items.length&&cur.src!=='sheet') return;
+  DB.kitComp[p]={note:v.note||'',src:'sheet',items:v.items.map(([ses,name,unit,by],i)=>({id:'s'+i,ses,name,unit:+unit||0,per:1,by:by||''}))}; });
+ DB.kitSeedVer=K.ver; return true; }
+function kitOpsSync(){ if(!KIT_OPS) return false; let ch=kitSeed(); const seen=new Set(), O=mtOn()?DB.ops.filter(o=>o.match):DB.ops;
+ O.forEach(o=>{ const c=progOf(o); if(!c||o.no==null) return; const id='op'+o.no; seen.add(id);
+  const v={prog:kitKey(c),org:String(o.org||''),region:SHORT(regionOf(o.city))||'',cls:1,n:+o.n||0,ses:+o.ses||(o.dates||[]).length||0}, k=DB.kit.find(x=>x.id===id);
+  if(!k){ DB.kit.push({id,auto:'ops',note:'',...v}); ch=true; return; }
+  Object.entries(v).forEach(([a,b])=>{ if(k[a]!==b){ k[a]=b; ch=true; } }); });
+ for(let i=DB.kit.length-1;i>=0;i--){ const k=DB.kit[i]; if(k.auto==='ops'&&!seen.has(k.id)){ DB.kit.splice(i,1); ch=true; } }
+ return ch; }
 function kitField(p){ const k=kitProgs().find(x=>x.p===p); if(k&&k.field) return k.field; const o=DB.ops.find(x=>x.prog===p&&x.field); if(o) return o.field; const q=DB.programs.find(x=>x.name===p); return q&&q.hub||''; }
 
 /* ───────── 메뉴·라우팅 ───────── */
@@ -4875,7 +4893,8 @@ function progSpend(){ const out=new Map(), key=(k,p)=>k+'|'+p.no, get=(k,p)=>{ c
  const byP=new Map(); DB.ops.filter(o=>inF(o)).forEach(o=>{ const p=progOf(o); if(!p) return; const k=kindOf(o), x=get(k,p); x.cls++; x.bud+=budSum(p); const m=byP.get(p)||{}; m[k]=(m[k]||0)+1; byP.set(p,m); });
  const put=(p,f,a,done)=>{ const m=byP.get(p)||{[p.kind||'구분 미정']:1}, t=Object.values(m).reduce((u,v)=>u+v,0)||1; Object.entries(m).forEach(([k,c])=>{ const x=get(k,p), v=a*c/t; x[f]+=v; if(done) x.done+=v; else x.plan+=v; }); };
  const kb=DB.budget.find(b=>b.auto==='kit'), kDone=!!(kb&&kb.done);
- CATALOG.forEach(p=>{ const kk=plinkOf(p)||p.name, c=DB.kit.filter(k=>k.prog===kk).reduce((t,k)=>t+kitCost(k),0); if(c) put(p,'kit',c,kDone); });
+ const oBy=new Map(DB.ops.map(o=>['op'+o.no,o]));
+ CATALOG.forEach(p=>{ const kk=plinkOf(p)||p.name; let c=0; DB.kit.filter(k=>k.prog===kk).forEach(k=>{ const v=kitCost(k), o=k.auto==='ops'&&oBy.get(k.id); if(!v) return; if(o){ if(inF(o)){ const x=get(kindOf(o),p); x.kit+=v; if(kDone) x.done+=v; else x.plan+=v; } } else c+=v; }); if(c) put(p,'kit',c,kDone); });   /* 운영 학급에서 온 교구 칸은 그 학급 구분으로 */
  const names=CATALOG.map(p=>[p,nkey(p.name)]).filter(([,k])=>k.length>=3).sort((a,b)=>b[1].length-a[1].length);
  DB.budget.filter(b=>!b.auto).forEach(b=>{ const t=nkey(`${b.desc||''} ${b.note||''}`), hit=names.find(([,k])=>t.includes(k)); if(hit) put(hit[0],'etc',+b.amt||0,!!b.done); });
  return [...out.values()]; }
@@ -6323,6 +6342,7 @@ function pqRuleDlg(){ const R=DB.proc.rules;
  $('#dOk').onclick=()=>{ $$('[data-rt]').forEach(t=>R[t.dataset.rt]=[...new Set(t.value.split('\n').map(x=>x.trim()).filter(Boolean))]); save('필요 서류를 저장했어요'); closeDlg(); pqDraw(false); };
 }
 VIEWS.kit=(el)=>{
+ if(kitOpsSync()) save();
  const P=kitProgs(); if(!KS.p||!P.find(x=>x.p===KS.p)) KS.p=P[0]&&P[0].p;
  el.innerHTML=`<div class="kx">
   <section class="card kx-bud" id="kxBud" aria-labelledby="kxBudT"></section>
@@ -6363,12 +6383,12 @@ function kxDraw(anim,dir){
  const qtot=it=>rows.reduce((s,k)=>s+kQty(k,it),0);
  ws.innerHTML=`
   <div class="kx-hd">
-   <div class="kx-ttl"><span class="kx-fd">${esc(fd||'분야 미정')}</span><h2 id="kxT">${esc(KS.p?kitLabel(KS.p):'프로그램 없음')}</h2>${KS.p&&kitLabel(KS.p)!==KS.p?`<span class="kx-note">운영 데이터: ${esc(KS.p)}</span>`:''}${c&&c.note?`<span class="kx-note">${esc(c.note)}</span>`:''}</div>
+   <div class="kx-ttl"><span class="kx-fd">${esc(fd||'분야 미정')}</span><h2 id="kxT">${esc(KS.p?kitLabel(KS.p):'프로그램 없음')}</h2>${KS.p&&kitLabel(KS.p)!==KS.p?`<span class="kx-note">운영 데이터: ${esc(KS.p)}</span>`:''}${c&&c.note?`<span class="kx-note">${esc(c.note)}</span>`:''}${KIT_OPS?'<span class="kx-note">학교 칸은 운영현황 학급에서 자동으로 채워져요</span>':''}</div>
    <dl class="kx-st"><div><dt>학교</dt><dd><b class="num">${orgs}</b>곳</dd></div><div><dt>학급</dt><dd><b class="num">${cls}</b>학급</dd></div><div><dt>학생</dt><dd><b class="num">${n(ppl)}</b>명</dd></div><div><dt>구성품</dt><dd><b class="num">${items.length}</b>개</dd></div><div class="kx-tot"><dt>교구비 합계</dt><dd><b class="num">${n(cur.cost)}</b>원</dd></div></dl>
    <div class="kx-act"><button class="btn xl" type="button" id="kxCsv">${ic('dl')}엑셀 다운로드</button><button class="btn" type="button" id="kxItem">${ic('plus')}구성품 추가</button><button class="btn p" type="button" id="kxSch">${ic('plus')}학교 추가</button></div>
   </div>
   <div class="kx-mxw" tabindex="0" aria-label="구성품별 학교 수량 표"><table class="kx-mx">
-   <thead><tr><th class="kx-s0" scope="col">사용차시</th><th class="kx-s1" scope="col">구성품</th><th class="r" scope="col">단가</th><th class="r" scope="col">수량</th><th class="r kx-amt" scope="col">금액</th>${rows.map(k=>`<th class="kx-sch" scope="col"><button type="button" class="kx-sh" data-k="${k.id}" aria-label="${esc(k.org)} 엽서 열기"><span class="kx-shr">${esc(k.region)}</span><b>${esc(k.org)}</b><span class="kx-shm num">${k.cls}학급 · ${k.n}명 · ${k.ses}차시</span><span class="kx-shc num">${n(kitCost(k))}</span>${has?'':'<em>신청 금액</em>'}</button><button type="button" class="kx-shx" data-del="${k.id}" aria-label="${esc(k.org)} 학교 지우기" title="학교 지우기">${ic('trash')}<span>지우기</span></button></th>`).join('')}<th class="kx-pad" aria-hidden="true"></th></tr></thead>
+   <thead><tr><th class="kx-s0" scope="col">사용차시</th><th class="kx-s1" scope="col">구성품</th><th class="r" scope="col">단가</th><th class="r" scope="col">수량</th><th class="r kx-amt" scope="col">금액</th>${rows.map(k=>`<th class="kx-sch" scope="col"><button type="button" class="kx-sh" data-k="${k.id}" aria-label="${esc(k.org)} 엽서 열기"><span class="kx-shr">${esc(k.region)}</span><b>${esc(k.org)}</b><span class="kx-shm num">${k.cls}학급 · ${k.n}명 · ${k.ses}차시</span><span class="kx-shc num">${n(kitCost(k))}</span>${has?'':'<em>신청 금액</em>'}</button>${k.auto==='ops'?'':`<button type="button" class="kx-shx" data-del="${k.id}" aria-label="${esc(k.org)} 학교 지우기" title="학교 지우기">${ic('trash')}<span>지우기</span></button>`}</th>`).join('')}<th class="kx-pad" aria-hidden="true"></th></tr></thead>
    <tbody>${has?items.map(it=>{ const q=qtot(it); return `<tr data-it="${it.id}"><td class="kx-s0"><span class="kx-ses num">${esc(it.ses||'공용')}</span></td><th class="kx-s1" scope="row"><button type="button" class="kx-in" data-ie="${it.id}">${esc(it.name)}</button></th><td class="r num">${n(it.unit)}</td><td class="r num">${q}</td><td class="r num kx-amt">${n(q*(+it.unit||0))}</td>${rows.map(k=>{ const v=kQty(k,it), ov=k.q&&k.q[it.id]!=null&&k.q[it.id]!==''; return `<td class="kx-q ${v?'':'z'} ${ov?'ov':''}" data-k="${k.id}" data-it="${it.id}" tabindex="0" title="${ov?'직접 입력한 수량':'차시에 맞춰 자동 계산'}">${v||''}</td>`; }).join('')}<td class="kx-pad"></td></tr>`; }).join('')
     :`<tr><td colspan="5" class="kx-empty"><b>구성품이 아직 없어요</b><span>구성품을 넣으면 학교마다 차시에 맞는 수량과 예산이 자동으로 채워져요</span><button class="btn sm" type="button" id="kxItem2">${ic('plus')}구성품 추가</button></td>${rows.map(()=>'<td class="kx-q z"></td>').join('')}<td class="kx-pad"></td></tr>`}</tbody>
    <tfoot><tr><th class="kx-s0 kx-fl" scope="row" colspan="2">학교별 예산</th><td></td><td class="r num">${has?items.reduce((s,it)=>s+qtot(it),0):''}</td><td class="r num kx-amt"><b>${n(cur.cost)}</b></td>${rows.map(k=>`<td class="r num"><b>${n(kitCost(k))}</b></td>`).join('')}<td class="kx-pad"></td></tr></tfoot>
@@ -7114,7 +7134,7 @@ function ipaySync(){
   const v={auto:`ipay:${k}`,bm:'sup-inst',item:'강사비',when:dFmt(last),desc:`${ymLabel(k)} 강사비 (${names||R.length}명 · ${ses}차시)`,payee:'',unit:tot,cnt:1,amt:tot,done:R.length>0&&R.every(r=>r.paid),note:'강사비 화면에서 연동'};
   if(b) Object.assign(b,v); else DB.budget.push({...v,paid:'',doc:false}); });
  DB.budget.filter(b=>String(b.auto||'').startsWith('ipay:')&&!(DB.ipay.months[b.auto.slice(5)]||[]).some(r=>r.name)).forEach(b=>DB.budget.splice(DB.budget.indexOf(b),1)); }
-function kitSync(){ const tot=kitUsed(); let b=DB.budget.find(x=>x.auto==='kit');
+function kitSync(){ kitOpsSync(); const tot=kitUsed(); let b=DB.budget.find(x=>x.auto==='kit');
  if(!tot){ if(b) DB.budget.splice(DB.budget.indexOf(b),1); return; }
  const v={auto:'kit',bm:'sup-mat',item:'재료구입비',when:b&&b.when||'27.01.',desc:`교구비 신청 합계 (${DB.kit.length}건)`,payee:'',unit:tot,cnt:1,amt:tot,note:'교구비 화면에서 연동'};
  if(b) Object.assign(b,v); else DB.budget.push({...v,paid:'',doc:false,done:false}); }
