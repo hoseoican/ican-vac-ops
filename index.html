@@ -4857,12 +4857,11 @@ function kindCard(){ const all=DB.ops.filter(o=>inF(o)), cnt=k=>all.filter(o=>in
   <div class="rc" id="rc" role="group" aria-label="구분 카드: 끌어서 돌리고 눌러서 고르기"><div class="rc-ring" id="rcRing"></div></div>
  </section>`; }
 /* 프로그램별 예산 · 쓴 돈(사이트 안 자료로 계산)
-   예산 = 학급 수 × 프로그램 학급당 예산 / 강사비 = 강사비 지급(지급 = 사용, 대기 = 사용 예정)
+   예산 = 학급 수 × 프로그램 학급당 예산 / 강사비는 학교 부담 수강료로 나가므로 넣지 않음
    교구비 = 교구비 화면 구성품 금액(교구비 지출이 완료면 사용) / 그 밖의 지출 = 지출 기록 중 주요 내용 · 비고에 프로그램 이름이 있는 것 */
 function progSpend(){ const out=new Map(), get=p=>{ if(!out.has(p)) out.set(p,{bud:0,done:0,plan:0,inst:0,kit:0,etc:0,cls:0}); return out.get(p); };
  DB.ops.filter(o=>inF(o)).forEach(o=>{ const p=progOf(o); if(!p) return; const x=get(p); x.cls++; x.bud+=budSum(p); });
- const byNo=new Map(DB.ops.map(o=>[String(o.no),o]));
- Object.values((DB.ipay&&DB.ipay.months)||{}).forEach(R=>(R||[]).forEach(r=>{ const o=r.ops!=null?byNo.get(String(r.ops)):null, p=o?progOf(o):progOf({prog:r.prog}); if(!p) return; const a=ipAmt(r), x=get(p); x.inst+=a; if(r.paid) x.done+=a; else x.plan+=a; }));
+
  const kb=DB.budget.find(b=>b.auto==='kit'), kDone=!!(kb&&kb.done);
  CATALOG.forEach(p=>{ const key=plinkOf(p)||p.name, c=DB.kit.filter(k=>k.prog===key).reduce((t,k)=>t+kitCost(k),0); if(!c) return; const x=get(p); x.kit+=c; if(kDone) x.done+=c; else x.plan+=c; });
  const names=CATALOG.map(p=>[p,nkey(p.name)]).filter(([,k])=>k.length>=3).sort((a,b)=>b[1].length-a[1].length);
@@ -4879,12 +4878,12 @@ function kindDetail(){ const L=opsF(), k=F.kind, sum=l=>l.reduce((t,o)=>t+(+o.n|
   <dl class="kv-s">${st.map(([a,v])=>`<div><dt>${a}</dt><dd class="num">${n(v)}</dd></div>`).join('')}</dl>`;
  if(k==='전체') return head+`<div class="kv-gc4">${kindList().map(x=>{ const a=agg(CATALOG.filter(p=>p.kind===x)), [c,bg,ink]=kCol(x);
    return `<button type="button" class="kv-gc" data-kd="${esc(x)}" style="--c:${c};--bg:${bg};--ink:${ink}" aria-label="${esc(x)}: 사용 ${n(a.done)}원, 예산 ${n(a.amt)}원"><span class="kv-gch"><span class="kv-gi">${kindGlyph(x)}</span><b>${esc(x)}</b></span>${kGauge(a,c)}<b class="kv-ga num">${mw(a.done)}</b><small class="kv-gb num">예산 ${mw(a.amt)}</small></button>`; }).join('')}</div>
-   <div class="kv-lg"><span>사용 = 지급한 강사비 · 구입한 교구비 · 집행한 지출 기록</span></div>`;
+   <div class="kv-lg"><span>사용 = 구입한 교구비 · 집행한 지출 기록(강사비는 학교 부담 수강료라 넣지 않음)</span></div>`;
  const ps=CATALOG.filter(p=>p.kind===k), a=agg(ps), [c,bg,ink]=kCol(k), left=a.amt-a.done;
  const rows=ps.map(p=>({p,x:SP.get(p)||{bud:0,done:0,plan:0}})).sort((u,v)=>v.x.done-u.x.done||v.x.bud-u.x.bud);
  return head+`<div class="kv-k" style="--c:${c};--bg:${bg};--ink:${ink}">
   <div class="kv-big">${kGauge(a,c,'lg')}<div class="kv-bs"><dl class="kv-bst"><div><dt>예산</dt><dd class="num">${mw(a.amt)}</dd></div><div><dt>사용</dt><dd class="num">${mw(a.done)}</dd></div><div><dt>남은 금액</dt><dd class="num${left<0?' neg':''}">${left<0?'−':''}${mw(Math.abs(left))}</dd></div></dl>
-   <p class="kv-parts"><span>강사비 <b class="num">${mw(a.inst)}</b></span><span>교구비 <b class="num">${mw(a.kit)}</b></span><span>그 밖의 지출 <b class="num">${mw(a.etc)}</b></span></p></div></div>
+   <p class="kv-parts"><span>교구비 <b class="num">${mw(a.kit)}</b></span><span>그 밖의 지출 <b class="num">${mw(a.etc)}</b></span></p></div></div>
   <ul class="kv-pl">${rows.map(({p,x},i)=>{ const m=Math.max(x.bud,x.done,1); return `<li style="--i:${Math.min(i,8)}"><span class="kv-pn" title="${esc(p.name)}">${esc(p.name)}</span><span class="kv-pb" aria-hidden="true"><i style="width:${x.done/m*100}%"></i></span><span class="kv-pv num"><b>${mw(x.done)}</b> / ${mw(x.bud)}</span></li>`; }).join('')||'<li class="empty">계획서 프로그램이 없어요</li>'}</ul>
   <div class="kv-lg"><span><i class="d"></i>사용</span><span><i class="r"></i>남은 예산</span></div></div>`; }
 /* 구분 카드 위 작은 그림(학교 · 마을 · 깃발 · 거점 · 전체) */
@@ -9881,9 +9880,11 @@ function vacPurge(){
 /* 미리보기 예시 학급: 계획서 프로그램(구분 있음)만 있고 학급이 하나도 없으면 1번 시기 운영 규모대로 예시 학급을 만듦(실제 운영에서는 만들지 않음) */
 function kindDemo(){ if(LIVE||!KINDV()||DB.ops.length) return; let no=0; const wd=(st,k)=>{ const L=[], d=new Date(st); while(L.length<k){ if(d.getDay()%6) L.push(ymd(d)); d.setDate(d.getDate()+1); } return L; };
  CATALOG.forEach(p=>{ for(let i=0;i<(+p.cap1||0);i++){ const ds=wd('2027-01-05',Math.max(1,Math.ceil((+p.ses||8)/4))); no++;
-  if(DB.ipay&&DB.ipay.months){ const mk=ds[0].slice(0,7); (DB.ipay.months[mk]=DB.ipay.months[mk]||[]).push({id:uid(),ops:no,name:`예시 강사 ${no}`,role:'주강사',org:`예시 학교 ${no}`,prog:p.name,days:ds,per:4,time:'09:00~12:00',unit:40000,paid:no%3!==0,date:'',note:'예시'}); }
   DB.ops.push({no,sent:false,memo:'',applied:'',city:'천안시',org:`예시 학교 ${no}`,contact:'',tel:'',mobile:'',email:'',notes:[],field:p.field,prog:p.name,grade:p.grade,n:18+no%5,ses:+p.ses||8,days:'월, 화, 수, 목, 금',start:ds[0],end:ds[ds.length-1],t1:'09:00',t2:'12:00',per:4,dates:ds,main:[],asst:[],inst:'',cls:''}); } }); }
-function enter(name){ try{ vacPurge(); }catch(e){} try{ kindDemo(); }catch(e){} try{ if(!DB.mig||!DB.mig.proc){ DB.mig=DB.mig||{}; DB.mig.proc=1; save(); } }catch(e){} try{ if(planMig()) save('예산 편성표(세부 줄)를 반영했어요'); }catch(e){} $('#login').hidden=true; $('#app').hidden=false; $('#meName').textContent=name; $('#meAv').textContent=name.slice(0,1); $('#meAv').style.background=personColor?personColor(name):''; $('#toDoc').href=window.ICAN_HUB_SITE||'https://hoseoican.github.io/ican-center/'; route(); setTimeout(()=>ntPaint(true),900); if(CONFIG.API_URL){ hubPull(); setInterval(()=>{ if(!document.hidden) hubPull(); },30000); addEventListener('focus',()=>{ if(!document.hidden){ hubPull(); mtAuto(); xsAuto(); irAuto(); } }); setTimeout(()=>mtAuto(true),3500); { const hf=()=>{ if(hsKey()&&!document.hidden) hsFetch(); }; setTimeout(hf,7000); setInterval(hf,600000); } setInterval(()=>{ if(!document.hidden) mtAuto(true); },180000); setTimeout(()=>xsAuto(true),5000); setInterval(()=>{ if(!document.hidden) xsAuto(true); },180000); setTimeout(()=>irAuto(true),6500); setInterval(()=>{ if(!document.hidden) irAuto(true); },180000); } }
+function kindDemoSpend(){ if(LIVE||!KINDV()||DB.budget.some(b=>b.note==='예시 지출')) return; const items=(DB.bplan&&DB.bplan.items)||[], it=items.find(x=>/재료/.test(x.name))||items.find(x=>/운영/.test(x.name))||items[0]; if(!it) return;
+ CATALOG.forEach((p,i)=>{ const cls=DB.ops.filter(o=>progOf(o)===p).length; if(!cls) return; const amt=Math.round(budSum(p)*cls*[.62,.35,.48,.2,.55,.3][i%6]/1000)*1000; if(!amt) return;
+  DB.budget.push({bm:it.id,item:it.name,when:'2027-01-20',days:['2027-01-20'],desc:`${p.name} 재료 구입`,payee:'예시 업체',unit:amt,cnt:1,ses:0,amt,note:'예시 지출',done:true,method:'법인카드',pdate:'2027-01-20',paid:'',doc:false,evid:[]}); }); }
+function enter(name){ try{ vacPurge(); }catch(e){} try{ kindDemo(); kindDemoSpend(); }catch(e){} try{ if(!DB.mig||!DB.mig.proc){ DB.mig=DB.mig||{}; DB.mig.proc=1; save(); } }catch(e){} try{ if(planMig()) save('예산 편성표(세부 줄)를 반영했어요'); }catch(e){} $('#login').hidden=true; $('#app').hidden=false; $('#meName').textContent=name; $('#meAv').textContent=name.slice(0,1); $('#meAv').style.background=personColor?personColor(name):''; $('#toDoc').href=window.ICAN_HUB_SITE||'https://hoseoican.github.io/ican-center/'; route(); setTimeout(()=>ntPaint(true),900); if(CONFIG.API_URL){ hubPull(); setInterval(()=>{ if(!document.hidden) hubPull(); },30000); addEventListener('focus',()=>{ if(!document.hidden){ hubPull(); mtAuto(); xsAuto(); irAuto(); } }); setTimeout(()=>mtAuto(true),3500); { const hf=()=>{ if(hsKey()&&!document.hidden) hsFetch(); }; setTimeout(hf,7000); setInterval(hf,600000); } setInterval(()=>{ if(!document.hidden) mtAuto(true); },180000); setTimeout(()=>xsAuto(true),5000); setInterval(()=>{ if(!document.hidden) xsAuto(true); },180000); setTimeout(()=>irAuto(true),6500); setInterval(()=>{ if(!document.hidden) irAuto(true); },180000); } }
 $('#lgForm').onsubmit=async e=>{ e.preventDefault(); const name=$('#lgName').value.trim(), pw=$('#lgPw').value, err=$('#lgErr');
  let ok=false;
  if(LIVE){ const b=$('#lgForm button[type=submit]'); if(b){ b.disabled=true; b.dataset.l=b.textContent; b.textContent='확인하는 중…'; }
