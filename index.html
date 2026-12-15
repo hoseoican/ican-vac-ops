@@ -4382,7 +4382,7 @@ body.nr .rv{display:none!important}
    <div class="fld"><label for="lgPw">비밀번호</label><input id="lgPw" name="password" type="password" autocomplete="current-password" required></div>
    <p class="lg-err" id="lgErr" role="alert"></p>
    <button class="btn p" type="submit">로그인</button>
-   <p class="lg-hint">연동 전 미리보기 · 운영진 이름(최수지, 한이슬, 관리자) + 비밀번호 <b>1234</b></p>
+   <p class="lg-hint" id="lgHint">연동 전 미리보기 · 운영진 이름(최수지, 한이슬, 관리자) + 비밀번호 <b>1234</b></p>
   </form>
  </div>
 </section>
@@ -4394,7 +4394,7 @@ body.nr .rv{display:none!important}
   <div class="side-hd"><div class="lg-brand"><i>i</i><span id="bzSide">방학집중형<small>초등방과후 운영센터</small></span></div><button type="button" class="side-tg" id="sideTg" aria-label="메뉴 접기" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>
   <nav class="nav" id="nav"></nav>
   <div class="side-foot">
-   <a class="to-doc" href="#" id="toDoc" target="_blank" rel="noopener" title="운영 관리 (강사 · 학교)"><span class="td-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="td-t"><b>운영 관리</b>강사 배치 · 서류 · 학교</span><span class="td-go">열기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></a>
+   <a class="to-doc" href="https://hoseoican.github.io/ican-center/" id="toDoc" target="_blank" rel="noopener" title="AI·SW교육센터 사업 현황 센터로 이동"><span class="td-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg></span><span class="td-t"><b>AI·SW교육센터</b>사업 현황 센터</span><span class="td-go">이동하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></a>
   </div>
  </aside>
  <main class="main" id="main" tabindex="-1">
@@ -4429,13 +4429,18 @@ body.nr .rv{display:none!important}
 <script>
 /* ───────── 데이터 (연동 전 미리보기: 엑셀에서 옮긴 값, 이 기기에 저장) ───────── */
 const SEED = {"ops": [], "tasks": [], "budget": [], "programs": [], "prep": [], "kit": [], "kitBudget": 0};
-const CONFIG = { API_URL:(window.ICAN_API||''), CENTER_URL:(window.ICAN_CENTER||''), DOC_URL:'https://claude.ai/artifact/QaM1abYgEBovNrSLpyCK3m', STAFF:['최수지','한이슬','관리자'], DEMO_PW:'1234', FOLDER_URL:'' };
+/* 주소 끝에 ?preview 를 붙이면 서버에 연결하지 않고 미리보기(예시 자료, 이 브라우저에만 저장)로 열림 */
+const PV_ON=/[?&]preview(=|&|$)/.test(location.search);
+const CONFIG = { API_URL:PV_ON?'':(window.ICAN_API||''), CENTER_URL:(window.ICAN_CENTER||''), DOC_URL:'https://claude.ai/artifact/QaM1abYgEBovNrSLpyCK3m', STAFF:['최수지','한이슬','관리자'], DEMO_PW:'1234', FOLDER_URL:'' };
 const esc0=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 사업 정보: config.js ICAN_BIZ (key = 운영 관리 사업 구분, short = 화면에 크게 쓰는 이름) */
 const BIZ=Object.assign({key:'rural',name:'초등방과후(소외지역형)',short:'소외지역형',season:'',terms:['1학기','2학기']},window.ICAN_BIZ||{});
 const tN=t=>t==='all'?'전체 프로그램':(BIZ.terms||[])[+t-1]||t+'학기';   /* 프로그램 운영 시기 이름(1 · 2): 학기 또는 방학 */
 const RURAL=BIZ.key==='rural'; if(!RURAL) document.body.classList.add('nr');   /* 소외지역형에만 있는 기능(소외지역 비율 · 소외지역 활동)은 다른 사업에서 숨김 */
 const LIVE=!!CONFIG.API_URL;   /* config.js에 서버 주소가 있으면 실제 운영(구글 시트 연동), 없으면 미리보기 */
+{ const h=document.getElementById('lgHint'), u=location.pathname;
+  if(h&&LIVE) h.innerHTML=`실제 운영 · 운영진 이름과 비밀번호로 로그인 · <a href="${u}?preview">미리보기로 열기</a>`;
+  else if(h&&window.ICAN_API) h.innerHTML=`미리보기(예시 자료, 이 브라우저에만 저장) · 운영진 이름(최수지, 한이슬, 관리자) + 비밀번호 <b>1234</b> · <a href="${u}">실제 운영으로</a>`; }
 (()=>{ const sd=document.getElementById('bzSide'), k=document.getElementById('bzKick'), nm=BIZ.name.replace(/\(.*\)\s*$/,'')||BIZ.name; if(sd) sd.innerHTML=`${esc0(BIZ.short)}<small>${esc0(nm)} 운영센터</small>`; if(k) k.textContent=`${BIZ.short} 운영센터`; })();
 const KEY=LIVE?'ivac-ops-live':'ivac-ops-v1';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -9726,7 +9731,7 @@ function vacPurge(){
  try{ localStorage.setItem('ivac-vac-backup',JSON.stringify(bk)); }catch(e){}
  save(); setTimeout(()=>toastUndo(`방학집중형 자료를 뺐어요 · 학급 ${N.ops} · 신청 ${N.hub} · 교구 ${N.kit} · 업무 ${N.tasks}`,()=>{ Object.assign(DB,bk); DB.mig.vac='되돌림'; save('되돌렸어요'); refresh(); }),900);
 }
-function enter(name){ try{ vacPurge(); }catch(e){} try{ if(!DB.mig||!DB.mig.proc){ DB.mig=DB.mig||{}; DB.mig.proc=1; save(); } }catch(e){} try{ if(planMig()) save('예산 편성표(세부 줄)를 반영했어요'); }catch(e){} $('#login').hidden=true; $('#app').hidden=false; $('#meName').textContent=name; $('#meAv').textContent=name.slice(0,1); $('#meAv').style.background=personColor?personColor(name):''; $('#toDoc').href=CONFIG.CENTER_URL||CONFIG.DOC_URL; route(); setTimeout(()=>ntPaint(true),900); if(CONFIG.API_URL){ hubPull(); setInterval(()=>{ if(!document.hidden) hubPull(); },30000); addEventListener('focus',()=>{ if(!document.hidden){ hubPull(); mtAuto(); xsAuto(); irAuto(); } }); setTimeout(()=>mtAuto(true),3500); { const hf=()=>{ if(hsKey()&&!document.hidden) hsFetch(); }; setTimeout(hf,7000); setInterval(hf,600000); } setInterval(()=>{ if(!document.hidden) mtAuto(true); },180000); setTimeout(()=>xsAuto(true),5000); setInterval(()=>{ if(!document.hidden) xsAuto(true); },180000); setTimeout(()=>irAuto(true),6500); setInterval(()=>{ if(!document.hidden) irAuto(true); },180000); } }
+function enter(name){ try{ vacPurge(); }catch(e){} try{ if(!DB.mig||!DB.mig.proc){ DB.mig=DB.mig||{}; DB.mig.proc=1; save(); } }catch(e){} try{ if(planMig()) save('예산 편성표(세부 줄)를 반영했어요'); }catch(e){} $('#login').hidden=true; $('#app').hidden=false; $('#meName').textContent=name; $('#meAv').textContent=name.slice(0,1); $('#meAv').style.background=personColor?personColor(name):''; $('#toDoc').href=window.ICAN_HUB_SITE||'https://hoseoican.github.io/ican-center/'; route(); setTimeout(()=>ntPaint(true),900); if(CONFIG.API_URL){ hubPull(); setInterval(()=>{ if(!document.hidden) hubPull(); },30000); addEventListener('focus',()=>{ if(!document.hidden){ hubPull(); mtAuto(); xsAuto(); irAuto(); } }); setTimeout(()=>mtAuto(true),3500); { const hf=()=>{ if(hsKey()&&!document.hidden) hsFetch(); }; setTimeout(hf,7000); setInterval(hf,600000); } setInterval(()=>{ if(!document.hidden) mtAuto(true); },180000); setTimeout(()=>xsAuto(true),5000); setInterval(()=>{ if(!document.hidden) xsAuto(true); },180000); setTimeout(()=>irAuto(true),6500); setInterval(()=>{ if(!document.hidden) irAuto(true); },180000); } }
 $('#lgForm').onsubmit=async e=>{ e.preventDefault(); const name=$('#lgName').value.trim(), pw=$('#lgPw').value, err=$('#lgErr');
  let ok=false;
  if(LIVE){ const b=$('#lgForm button[type=submit]'); if(b){ b.disabled=true; b.dataset.l=b.textContent; b.textContent='확인하는 중…'; }
