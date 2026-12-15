@@ -4424,6 +4424,14 @@ body.nr .rv{display:none!important}
 .pie-l .pl-v{font-size:7.5px;font-weight:600;fill:var(--mute);font-variant-numeric:tabular-nums}
 .pie-l{transition:opacity .2s ease}.pie-l.on .pl-n{fill:#0E4F86}
 .pie-l{animation:pieIn .5s cubic-bezier(.23,1,.32,1) .35s backwards}
+#iaSvg{max-height:400px}
+.ia-lb text{font-size:10px}
+.ia-names{display:flex;flex-wrap:wrap;gap:4px}
+.ia-nm{width:auto;height:auto;padding:3px 9px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #DCE5EA;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);filter:none}
+.ia-nm:hover{box-shadow:inset 0 0 0 1.5px #0B4B80;filter:none}
+.ia-q.q-fin h4{color:#0B4B80}
+.ia-more{font-size:12px;color:var(--mute);font-weight:700;align-self:center;padding:0 4px}
+.ia-q{max-height:180px;overflow:auto}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#11548C"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
@@ -8991,39 +8999,26 @@ const IA_DEFS=`<defs>
 const IA={z:1,x:0,y:0};
 const IA_RG=n=>{ const t=String(n||'').replace(/(특별자치시|광역시)$/,''); return t.length>2?t.replace(/(시|군)$/,''):t; };
 function iaHtml(){
- return `<section class="card ia" aria-labelledby="iaH"><div class="card-h"><h2 id="iaH">강사 활동 지도</h2><span class="ia-sum num" id="iaSum"></span><span class="sp"></span><span class="ia-key">지도 위 = 확정 강사 · 옆 = 확정 전 강사 · 옷 색 = 대표 분야</span></div>
-  <div class="ia-st" id="iaSt"><div class="ia-mw"><svg id="iaSvg" viewBox="0 0 ${GEO.W} ${GEO.H}" role="img" aria-label="충청권 강사 활동 지도 (확정 강사)">${IA_DEFS}<g id="iaMapG"></g><g id="iaChar"></g><g id="iaLab"></g></svg>
+ return `<section class="card ia" aria-labelledby="iaH"><div class="card-h"><h2 id="iaH">강사 활동 지도</h2><span class="ia-sum num" id="iaSum"></span><span class="sp"></span><span class="ia-key">숫자 = 그 지역에 출강할 수 있는 강사 수</span></div>
+  <div class="ia-st" id="iaSt"><div class="ia-mw"><svg id="iaSvg" viewBox="0 0 ${GEO.W} ${GEO.H}" role="img" aria-label="충청권 지역별 강사 수">${IA_DEFS}<g id="iaMapG"></g><g id="iaChar"></g><g id="iaLab"></g></svg>
    <div class="map-ctl ia-ctl" role="group" aria-label="지도 조작"><button type="button" data-z="1.4" aria-label="확대">+</button><button type="button" data-z=".7" aria-label="축소">−</button><button type="button" data-z="0" aria-label="처음 크기">↺</button></div></div>
    <aside class="ia-side" id="iaSide" aria-label="확정 전 강사"></aside>
    <div class="ia-tip" id="iaTip" role="tooltip"></div></div></section>`;
 }
-function iaDraw(el,L,anim){
- const svg=$('#iaSvg',el); if(!svg) return; const by={}; GEO.regions.forEach(r=>by[IA_RG(r.name)]={r,L:[]});
- const side=L.filter(x=>x.status!=='확정'); L=L.filter(x=>x.status==='확정');
- const ch=x=>{ const h=bdHashI(x.id||x.name), sp=IA_SP[h%IA_SP.length], fur=IA_FUR[sp][(h>>>3)%IA_FUR[sp].length], f=(x.fields||[])[0]||x.f1||''; return {sp,fur,c:isFC(f)}; };
- $('#iaSide',el).innerHTML=['신청','검토','보류'].map(stt=>{ const G=side.filter(x=>(x.status||'신청')===stt); return `<section class="ia-q q-${({신청:'new',검토:'rev',보류:'hold'})[stt]}"><h4>${stt}<em class="num">${G.length}</em></h4><div class="ia-line">${G.map((x,i)=>{ const c=ch(x); return `<button type="button" class="ia-sc" data-id="${esc(x.id)}" aria-label="${esc(x.name)} 이력서 열기" style="--i:${i}"><svg viewBox="0 0 20 24" aria-hidden="true"><use href="#ia-${c.sp}" style="--a:${c.fur};--s:${c.c}"/></svg></button>`; }).join('')||'<span class="ia-none">없음</span>'}</div></section>`; }).join('');
- let none=0; L.forEach(x=>{ const ks=isRgs(x.area).filter(k=>by[k]); if(!ks.length){ none++; return; } ks.forEach(k=>by[k].L.push(x)); });
- const mx=Math.max(1,...Object.values(by).map(o=>o.L.length)), sel=IS.rg;
- $('#iaMapG',el).innerHTML=`<g class="ia-rgs">${GEO.regions.map(r=>{ const o=by[IA_RG(r.name)], c=o.L.length; return `<path d="${r.d}" data-rg="${esc(IA_RG(r.name))}" class="${c?'on':''} ${sel&&sel===IA_RG(r.name)?'sel':''}" style="--t:${c?0.12+0.5*c/mx:0}"/>`; }).join('')}</g><g class="ia-pv">${Object.values(GEO.prov).map(d=>`<path d="${d}"/>`).join('')}</g>`;
- const pts=[]; const hex=(n,sp)=>{ const out=[[0,0]]; for(let ring=1;out.length<n;ring++){ for(let side=0;side<6&&out.length<n;side++){ for(let s=0;s<ring&&out.length<n;s++){ const a1=Math.PI/3*side, a2=Math.PI/3*(side+2); out.push([sp*(ring*Math.cos(a1)+s*Math.cos(a2)),sp*(ring*Math.sin(a1)+s*Math.sin(a2))*.86]); } } } return out; };
- const lab=[];
- Object.values(by).forEach(({r,L:R})=>{ if(!R.length) return; const sp=Math.max(7.6,12.2-R.length/30), P=hex(R.length,sp);
-  R.forEach((x,i)=>pts.push({x,X:+r.cx+P[i][0],Y:+r.cy+P[i][1]+4}));
-  const top=Math.min(...P.map(p=>p[1])); lab.push({t:IA_RG(r.name),n:R.length,X:+r.cx,Y:+r.cy+top-15}); });
- /* 활동 지역이 두 곳 이상인 강사: 캐릭터 하나가 그 지역들의 자리를 오가며 걸어 다님 (각 지역에 자리는 잡아 둠) */
- const mv={}; pts.forEach(p=>{ (mv[p.x.id]=mv[p.x.id]||[]).push(p); });
- const one=Object.values(mv).map(P=>P[0]).sort((a,b)=>a.Y-b.Y);
- IA.mv=Object.fromEntries(Object.entries(mv).filter(([,P])=>P.length>1).map(([id,P])=>[id,P.map(p=>[p.X,p.Y])]));
- $('#iaChar',el).innerHTML=`<g id="iaTrail"></g>`+one.map((p,i)=>{ const x=p.x, h=bdHashI(x.id||x.name), sp=IA_SP[h%IA_SP.length], fur=IA_FUR[sp][(h>>>3)%IA_FUR[sp].length], f=(x.fields||[])[0]||x.f1||'';
-  const u=`<use href="#ia-${sp}" class="ia-c" data-id="${esc(x.id)}" x="${(p.X-7.5).toFixed(1)}" y="${(p.Y-18).toFixed(1)}" width="15" height="18" style="--a:${fur};--s:${isFC(f)};--d:${Math.min(i,240)}"/>`;
-  return IA.mv[x.id]?`<g class="ia-mv" data-mv="${esc(x.id)}">${u}</g>`:u; }).join('');
- iaWalk(el);
- $('#iaLab',el).innerHTML=lab.map(l=>`<g class="ia-lb" transform="translate(${l.X.toFixed(1)} ${l.Y.toFixed(1)})"><rect x="${-(l.t.length*5.6+10+String(l.n).length*4.6)/2}" y="-7.5" width="${l.t.length*5.6+10+String(l.n).length*4.6}" height="14" rx="7"/><text y="2.8" text-anchor="middle">${esc(l.t)} <tspan>${l.n}</tspan></text></g>`).join('');
- $('#iaSum',el).innerHTML=`확정 <b>${L.length}</b>명${none?` · 지역 미정 ${none}명`:''} · 확정 전 <b>${side.length}</b>명`;
+/* 강사 활동 지도 (평면): 지역마다 출강 가능 강사 수(모든 상태)만 숫자로. 캐릭터 · 움직임 없음. 옆에는 상태별 이름 */
+function iaDraw(el,L){
+ const svg=$('#iaSvg',el); if(!svg) return; const by={}; GEO.regions.forEach(r=>by[IA_RG(r.name)]={r,n:0});
+ const side=L.filter(x=>x.status!=='확정'), fin=L.filter(x=>x.status==='확정');
+ $('#iaSide',el).innerHTML=['확정','신청','검토','보류'].map(stt=>{ const G=L.filter(x=>(x.status||'신청')===stt), more=G.length>40?G.length-40:0;
+  return `<section class="ia-q q-${({확정:'fin',신청:'new',검토:'rev',보류:'hold'})[stt]}"><h4>${stt}<em class="num">${G.length}</em></h4><div class="ia-names">${G.slice(0,40).map(x=>`<button type="button" class="ia-sc ia-nm" data-id="${esc(x.id)}">${esc(x.name||'이름 없음')}</button>`).join('')}${more?`<span class="ia-more">외 ${more}명</span>`:''}${G.length?'':'<span class="ia-none">없음</span>'}</div></section>`; }).join('');
+ let none=0; L.forEach(x=>{ const ks=isRgs(x.area).filter(k=>by[k]); if(!ks.length){ none++; return; } ks.forEach(k=>by[k].n++); });
+ const mx=Math.max(1,...Object.values(by).map(o=>o.n)), sel=IS.rg;
+ $('#iaMapG',el).innerHTML=`<g class="ia-rgs">${GEO.regions.map(r=>{ const c=by[IA_RG(r.name)].n; return `<path d="${r.d}" data-rg="${esc(IA_RG(r.name))}" class="${c?'on':''} ${sel&&sel===IA_RG(r.name)?'sel':''}" style="--t:${c?0.14+0.6*c/mx:0}"><title>${esc(IA_RG(r.name))} ${c}명</title></path>`; }).join('')}</g><g class="ia-pv">${Object.values(GEO.prov).map(d=>`<path d="${d}"/>`).join('')}</g>`;
+ $('#iaChar',el).innerHTML=''; IA.mv={};
+ $('#iaLab',el).innerHTML=Object.values(by).filter(o=>o.n).map(({r,n})=>{ const t=IA_RG(r.name), w=t.length*6+String(n).length*6.4+16;
+  return `<g class="ia-lb" transform="translate(${(+r.cx).toFixed(1)} ${(+r.cy).toFixed(1)})"><rect x="${(-w/2).toFixed(1)}" y="-8.5" width="${w.toFixed(1)}" height="17" rx="8.5"/><text y="3.4" text-anchor="middle">${esc(t)} <tspan>${n}</tspan></text></g>`; }).join('');
+ $('#iaSum',el).innerHTML=`전체 <b>${L.length}</b>명 · 확정 <b>${fin.length}</b>명 · 확정 전 <b>${side.length}</b>명${none?` · 지역 미정 ${none}명`:''}`;
  iaView(el);
- if(anim){ const sp=springEase(220,14); $$('.ia-c',el).forEach((u,i)=>u.animate([{transform:'translateY(-14px) scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:sp.duration,easing:sp.easing,delay:120+Math.min(i,240)*6,fill:'backwards'}));
-  $$('.ia-lb',el).forEach((g,i)=>g.animate([{opacity:0},{opacity:1}],{duration:300,delay:300+i*30,fill:'backwards'}));
-  const SC=$$('.ia-sc',el); if(SC.length<=24) SC.forEach((b,i)=>b.animate([{transform:'translateX(18px) translateY(-6px)',opacity:0},{transform:'none',opacity:1}],{duration:sp.duration,easing:sp.easing,delay:120+i*14,fill:'backwards'})); }   /* 많으면 하나씩 나타나는 움직임을 빼서 바로 보이게 */
 }
 function iaWalk(el){
  $$('.ia-mv',el).forEach(g=>{ const P=IA.mv[g.dataset.mv]; if(!P) return; const x0=P[0][0], y0=P[0][1], seq=[...P,P[0]], hold=2400, kf=[], segs=[]; let T=0;
@@ -9055,7 +9050,7 @@ function iaWire(el,redraw){
    tip.innerHTML=`<b>${esc(x.name)}</b><span>${esc((x.fields||[]).join(' · ')||'분야 미정')}</span><span>${esc(x.area||'')} · ${esc(x.status||'')}</span>${IA.mv[x.id]?`<em>${IA.mv[x.id].length}곳을 오가며 활동</em>`:''}`; tip.classList.add('on'); tip.style.left=(ur.left-r.left+ur.width/2)+'px'; tip.style.top=(ur.top-r.top)+'px'; }
   else if(!u) tip.classList.remove('on'); };
  st.onpointerup=e=>{ st.classList.remove('grab'); const was=moved>4; drag=null; if(was) return;
-  const sc=e.target.closest('.ia-sc'); if(sc){ sc.animate([{transform:'none'},{transform:'translateY(-5px)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.6,.5,1)'}); setTimeout(()=>isCard(sc.dataset.id,sc),120); return; }
+  const sc=e.target.closest('.ia-sc'); if(sc){ isCard(sc.dataset.id,sc); return; }
   const u=e.target.closest('.ia-c'); if(u){ u.animate([{transform:'none'},{transform:'translateY(-4px) scale(1.25)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.6,.5,1)'}); setTimeout(()=>isCard(u.dataset.id,u),120); return; }
   const p=e.target.closest('[data-rg]'); if(p){ const k=p.dataset.rg; IS.rg=IS.rg===k?'':k; $$('.is-rg button',el).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rg===IS.rg))); redraw(); } };
  st.onpointerleave=()=>{ drag=null; st.classList.remove('grab'); tip.classList.remove('on'); if(st._hv){ const g0=st._hv.closest('.ia-mv'); g0&&g0._wk&&g0._wk.play(); st._hv=null; $('#iaTrail',el)&&($('#iaTrail',el).innerHTML=''); } };
@@ -9066,6 +9061,7 @@ VIEWS.insts=(el)=>{
  if(LIVE&&hsKey()) setTimeout(()=>insOpsPull(false),0);
  el.innerHTML=`${LIVE?'':`<p class="soon"><b>미리보기</b> 실제 운영 주소(hoseoican.github.io/ican-vac-ops)에서는 운영 관리(hoseo_ops)에서 이 사업 학급에 배치된 강사가 자동으로 들어와요(운영 월별 현황에서 운영 관리에 한 번 로그인). 여기서는 강사신청 시트 파일을 <b>신청 불러오기</b>로 넣어 볼 수 있어요.</p>`}
  ${(()=>{ const ms=bMonthsList(), now=ymd(TODAY).slice(0,7), cm=ms.find(k=>(DB.ipay.months[k]||[]).some(r=>!r.paid))||(ms.includes(now)?now:ms[0]), names=[...new Set(Object.values(DB.ipay.months).flat().map(r=>r.name).filter(Boolean))], tot=Object.keys(DB.ipay.months).reduce((s,k)=>s+ipSum(k),0), tax=Object.keys(DB.ipay.months).reduce((s,k)=>s+ipPeople(DB.ipay.months[k]).reduce((q,[nm,v])=>q+ipTax(nm,v).tax,0),0), R=DB.ipay.months[cm]||[], wait=R.filter(r=>!r.paid).length;
+   if(BIZ.instPay===false) return `<section class="ac-kpi is-kp">${[['강사','전체',A.length],['확정','배치 확정',cnt('확정')],['검토','서류 · 면접 확인',cnt('검토')],['신청','새로 들어온 강사',cnt('신청')]].map(([l,d,v])=>`<div class="ac-k"><span>${l}</span><b class="num">${v}<small>명</small></b><em>${d}</em></div>`).join('')}</section>`;   /* 강사비 없는 사업: 강사비 · 원천세 칸 대신 상태별 인원 */
    return `<section class="ac-kpi is-kp"><div class="ac-k"><span>강사 · 확정</span><b class="num">${A.length}<small>명</small></b><em>확정 ${cnt('확정')} · 검토 ${cnt('검토')} · 신청 ${cnt('신청')}</em></div><div class="ac-k"><span>강사비 받은 강사</span><b class="num">${names.length}<small>명</small></b><em>누계 ${n(tot)}원</em></div><div class="ac-k"><span>원천세 누계</span><b class="num">${n(tax)}</b><em>원</em></div><a class="ac-k ${wait?'warn':''}" href="#ipay" data-ipm2="${cm}"><span>${ymLabel(cm)} 지급 대기</span><b class="num">${wait}<small>/ ${R.length}줄</small></b><em>강사비 지급 화면으로</em></a></section>`; })()}
  <div class="is-tb"><div class="seg" role="group" aria-label="상태">${['전체',...IS_ST].map(s=>`<button type="button" data-st="${s}" aria-pressed="${IS.st===s}">${s}<em class="num">${s==='전체'?A.length:cnt(s)}</em></button>`).join('')}</div>
   <select class="sel" id="isF" aria-label="분야"><option>전체</option>${FIELD_ORDER.map(f=>`<option ${IS.f===f?'selected':''}>${f}</option>`).join('')}</select>
