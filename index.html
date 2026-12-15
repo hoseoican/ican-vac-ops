@@ -4605,7 +4605,9 @@ const chipKeys=()=>['전체',...dataRegions().map(r=>r==='대전광역시'?'대�
 const chipLabel=k=>k==='전체'?'전체':PROVS.includes(k)?k:SHORT(k);
 const FIELD_BG={'창의과학':'#F4CCCC','문화예술':'#D9EAD3','체육':'#C9DAF8','교과교육':'#FCE5CD','교과':'#FCE5CD','인문사회':'#4A86E8','기후환경':'#D5A6BD','학교적응정서':'#A2C4C9'};
 /* 분야 색: 색약 검사 통과한 7색, 보라 제외. 늘 이 순서로 고정 */
-const FIELD_ORDER=['창의과학','문화예술','체육','교과교육','인문사회','기후환경','학교적응정서'];
+const FIELD_ORDER=['창의과학','문화예술','체육','교과교육','기후환경','학교적응정서','인문사회'];
+/* 분야 값 정리: 「창의과학, 학교적응정서」처럼 한 칸에 묶여 온 값을 나누고 줄임말(교과)을 맞춤 · 순서는 분야 순서 규칙 */
+const fieldsOf=v=>{ const a=(Array.isArray(v)?v:[v]).flatMap(t=>String(t||'').split(/\s*[,·/]\s*/)).map(t=>t.trim()==='교과'?'교과교육':t.trim()).filter(Boolean); return [...new Set(a)].sort((x,y)=>{ const i=FIELD_ORDER.indexOf(x), j=FIELD_ORDER.indexOf(y); return (i<0?99:i)-(j<0?99:j); }); };
 const FIELD_INK={'창의과학':'#fff','문화예술':'#fff','체육':'#0B2A24','교과교육':'#2A1F00','교과':'#2A1F00','인문사회':'#3A0F22','기후환경':'#fff','학교적응정서':'#fff'};
 const FIELD_LINE={'창의과학':'#257de0','문화예술':'#f47230','체육':'#00b894','교과교육':'#f2a600','교과':'#f2a600','인문사회':'#ee7fac','기후환경':'#008a17','학교적응정서':'#ec4647'};
 const ftag=f=>`<span class="ftag${f==='인문사회'?' lt':''}" style="--fb:${FIELD_BG[f]||'#E9E4E5'}">${esc(f||'기타')}</span>`;
@@ -8552,14 +8554,14 @@ async function hsFetch(){
  if(!LIVE){ HS.data=HS.data||hsDemo(); return true; }
  const K=hsKey(); if(!K){ HS.err='NO_LOGIN'; return false; }
  if(HS.busy) return false; HS.busy=true;
- try{ const H=await hsCollect(K.key), old=JSON.stringify((HS.full||{}).instructors||[]); hsFullSet(H.full); HS.err=''; HS.instAt=H.at; try{ hsInstSync(H.full); }catch(e){}
+ try{ const H=await hsCollect(K.key), old=JSON.stringify((HS.full||{}).instructors||[]); hsFullSet(H.full); HS.err=''; HS.instAt=H.at; try{ HS.ivCh=(HS.ivCh||0)+(hsInstSync(H.full)||0); }catch(e){}
   try{ const iv=await hsRpc('adminIvLoad',K.key); HS.ivN=hsIvSync((iv&&iv.list)||[]); }catch(e){ if(/만료|로그인/.test(e.message||'')) throw e; }
   return JSON.stringify((H.full||{}).instructors||[])!==old; }
  catch(e){ const m=e.message||String(e); if(/만료|로그인|key|열쇠/i.test(m)){ hsKeySet(null); HS.err='NO_LOGIN'; } else HS.err=m; HS.errAt=hsToday(); return false; }
  finally{ HS.busy=false; } }
 /* 운영 관리(hoseo_ops) 강사 → 강사 관리 목록: 이 사업 학급에 배치된 강사를 연락처(없으면 이름)로 맞춰 넣고 고침. 운영 관리 값이 기준 */
 /* 강사 현황 ← 운영 관리: 로그인 열쇠가 있으면 소외지역형 학급에 배치 · 신청한 강사를 받아 넣음 */
-async function insOpsPull(say){ const ch=await hsFetch(); const n=((hsFullGet()||{}).instructors||[]).length; if(location.hash==='#insts') refresh(); if(say) toast(HS.err?'운영 관리에서 강사를 받지 못했어요':`운영 관리에서 받았어요 · 학급 배치 · 신청 ${n}명 · 면접 신청 ${HS.ivN||0}명`); return ch; }
+async function insOpsPull(say){ if(!say&&HS.pullAt&&Date.now()-HS.pullAt<300000) return false; HS.pullAt=Date.now(); HS.ivCh=0; const ch=await hsFetch(); const n=((hsFullGet()||{}).instructors||[]).length; if(location.hash==='#insts'&&(say||ch||HS.ivCh)) refresh(); if(say) toast(HS.err?'운영 관리에서 강사를 받지 못했어요':`운영 관리에서 받았어요 · 학급 배치 · 신청 ${n}명 · 면접 신청 ${HS.ivN||0}명`); return ch; }
 async function insOpsLink(pw,who,nm){ if(!LIVE||!pw) return; try{ if(!hsKey()){ const r=await hsRpc('adminLoginLoad','',pw,who,nm); if(r&&r.key) hsKeySet({key:r.key,who}); } }catch(e){ return; } insOpsPull(true); }
 /* 운영 관리 「강사 면접」 신청자(호서대 면접 · 세 사업 공통) → 강사 현황. 이력서의 전공 · 학위 · 경력 · 출강 지역 · 분야를 채움.
    주소 · 생년월일 · 자기소개는 운영센터 자료에 저장하지 않음(공유 저장 파일에 남지 않게). 취소 · 불참 · 불합격 · 타대학 대기는 뺌 */
@@ -8568,21 +8570,24 @@ const HS_IV_LB={pool:'면접 대기(이력서 등록)',applied:'면접 접수',s
 function hsIvSync(list){ if(!Array.isArray(DB.insts)) return 0; const tel=v=>String(v||'').replace(/\D/g,''), best={};
  list.filter(o=>o&&o.kind==='app'&&HS_IV_ST[o.status]&&o.mode!=='other'&&o.name).forEach(o=>{ const k=tel(o.phone)||o.name; if(!best[k]||String(o.at||o.poolAt||'')>String(best[k].at||best[k].poolAt||'')) best[k]=o; });
  let add=0,upd=0; const n=Object.keys(best).length;
- Object.values(best).forEach(o=>{ const cv=o.cv||{}, ph=tel(o.phone), fl=[cv.main,...(cv.add||[])].filter(Boolean), ed=(cv.edu||[])[0]||{};
+ Object.values(best).forEach(o=>{ const cv=o.cv||{}, ph=tel(o.phone), fl=fieldsOf([cv.main,...(cv.add||[]),...(cv.main?[]:[o.field])]), ed=(cv.edu||[])[0]||{};
   const car=cv.noCareer?'해당 없음':(cv.career||[]).filter(c=>c&&(c.s||c.m)).map(c=>[c.p,c.s,c.m].filter(Boolean).join(' ')).join(' / ');
-  const v={ivId:o.id,name:String(o.name),phone:String(o.phone||''),email:String(o.email||''),major:String(ed.m||''),degree:String(cv.degree||''),career:car,fields:fl.length?fl:(o.field?[o.field]:[]),area:(cv.area||[]).join(', ')||String(o.region||''),years:o.years===''||o.years==null?'':+o.years||0,iv:HS_IV_LB[o.status]||''};
+  const v={ivId:o.id,name:String(o.name),phone:String(o.phone||''),email:String(o.email||''),major:String(ed.m||''),degree:String(cv.degree||''),career:car,fields:fl,area:(cv.area||[]).join(', ')||String(o.region||''),years:o.years===''||o.years==null?'':+o.years||0,iv:HS_IV_LB[o.status]||''};
   const x=DB.insts.find(y=>y.ivId===o.id)||DB.insts.find(y=>ph&&String(y.phone||'').replace(/\D/g,'')===ph);
-  if(!x){ DB.insts.push({id:uid(),appNo:'',at:String(o.poolAt||o.at||hsToday()).slice(0,16),...v,wish:'',terms:'',f1:fl[0]||'',p1:'',f2:fl[1]||'',p2:'',rural:false,note:`운영 관리 면접 · ${v.iv}`,status:HS_IV_ST[o.status],src:'ops'}); add++; return; }
+  if(!x){ DB.insts.push({id:uid(),appNo:'',at:String(o.poolAt||o.at||hsToday()).slice(0,16),...v,wish:'',terms:'',f1:'',p1:'',f2:'',p2:'',rural:false,note:`운영 관리 면접 · ${v.iv}`,status:HS_IV_ST[o.status],src:'ops'}); add++; return; }
   let ch=false; Object.entries(v).forEach(([k,val])=>{ if(val===''||(k==='fields'&&!val.length)) return; if(JSON.stringify(x[k])!==JSON.stringify(val)){ x[k]=val; ch=true; } });
   const st=HS_IV_ST[o.status]; if(x.status!=='확정'&&x.status!==st){ x.status=st; ch=true; } const nt=`운영 관리 면접 · ${v.iv}`; if(x.src==='ops'&&x.note!==nt&&/^운영 관리/.test(x.note||'')){ x.note=nt; ch=true; } if(ch) upd++; });
- if(add||upd) save(`운영 관리 면접 신청자를 반영했어요 · 새 강사 ${add}명 · 바뀐 강사 ${upd}명`); return n; }
-function hsInstSync(F){ if(!F||!Array.isArray(F.instructors)||!Array.isArray(DB.insts)) return 0; const tel=v=>String(v||'').replace(/\D/g,''), busy=new Set(); let add=0,upd=0;
+ if(add||upd) save(`운영 관리 면접 신청자를 반영했어요 · 새 강사 ${add}명 · 바뀐 강사 ${upd}명`); HS.ivCh=(HS.ivCh||0)+add+upd; return n; }
+function hsInstSync(F){ if(!F||!Array.isArray(F.instructors)||!Array.isArray(DB.insts)) return 0;
+ DB.insts.forEach(x=>{ if(/\[object Object\]/.test(String(x.area||''))) x.area=String(x.area).split(/,\s*/).filter(a=>a&&!/\[object Object\]/.test(a)).join(', '); });   /* 예전에 잘못 들어간 지역 정리 */ const tel=v=>String(v||'').replace(/\D/g,''), busy=new Set(); let add=0,upd=0;
  (F.rows||[]).forEach(r=>{ if(r.inst) busy.add(r.inst); if(r.asst) busy.add(r.asst); });
- F.instructors.forEach(t=>{ if(!t||!t.name) return; const ph=tel(t.phone), fl=Array.isArray(t.fields)?t.fields.filter(Boolean):String(t.fields||'').split(/[,·]\s*/).filter(Boolean);
+ F.instructors.forEach(t=>{ if(!t||!t.name) return; const ph=tel(t.phone), fl=fieldsOf(t.fields);
   const x=DB.insts.find(y=>t.id&&y.opsId===t.id)||DB.insts.find(y=>ph&&tel(y.phone)===ph)||DB.insts.find(y=>!ph&&!y.opsId&&y.name===t.name);
-  const v={opsId:t.id||'',name:String(t.name),phone:String(t.phone||''),email:String(t.email||''),fields:fl,area:Array.isArray(t.places)?t.places.join(', '):String(t.places||t.region||''),years:t.years===''||t.years==null?'':+t.years||0};
-  if(!x){ DB.insts.push({id:uid(),appNo:'',at:hsToday(),...v,major:'',degree:'',wish:'',terms:'',career:'',f1:fl[0]||'',p1:'',f2:fl[1]||'',p2:'',rural:false,note:'운영 관리에서 받음',status:busy.has(t.id)?'확정':'신청',src:'ops'}); add++; return; }
-  let ch=false; Object.entries(v).forEach(([k,val])=>{ if(val===''||(k==='fields'&&!val.length)) return; if(JSON.stringify(x[k])!==JSON.stringify(val)){ x[k]=val; ch=true; } });
+  const pg=(Array.isArray(t.progs)?t.progs:[]).map(x=>{ const nm=typeof x==='string'?x:(x&&x.name)||'', c=progOf({prog:nm}); return c?c.name:String(nm); }).filter(Boolean);   /* 운영 관리 강사 등록의 가능 프로그램 */
+  const v={opsId:t.id||'',name:String(t.name),phone:String(t.phone||''),email:String(t.email||''),fields:fl,area:Array.isArray(t.regions)?t.regions.filter(r=>typeof r==='string').join(', '):String(t.region||''),years:t.years===''||t.years==null?'':+t.years||0,p1:pg[0]||'',p2:pg[1]||''};   /* places는 출강 이력(학교 · 시기)이라 지역에 쓰지 않음 */
+  if(!x){ DB.insts.push({id:uid(),appNo:'',at:hsToday(),major:'',degree:'',wish:'',terms:'',career:'',f1:fl[0]||'',f2:fl[1]||'',rural:false,note:'운영 관리에서 받음',status:busy.has(t.id)?'확정':'신청',src:'ops',...v}); add++; return; }
+  /* 빈 칸만 채움: 면접 이력서 자료(hsIvSync)와 번갈아 덮어쓰지 않게 */
+  let ch=false; Object.entries(v).forEach(([k,val])=>{ if(val===''||(k==='fields'&&!val.length)) return; const cur=x[k], empty=cur==null||cur===''||(Array.isArray(cur)&&!cur.length)||/\[object Object\]/.test(String(cur)); if((k==='opsId'||empty)&&JSON.stringify(cur)!==JSON.stringify(val)){ x[k]=val; ch=true; } });
   if(busy.has(t.id)&&x.status!=='확정'){ x.status='확정'; ch=true; } if(ch) upd++; });
  if(add||upd) save(`운영 관리 강사를 반영했어요 · 새 강사 ${add}명 · 바뀐 강사 ${upd}명`); return add+upd; }
 const hsKey=hsKeyGet;
@@ -9057,6 +9062,7 @@ function iaWire(el,redraw){
 }
 
 VIEWS.insts=(el)=>{
+ (DB.insts||[]).forEach(x=>{ const f=fieldsOf(x.fields); if(JSON.stringify(f)!==JSON.stringify(x.fields||[])) x.fields=f; });
  const A=DB.insts, cnt=s=>A.filter(x=>x.status===s).length;
  if(LIVE&&hsKey()) setTimeout(()=>insOpsPull(false),0);
  el.innerHTML=`${LIVE?'':`<p class="soon"><b>미리보기</b> 실제 운영 주소(hoseoican.github.io/ican-vac-ops)에서는 운영 관리(hoseo_ops)에서 이 사업 학급에 배치된 강사가 자동으로 들어와요(운영 월별 현황에서 운영 관리에 한 번 로그인). 여기서는 강사신청 시트 파일을 <b>신청 불러오기</b>로 넣어 볼 수 있어요.</p>`}
