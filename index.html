@@ -1629,7 +1629,7 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 .pgv-bi{display:grid;gap:8px;margin-top:6px}
 .pgv-b1{display:grid;grid-template-columns:92px minmax(0,1fr) 180px;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:14px;background:var(--card2)}
 .pgv-b1>span:first-child{font-size:15px;font-weight:800}
-.pgv-b1:not(:first-child) .pgv-in{grid-column:3}
+.pgv-b1:not(:has(.pgv-rate)) .pgv-in{grid-column:3}
 .pgv-rate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .pgv-rate input{width:96px;height:34px;border:1px solid var(--line);border-radius:9px;padding:0 8px;font:inherit;font-family:var(--num);font-weight:600;color:var(--ink);background:#fff;text-align:right}
 .pgv-rate em,.pgv-in em{font-style:normal}
@@ -1641,7 +1641,7 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 .pgv-ppt input{flex:1;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:14.5px}
 .pgv-ppt .btn{height:42px;white-space:nowrap}
 .pgv-ppt .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
-@media (max-width:700px){.pgv-b1{grid-template-columns:1fr}.pgv-b1:not(:first-child) .pgv-in{grid-column:auto}.pgv-ppt{flex-wrap:wrap}}
+@media (max-width:700px){.pgv-b1{grid-template-columns:1fr}.pgv-b1:not(:has(.pgv-rate)) .pgv-in{grid-column:auto}.pgv-ppt{flex-wrap:wrap}}
 
 .pc-cap{display:flex;flex-direction:column;gap:2px}.pc-cap span{white-space:nowrap}
 
@@ -4694,6 +4694,8 @@ const ROUTES=[
  {id:'task',label:'업무',icon:'task',cnt:()=>DB.tasks.filter(t=>!t.done&&t.due&&dday(t.due)<=3).length},
  {id:'docs',label:'강사 서류',icon:'doc',cnt:()=>DB.docs.filter(d=>d.status==='접수').length}
 ];
+/* 강사비를 사업비로 주지 않는 사업(config ICAN_BIZ.instPay:false, 방학집중형 = 학교 부담 수강료)은 「강사비 지급」 메뉴와 프로그램 학급당 강사비 줄을 뺌 */
+if(BIZ.instPay===false){ const i=ROUTES.findIndex(r=>r.id==='ipay'); if(i>=0) ROUTES.splice(i,1); }
 const NAVOPEN={op:true,bud:true};
 function drawNav(){
  const cur=(location.hash.slice(1)||'budget');
@@ -6035,7 +6037,7 @@ function pdata(p){ const L=plinkOf(p); if(!L) return null; const kit=DB.kit.filt
 const PREP_STEPS=[['ppt','PPT'],['kit','교구'],['quote','견적서'],['quote2','비교견적']];
 const prepOn=(pr,k)=>k==='ppt'?!!(pr.pptUrl||pr.ppt):!!pr[k];
 /* 프로그램 예산(학급당). 강사비는 차시 × 단가로 먼저 채워 두고, 나머지는 직접 적어요 */
-const BUD_ITEMS=[['inst','강사비'],['kit','교구비'],['mat','재료비'],['etc','기타 운영비']];
+const BUD_ITEMS=[...(BIZ.instPay===false?[]:[['inst','강사비']]),['kit','교구비'],['mat','재료비'],['etc','기타 운영비']];
 DB.pbud=DB.pbud||{};
 /* 계획서 공급비용이 있는 프로그램(방학집중형 등)은 처음 값을 세목에서 채움: 시설·장비 → 교구비, 재료 → 재료비, 나머지 → 기타 운영비, 강사비 0(학교 부담 수강료) */
 const budInit=p=>{ if(!p.cost||!p.cost.items) return {rate:50000}; const g=re=>p.cost.items.filter(i=>re.test(i.sub)).reduce((s,i)=>s+(+i.amt||0),0);
@@ -6229,8 +6231,8 @@ function pgFill(){
  const budUpd=()=>{ $('#pgvBudT').textContent=n(budSum(p))+'원'; const A=$('#pgvBudA'); if(A) A.textContent=n(budSum(p)*capOf(p,PT.t)); $('#pgvBudT').animate([{transform:'scale(1.15)'},{transform:'none'}],{duration:260}); PGV.dirty=true; };
  $$('#pgv [data-bk]').forEach(i=>i.oninput=()=>{ const b=budOf(p), k=i.dataset.bk; b[k]=i.value===''?(k==='inst'?null:0):+i.value; budUpd(); });
  $$('#pgv [data-bk]').forEach(i=>i.onchange=()=>save('예산을 저장했어요'));
- $('#pgv [data-rate]').oninput=e=>{ const b=budOf(p); b.rate=+e.target.value||0; b.inst=null; $('#pgv [data-bk="inst"]').value=budVal(p,'inst'); budUpd(); };
- $('#pgv [data-rate]').onchange=()=>save('예산을 저장했어요');
+ if($('#pgv [data-rate]')){ $('#pgv [data-rate]').oninput=e=>{ const b=budOf(p); b.rate=+e.target.value||0; b.inst=null; $('#pgv [data-bk="inst"]').value=budVal(p,'inst'); budUpd(); };
+ $('#pgv [data-rate]').onchange=()=>save('예산을 저장했어요'); }
  $('#pgvCmp').onclick=()=>{ cmpPut(p.no); PGV.dirty=false; pgClose(); setTimeout(()=>$('#pgCmp')?.scrollIntoView({behavior:'smooth',block:'center'}),420); };
  $('#pgvTerm')&&($('#pgvTerm').onclick=()=>{ const l=DB.terms[key]=DB.terms[key]||[]; if(l.includes(p.no)) DB.terms[key]=l.filter(x=>x!==p.no); else l.push(p.no); save(l.includes(p.no)||DB.terms[key].includes(p.no)?`${p.name}을(를) ${termLabel(key)}에 넣었어요`:`${p.name}을(를) ${termLabel(key)}에서 뺐어요`); PGV.dirty=true; pgFill(); });
  const stage=$('#pgvStage'), stack=$('#pgvStack');
