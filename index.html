@@ -6964,7 +6964,13 @@ const BPLAN27_NEW={'sup-etc':{sec:'supply',name:'기타 공급비',after:'sup-po
 const prAmt=r=>(+r.unit||0)*(+r.cnt||0)*(+r.mon||0)*(+r.ppl||0);
 function planItemSync(it){ if(!Array.isArray(it.rows)||!it.rows.length) return; it.rows.forEach(r=>r.amt=prAmt(r)); it.amt0=it.rows.reduce((s,r)=>s+r.amt,0);
  it.basis=it.rows.map(r=>`${r.sub||it.name} ${n(+r.unit||0)}원 × ${n(+r.cnt||0)}건 × ${+r.mon||0}월 × ${+r.ppl||0}명 = ${n(r.amt)}원${r.note?` · ${r.note}`:''}`); }
-function planMig(){ DB.mig=DB.mig||{}; if(DB.mig.plan27) return false; const P=DB.bplan;
+/* 사업별 예산 편성표: config.js ICAN_PLAN = {ver, start, end, items:[[비목 id, 구분(prep · supply · mgmt · ind), 비목, [[세부 비목, 단가, 건, 월, 명, 내용]]]]}
+   처음이거나 ver가 바뀌면 그 편성표로 바꿈(같은 비목 id의 지출 기록 · 예산 변경은 그대로 이어짐) */
+function planBiz(){ const PL=window.ICAN_PLAN; DB.mig=DB.mig||{}; if(DB.mig.planBiz===PL.ver) return false;
+ DB.bplan.start=PL.start||DB.bplan.start; DB.bplan.end=PL.end||DB.bplan.end;
+ DB.bplan.items=PL.items.map(([id,sec,name,R])=>{ const it={id,sec,name,amt:0,amt0:0,basis:[],rows:R.map(([sub,unit,cnt,mon,ppl,note])=>({sub,unit,cnt,mon,ppl,note}))}; planItemSync(it); return it; });
+ applyChg(); DB.mig.planBiz=PL.ver; DB.mig.plan27=DB.mig.plan27||'사업 편성표'; return true; }
+function planMig(){ DB.mig=DB.mig||{}; if(window.ICAN_PLAN) return planBiz(); if(DB.mig.plan27) return false; const P=DB.bplan;
  Object.entries(BPLAN27).forEach(([id,R])=>{ let it=P.items.find(x=>x.id===id);
   if(!it){ const d=BPLAN27_NEW[id]; if(!d) return; it={id,sec:d.sec,name:d.name,amt:0,amt0:0,basis:[]}; const at=P.items.findIndex(x=>x.id===d.after); P.items.splice(at>=0?at+1:P.items.length,0,it); }
   if(BPLAN27_NAME[id]) it.name=BPLAN27_NAME[id];
