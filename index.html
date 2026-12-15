@@ -4380,6 +4380,28 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 @keyframes kvIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.kv-l li{animation:none}.kv-t{transition:background-color 200ms ease}}
 @media (max-width:760px){.kv-g{grid-template-columns:repeat(2,minmax(0,1fr))}.kv-s{grid-template-columns:repeat(2,minmax(0,1fr))}.kv-l li{grid-template-columns:minmax(0,1fr) 56px 52px}.kv-b{display:none}}
+.kv-gc4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kv-gc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 12px;border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.04),0 12px 24px -20px var(--c);transition:transform 160ms var(--ez),box-shadow 200ms ease;animation:kvIn 300ms var(--ez) both;min-width:0}
+.kv-gc:nth-child(2){animation-delay:40ms}.kv-gc:nth-child(3){animation-delay:90ms}.kv-gc:nth-child(4){animation-delay:120ms}
+.kv-gc:active{transform:scale(.97)}.kv-gc:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.kv-gc:hover{transform:translateY(-2px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.04),0 16px 28px -18px var(--c)}}
+.kv-gch{align-self:stretch;display:flex;align-items:center;gap:8px;min-width:0}.kv-gch b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv-gi{flex:none;width:28px;height:28px;border-radius:10px;background:rgba(255,255,255,.85);display:grid;place-items:center;color:var(--c)}.kv-gi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kv-gw{position:relative;display:block;width:104px;max-width:100%}.kv-gw.lg{width:148px}.kv-gw .bd-trk{opacity:.2}
+.kv-gp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}.kv-gw.lg .kv-gp{font-size:30px}.kv-gp small{font-size:12px;margin-left:1px;font-weight:700}
+.kv-ga{font-size:15px;font-weight:800}.kv-gb{font-size:12px;opacity:.78}
+.kv-k{display:flex;flex-direction:column;gap:12px}
+.kv-big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:16px 18px;border-radius:22px;background:var(--bg);color:var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.04)}
+.kv-bst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.kv-bst div{background:rgba(255,255,255,.75);border-radius:14px;padding:8px 12px}.kv-bst dt{font-size:12px;opacity:.78}.kv-bst dd{margin:2px 0 0;font-size:16px;font-weight:800}.kv-bst dd.neg{color:#B4532A}
+.kv-parts{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:12px}.kv-parts b{font-weight:800;margin-left:3px}
+.kv-pl{list-style:none;margin:0;padding:0 2px;display:grid;gap:9px;max-height:200px;overflow-y:auto;overscroll-behavior:contain}
+.kv-pl li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;animation:kvIn 260ms var(--ez) both;animation-delay:calc(var(--i)*35ms)}.kv-pl li.empty{display:block;color:var(--mute)}
+.kv-pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--text)}
+.kv-pb{position:relative;height:10px;border-radius:5px;background:var(--card2);overflow:hidden}.kv-pb em,.kv-pb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.kv-pb em{background:var(--c);opacity:.32}.kv-pb i{background:var(--c)}
+.kv-pv{font-size:12px;color:var(--mute);white-space:nowrap}.kv-pv b{color:var(--text);font-weight:700}
+.kv-lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute)}.kv-lg span{display:flex;align-items:center;gap:5px}.kv-lg i{width:10px;height:10px;border-radius:3px}.kv-lg .d{background:var(--c)}.kv-lg .p{background:var(--c);opacity:.32}.kv-lg .r{background:var(--card2);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.kv-gc,.kv-pl li{animation:none}}
+@media (max-width:760px){.kv-gc4{grid-template-columns:repeat(2,minmax(0,1fr))}.kv-big{grid-template-columns:1fr;justify-items:center}.kv-pl li{grid-template-columns:minmax(0,1fr) auto}.kv-pb{grid-column:1/-1;grid-row:2}}
 .pb-g+.pb-g{margin-top:12px}.pb-gh{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;font-size:13px}.pb-gh b{font-weight:700;color:var(--text)}.pb-gh em{font-style:normal;color:var(--mute);font-size:12px}
 body.nr .rv{display:none!important}
 .rg-pie .pie-c{width:min(300px,100%);aspect-ratio:1}
@@ -4600,7 +4622,11 @@ const F={region:'전체',kind:'전체'};
 const KIND_NOTE={'학교방문형':'강사가 학교로 찾아가는 수업','마을학교형':'마을 공간에서 여는 수업','진로탐구형':'대학 · 현장을 찾아가는 체험','거점센터형':'거점센터에 모여서 하는 수업'};
 const nkey=v=>String(v||'').replace(/^\s*\[[^\]]*\]\s*/,'').replace(/\s/g,'');
 const KINDV=()=>CATALOG.some(p=>p.kind), kindList=()=>[...new Set(CATALOG.map(p=>p.kind).filter(Boolean))];
-const progOf=o=>{ const k=nkey(o.prog); return k?CATALOG.find(p=>nkey(p.name)===k||(p.alias&&nkey(p.alias)===k)):null; };
+let PM=null, PMt=0;
+const progOf=o=>{ const t=performance.now(); if(!PM||t-PMt>800){ PM=new Map(); CATALOG.forEach(p=>[p.name,p.alias,plinkOf(p)].forEach(x=>{ const k=nkey(x); if(k&&!PM.has(k)) PM.set(k,p); })); PMt=t; } const k=nkey(o&&o.prog); return k?PM.get(k)||null:null; };
+const KIND_COL={'학교방문형':['#185FA5','#E6F1FB','#0C447C'],'마을학교형':['#3B6D11','#EAF3DE','#27500A'],'진로탐구형':['#BA7517','#FAEEDA','#633806'],'거점센터형':['#534AB7','#EEEDFE','#3C3489']};
+const kCol=k=>KIND_COL[k]||['#5E6B76','#EEF1F4','#2C3640'];
+const mw=v=>v?`${man(v)}원`:'0원';
 const kindOf=o=>(progOf(o)||{}).kind||'구분 미정';
 const inK=(o,k=F.kind)=>!KINDV()||k==='전체'||kindOf(o)===k;
 const kLabel=k=>k==='전체'?`${BIZ.short} 전체`:k;
@@ -4716,7 +4742,7 @@ VIEWS.dash=(el)=>{
  $$('.kpi',el).forEach(k=>{ const key=k.dataset.k, to=+k.dataset.v, from=prevKpi[key]??0; countUp(k.querySelector('.v b'),from,to); if(prevKpi[key]!=null&&prevKpi[key]!==to) k.classList.add('bump'); prevKpi[key]=to; });
  requestAnimationFrame(()=>{ $$('.meter i',el).forEach(i=>i.style.width=i.style.getPropertyValue('--w')); $$('.ring .fg',el).forEach(c=>c.style.strokeDashoffset=c.style.getPropertyValue('--o')); });
  $$('.chip[data-r]',el).forEach(b=>b.onclick=()=>{ F.region=b.dataset.r; refresh(); });
- if(!KINDV()) drawMap(all); drawRing(); morphText($('#mapTitle'),areaLabel()); $('#mapSub').innerHTML=`<b class="num">${S.cls}</b>학급 · <b class="num">${S.orgs}</b>곳 · <b class="num">${n(S.ses)}</b>차시`; drawHeat(S); drawCharts(L,S); drawDue(); drawRecent(L); totDraw(el); $$('.odo',el).forEach(o=>odometer(o,+o.dataset.v));
+ if(!KINDV()) drawMap(all); else $$('.kv-gw',el).forEach((w,i)=>bAnimGauge(w,140+i*70)); drawRing(); morphText($('#mapTitle'),areaLabel()); $('#mapSub').innerHTML=`<b class="num">${S.cls}</b>학급 · <b class="num">${S.orgs}</b>곳 · <b class="num">${n(S.ses)}</b>차시`; drawHeat(S); drawCharts(L,S); drawDue(); drawRecent(L); totDraw(el); $$('.odo',el).forEach(o=>odometer(o,+o.dataset.v));
  $('#regAll')&&($('#regAll').onclick=()=>{ if(KINDV()) F.kind='전체'; else F.region='전체'; refresh(); });
  $$('[data-kd]',el).forEach(b=>{ const go=()=>{ const k=b.dataset.kd; if(F.kind===k&&b.closest('.seg')) return; F.kind=F.kind===k&&!b.closest('.seg')?'전체':k; refresh(); }; b.onclick=go; if(b.tagName!=='BUTTON') b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
  $$('.map-pv [data-pv]',el).forEach(b=>b.onclick=()=>{ if(F.region===b.dataset.pv) return; F.region=b.dataset.pv; refresh(); });
@@ -4815,19 +4841,42 @@ function kindCard(){ const all=DB.ops.filter(o=>inF(o)), cnt=k=>all.filter(o=>in
   <div class="card-h map-h"><div><h2 class="morph" id="mapTitle" aria-live="polite"></h2><div class="map-sub" id="mapSub"></div></div><span class="sp"></span>
    <div class="seg map-pv" role="group" aria-label="운영 구분">${['전체',...kindList()].map(k=>`<button type="button" data-kd="${esc(k)}" aria-pressed="${F.kind===k}">${esc(k)}</button>`).join('')}</div></div>
   <div class="kv">
-   <div class="kv-g" role="group" aria-label="운영 구분 고르기">${kindList().map((k,i)=>`<button type="button" class="kv-t${F.kind===k?' on':''}" data-kd="${esc(k)}" aria-pressed="${F.kind===k}" style="--i:${i}"><span class="kv-n">${esc(k)}</span><span class="kv-v"><b class="num">${n(cnt(k))}</b><small>학급</small></span></button>`).join('')}</div>
+   <div class="kv-g" role="group" aria-label="운영 구분 고르기">${kindList().map((k,i)=>`<button type="button" class="kv-t${F.kind===k?' on':''}" data-kd="${esc(k)}" aria-pressed="${F.kind===k}" style="--i:${i};--k-a:${kCol(k)[0]};--k-bg:${kCol(k)[1]};--k-ink:${kCol(k)[2]};--k-ln:${kCol(k)[1]}"><span class="kv-n">${esc(k)}</span><span class="kv-v"><b class="num">${n(cnt(k))}</b><small>학급</small></span></button>`).join('')}</div>
    <div class="kv-d" id="kvD">${kindDetail()}</div>
   </div>
   <div class="rc" id="rc" role="group" aria-label="구분 카드: 끌어서 돌리고 눌러서 고르기"><div class="rc-ring" id="rcRing"></div></div>
  </section>`; }
-function kindDetail(){ const L=opsF(), k=F.kind, sum=l=>l.reduce((s,o)=>s+(+o.n||0),0);
- const st=[['학급',L.length],['기관',new Set(L.map(o=>o.org).filter(Boolean)).size],['차시',L.reduce((s,o)=>s+(+o.ses||0),0)],['인원',sum(L)]];
- const rows=(k==='전체'?kindList().map(x=>{ const l=L.filter(o=>kindOf(o)===x); return {t:x,c:l.length,n:sum(l),sub:`프로그램 ${CATALOG.filter(p=>p.kind===x).length}개`,kd:x}; })
-  :CATALOG.filter(p=>p.kind===k).map(p=>{ const l=L.filter(o=>progOf(o)===p); return {t:p.name,f:p.field,c:l.length,n:sum(l),sub:`${p.grade} · ${p.sesTxt||p.ses}차시`}; })).sort((a,b)=>b.c-a.c||b.n-a.n);
- const m=Math.max(1,...rows.map(r=>r.c));
- return `<div class="kv-h"><b>${esc(kLabel(k))}</b>${KIND_NOTE[k]?`<span>${esc(KIND_NOTE[k])}</span>`:k==='전체'?'<span>구분을 고르면 그 구분 프로그램이 모두 보여요</span>':''}</div>
-  <dl class="kv-s">${st.map(([a,v])=>`<div><dt>${a}</dt><dd class="num">${n(v)}</dd></div>`).join('')}</dl>
-  <ul class="kv-l">${rows.map((r,i)=>`<li class="${r.c?'':'z'}" style="--i:${Math.min(i,8)}"${r.kd?` data-kd="${esc(r.kd)}" role="button" tabindex="0" aria-label="${esc(r.t)} 고르기"`:''}><span class="kv-ln">${r.f?`<i style="background:${FIELD_LINE[r.f]||'#B9C5CC'}" title="${esc(r.f)}"></i>`:''}<span><b>${esc(r.t)}</b><small>${esc(r.sub)}</small></span></span><span class="kv-b" aria-hidden="true"><i style="width:${r.c/m*100}%"></i></span><span class="kv-c num">${r.c}<small>학급</small></span><span class="kv-p num">${n(r.n)}명</span></li>`).join('')||'<li class="empty">계획서 프로그램이 없어요</li>'}</ul>`; }
+/* 프로그램별 예산 · 쓴 돈(사이트 안 자료로 계산)
+   예산 = 학급 수 × 프로그램 학급당 예산 / 강사비 = 강사비 지급(지급 = 사용, 대기 = 사용 예정)
+   교구비 = 교구비 화면 구성품 금액(교구비 지출이 완료면 사용) / 그 밖의 지출 = 지출 기록 중 주요 내용 · 비고에 프로그램 이름이 있는 것 */
+function progSpend(){ const out=new Map(), get=p=>{ if(!out.has(p)) out.set(p,{bud:0,done:0,plan:0,inst:0,kit:0,etc:0,cls:0}); return out.get(p); };
+ DB.ops.filter(o=>inF(o)).forEach(o=>{ const p=progOf(o); if(!p) return; const x=get(p); x.cls++; x.bud+=budSum(p); });
+ const byNo=new Map(DB.ops.map(o=>[String(o.no),o]));
+ Object.values((DB.ipay&&DB.ipay.months)||{}).forEach(R=>(R||[]).forEach(r=>{ const o=r.ops!=null?byNo.get(String(r.ops)):null, p=o?progOf(o):progOf({prog:r.prog}); if(!p) return; const a=ipAmt(r), x=get(p); x.inst+=a; if(r.paid) x.done+=a; else x.plan+=a; }));
+ const kb=DB.budget.find(b=>b.auto==='kit'), kDone=!!(kb&&kb.done);
+ CATALOG.forEach(p=>{ const key=plinkOf(p)||p.name, c=DB.kit.filter(k=>k.prog===key).reduce((t,k)=>t+kitCost(k),0); if(!c) return; const x=get(p); x.kit+=c; if(kDone) x.done+=c; else x.plan+=c; });
+ const names=CATALOG.map(p=>[p,nkey(p.name)]).filter(([,k])=>k.length>=3).sort((a,b)=>b[1].length-a[1].length);
+ DB.budget.filter(b=>!b.auto).forEach(b=>{ const t=nkey(`${b.desc||''} ${b.note||''}`), hit=names.find(([,k])=>t.includes(k)); if(!hit) return; const a=+b.amt||0, x=get(hit[0]); x.etc+=a; if(b.done) x.done+=a; else x.plan+=a; });
+ return out; }
+function kGauge(a,c,size){ const pct=a.amt?a.done/a.amt*100:0;
+ return `<span class="kv-gw ${size||''}">${bGauge({pd:a.amt?a.done/a.amt:0,pct:a.amt?(a.done+a.plan)/a.amt:0},c)}<span class="kv-gp num">${a.amt?(pct>0&&pct<1?'&lt;1':Math.round(pct)):'—'}${a.amt?'<small>%</small>':''}</span></span>`; }
+function kindGlyph(k){ const P={'학교방문형':'<path d="M3 10l9-5 9 5M5 10v9h14v-9M10 19v-5h4v5"/>','마을학교형':'<path d="M3 12l5-4 5 4v7H3zM13 9l4-3 4 3v10h-8"/>','진로탐구형':'<path d="M6 21V4M6 5h11l-2 3.5L17 12H6"/>','거점센터형':'<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>'};
+ return `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]||'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'}</svg>`; }
+function kindDetail(){ const L=opsF(), k=F.kind, sum=l=>l.reduce((t,o)=>t+(+o.n||0),0);
+ const st=[['학급',L.length],['기관',new Set(L.map(o=>o.org).filter(Boolean)).size],['차시',L.reduce((t,o)=>t+(+o.ses||0),0)],['인원',sum(L)]];
+ const SP=progSpend(), agg=ps=>ps.reduce((a,p)=>{ const x=SP.get(p); if(x){ a.amt+=x.bud; a.done+=x.done; a.plan+=x.plan; a.inst+=x.inst; a.kit+=x.kit; a.etc+=x.etc; } return a; },{amt:0,done:0,plan:0,inst:0,kit:0,etc:0});
+ const head=`<div class="kv-h"><b>${esc(kLabel(k))}</b>${KIND_NOTE[k]?`<span>${esc(KIND_NOTE[k])}</span>`:k==='전체'?'<span>구분을 고르면 프로그램별 예산이 보여요</span>':''}</div>
+  <dl class="kv-s">${st.map(([a,v])=>`<div><dt>${a}</dt><dd class="num">${n(v)}</dd></div>`).join('')}</dl>`;
+ if(k==='전체') return head+`<div class="kv-gc4">${kindList().map(x=>{ const a=agg(CATALOG.filter(p=>p.kind===x)), [c,bg,ink]=kCol(x);
+   return `<button type="button" class="kv-gc" data-kd="${esc(x)}" style="--c:${c};--bg:${bg};--ink:${ink}" aria-label="${esc(x)}: 사용 ${n(a.done)}원, 사용 예정 ${n(a.plan)}원, 예산 ${n(a.amt)}원"><span class="kv-gch"><span class="kv-gi">${kindGlyph(x)}</span><b>${esc(x)}</b></span>${kGauge(a,c)}<b class="kv-ga num">${mw(a.done)}</b><small class="kv-gb num">예산 ${mw(a.amt)}</small></button>`; }).join('')}</div>
+   <div class="kv-lg" style="--c:var(--mute)"><span><i class="d"></i>사용</span><span><i class="p"></i>사용 예정</span><span>강사비 · 교구비 · 지출 기록으로 계산</span></div>`;
+ const ps=CATALOG.filter(p=>p.kind===k), a=agg(ps), [c,bg,ink]=kCol(k), left=a.amt-a.done-a.plan;
+ const rows=ps.map(p=>({p,x:SP.get(p)||{bud:0,done:0,plan:0}})).sort((u,v)=>(v.x.done+v.x.plan)-(u.x.done+u.x.plan)||v.x.bud-u.x.bud);
+ return head+`<div class="kv-k" style="--c:${c};--bg:${bg};--ink:${ink}">
+  <div class="kv-big">${kGauge(a,c,'lg')}<div class="kv-bs"><dl class="kv-bst"><div><dt>예산</dt><dd class="num">${mw(a.amt)}</dd></div><div><dt>사용</dt><dd class="num">${mw(a.done)}</dd></div><div><dt>사용 예정</dt><dd class="num">${mw(a.plan)}</dd></div><div><dt>남은 금액</dt><dd class="num${left<0?' neg':''}">${left<0?'−':''}${mw(Math.abs(left))}</dd></div></dl>
+   <p class="kv-parts"><span>강사비 <b class="num">${mw(a.inst)}</b></span><span>교구비 <b class="num">${mw(a.kit)}</b></span><span>그 밖의 지출 <b class="num">${mw(a.etc)}</b></span></p></div></div>
+  <ul class="kv-pl">${rows.map(({p,x},i)=>{ const m=Math.max(x.bud,x.done+x.plan,1); return `<li style="--i:${Math.min(i,8)}"><span class="kv-pn" title="${esc(p.name)}">${esc(p.name)}</span><span class="kv-pb" aria-hidden="true"><em style="width:${(x.done+x.plan)/m*100}%"></em><i style="width:${x.done/m*100}%"></i></span><span class="kv-pv num"><b>${mw(x.done)}</b> / ${mw(x.bud)}</span></li>`; }).join('')||'<li class="empty">계획서 프로그램이 없어요</li>'}</ul>
+  <div class="kv-lg"><span><i class="d"></i>사용</span><span><i class="p"></i>사용 예정</span><span><i class="r"></i>남은 예산</span></div></div>`; }
 /* 구분 카드 위 작은 그림(학교 · 마을 · 깃발 · 거점 · 전체) */
 function kindIcon(k){ const P={'학교방문형':'M32 6 L54 18 L54 22 L10 22 L10 18 Z M13 24 H51 V46 H13 Z M28 32 H36 V46 H28 Z','마을학교형':'M6 26 L20 14 L34 26 V46 H6 Z M30 22 L45 10 L60 22 V46 H34 V26 Z','진로탐구형':'M16 6 H20 V48 H16 Z M20 8 H50 L44 17 L50 26 H20 Z','거점센터형':'M32 4 C21 4 13 12 13 22 C13 35 32 49 32 49 C32 49 51 35 51 22 C51 12 43 4 32 4 Z M32 15 A7 7 0 1 0 32 29 A7 7 0 1 0 32 15 Z'};
  const d=P[k]||'M8 6 H28 V24 H8 Z M36 6 H56 V24 H36 Z M8 28 H28 V46 H8 Z M36 28 H56 V46 H36 Z';
@@ -5016,9 +5065,9 @@ function drawCharts(L,S){
   const pt=(r,a)=>`${(r*Math.cos(a)).toFixed(2)},${(r*Math.sin(a)).toFixed(2)}`;
   ra.forEach(([k,c],i)=>{ const a1=a0+c/rt*Math.PI*2, mid=(a0+a1)/2, big=a1-a0>Math.PI?1:0, pc=Math.round(c/rt*100);
    const d=ra.length===1?`M0,${-R}A${R},${R} 0 1 1 -0.01,${-R}Z`:`M0,0L${pt(R,a0)}A${R},${R} 0 ${big} 1 ${pt(R,a1)}Z`;
-   g+=`<g class="pie-s" data-i="${i}" style="--dx:${(Math.cos(mid)*6).toFixed(2)}px;--dy:${(Math.sin(mid)*6).toFixed(2)}px;--d:${i*80}ms"><path d="${d}" fill="${PC[i%PC.length]}"/>${pc>=12?`<text x="${(Math.cos(mid)*R*.6).toFixed(1)}" y="${(Math.sin(mid)*R*.6-1).toFixed(1)}" class="pn">${esc(k.length>5?k.slice(0,5):k)}</text><text x="${(Math.cos(mid)*R*.6).toFixed(1)}" y="${(Math.sin(mid)*R*.6+8).toFixed(1)}" class="pp">${pc}%</text>`:''}</g>`; lab.push({i,k,c,pc,mid,right:Math.cos(mid)>=0,y:Math.sin(mid)*(R+14)}); a0=a1; });
+   g+=`<g class="pie-s" data-i="${i}" style="--dx:${(Math.cos(mid)*6).toFixed(2)}px;--dy:${(Math.sin(mid)*6).toFixed(2)}px;--d:${i*80}ms"><path d="${d}" fill="${KV?kCol(k)[0]:PC[i%PC.length]}"/>${pc>=12?`<text x="${(Math.cos(mid)*R*.6).toFixed(1)}" y="${(Math.sin(mid)*R*.6-1).toFixed(1)}" class="pn">${esc(k.length>5?k.slice(0,5):k)}</text><text x="${(Math.cos(mid)*R*.6).toFixed(1)}" y="${(Math.sin(mid)*R*.6+8).toFixed(1)}" class="pp">${pc}%</text>`:''}</g>`; lab.push({i,k,c,pc,mid,right:Math.cos(mid)>=0,y:Math.sin(mid)*(R+14)}); a0=a1; });
   $('#regPie').innerHTML=`<circle r="${R+7}" class="pie-halo"/>`+(g?g:`<circle r="${R}" fill="var(--card2)"/>`);
-  $('#regPieLeg').innerHTML=ra.map(([k,c],i)=>`<li data-i="${i}"><i style="background:${PC[i%PC.length]}"></i><span>${esc(k)}</span><b class="num">${c}</b><em class="num">${Math.round(c/rt*100)}%</em></li>`).join('')||'<li class="empty">운영이 없어요</li>';
+  $('#regPieLeg').innerHTML=ra.map(([k,c],i)=>`<li data-i="${i}"><i style="background:${KV?kCol(k)[0]:PC[i%PC.length]}"></i><span>${esc(k)}</span><b class="num">${c}</b><em class="num">${Math.round(c/rt*100)}%</em></li>`).join('')||'<li class="empty">운영이 없어요</li>';
   const on=i=>{ $$('#regPie .pie-s').forEach(x=>x.classList.toggle('up',+x.dataset.i===i)); $$('#regPieLeg li').forEach(x=>x.classList.toggle('on',+x.dataset.i===i)); };
   $$('#regPie .pie-s').forEach(x=>{ const i=+x.dataset.i; chartTip(x,`<b>${esc(ra[i][0])}</b><div><span>학급</span>${ra[i][1]}</div><div><span>비율</span>${Math.round(ra[i][1]/rt*100)}%</div>`); x.addEventListener('mouseenter',()=>on(i)); });
   $$('#regPieLeg li[data-i]').forEach(x=>x.addEventListener('mouseenter',()=>on(+x.dataset.i)));
@@ -8454,8 +8503,13 @@ async function hsCollect(key){
   src=it.cur||!it.rows?await fromCtx(season.k):{rows:it.rows.filter(r=>!r.biz||r.biz===BIZ.key),settings:it.settings||{},contacts:it.contacts,instructors:it.instructors};
   season={k:season.k,name:it.seasonName||season.name}; }
  else { const d=await loadCtx(), set=d.settings||{}; season=hsPickSeason(set.seasons||[{k:set.season,name:set.season}],HS_SEASON)||{k:set.season,name:set.season}; src=await fromCtx(season.k); }
+ /* 강사 현황용: 이 사업의 모든 시기(지난 학기 · 다음 학기 모집 포함) 학급에서 배치 · 신청한 강사를 모음 */
+ let xr=[]; try{ const mine=r=>!r.biz||r.biz===BIZ.key;
+  if(list&&list.length){ const b=list.find(x=>x.biz===BIZ.key), ks=((b&&b.seasons)||[]).map(x=>x.k).filter(k=>k&&k!==season.k);
+   if(ks.length){ const its=(await hsRpc('adminAllBiz',key,{sel:[{biz:BIZ.key,seasons:ks}]}))||[]; for(const it of its){ if(it.rows) xr=xr.concat(it.rows.filter(mine)); else if(it.cur){ const d0=await loadCtx(); xr=xr.concat((d0.rows||[]).filter(mine)); } } } }
+  else { const d0=await loadCtx(); xr=(d0.rows||[]).filter(mine); } }catch(e){ if(/만료|로그인/.test(e.message||'')) throw e; }
  const d=new Date();
- return {at:`${hsToday()} ${pad(d.getHours())}:${pad(d.getMinutes())}`,biz,season,rows:hsClean(src.rows,src.settings||{},src.contacts,src.instructors),full:hsFullOf(src,season)}; }
+ return {at:`${hsToday()} ${pad(d.getHours())}:${pad(d.getMinutes())}`,biz,season,rows:hsClean(src.rows,src.settings||{},src.contacts,src.instructors),full:hsFullOf(src,season,xr)}; }
 /* 날마다 등록 학급·차시·학생 합계를 하나씩 쌓아 둠 (운영센터 자료에 저장 → 팀이 같이 봄) */
 function hsHistPush(H){ const live=H.rows.filter(r=>r.status!=='cancel'), day=H.at.slice(0,10);
  const pt={d:day,cls:live.length,sch:new Set(live.map(r=>r.school)).size,ses:live.reduce((a,r)=>a+r.days.length*r.perDay,0),stu:live.reduce((a,r)=>a+r.n,0)};
@@ -8676,8 +8730,8 @@ const HS_DROP=/^(pin|haspin|pw|pwhash|pwset|pass|password|token|key|salt|secret|
 function hsStrip(v,dep){ dep=dep||0; if(v==null) return v; if(typeof v==='string') return /^data:/.test(v)&&v.length>300?'':v;
  if(Array.isArray(v)) return v.map(x=>hsStrip(x,dep+1)); if(typeof v!=='object') return v; if(dep>6) return '';
  const o={}; Object.keys(v).forEach(k=>{ if(HS_DROP.test(k)) return; o[k]=hsStrip(v[k],dep+1); }); return o; }
-function hsFullOf(src,season){ const rows=(src.rows||[]).map(r=>hsStrip(r)), sch=new Set(rows.map(r=>r.school)), ids=new Set();
- rows.forEach(r=>{ if(r.inst) ids.add(r.inst); if(r.asst) ids.add(r.asst); (r.apps||[]).forEach(a=>a&&a.tid&&ids.add(a.tid)); });
+function hsFullOf(src,season,xr){ const rows=(src.rows||[]).map(r=>hsStrip(r)), sch=new Set(rows.map(r=>r.school)), ids=new Set();
+ rows.concat(xr||[]).forEach(r=>{ if(r.inst) ids.add(r.inst); if(r.asst) ids.add(r.asst); (r.apps||[]).forEach(a=>a&&a.tid&&ids.add(a.tid)); (r.aApps||[]).forEach(a=>a&&a.tid&&ids.add(a.tid)); });
  const C={}; Object.entries(src.contacts||{}).forEach(([k,v])=>{ if(sch.has(k)) C[k]=hsStrip(v); });
  return {season,rows,contacts:C,instructors:(src.instructors||[]).filter(t=>ids.has(t.id)).map(t=>hsStrip(t)),programs:((src.settings||{}).programs||[]).map(p=>({key:p.key,name:p.name,field:p.field||''}))}; }
 const hsFullGet=()=>{ if(HS.full) return HS.full; try{ HS.full=JSON.parse(sessionStorage.getItem(HS_FK)||'null'); }catch(e){} return HS.full; };
@@ -9814,6 +9868,7 @@ function vacPurge(){
 /* 미리보기 예시 학급: 계획서 프로그램(구분 있음)만 있고 학급이 하나도 없으면 1번 시기 운영 규모대로 예시 학급을 만듦(실제 운영에서는 만들지 않음) */
 function kindDemo(){ if(LIVE||!KINDV()||DB.ops.length) return; let no=0; const wd=(st,k)=>{ const L=[], d=new Date(st); while(L.length<k){ if(d.getDay()%6) L.push(ymd(d)); d.setDate(d.getDate()+1); } return L; };
  CATALOG.forEach(p=>{ for(let i=0;i<(+p.cap1||0);i++){ const ds=wd('2027-01-05',Math.max(1,Math.ceil((+p.ses||8)/4))); no++;
+  if(DB.ipay&&DB.ipay.months){ const mk=ds[0].slice(0,7); (DB.ipay.months[mk]=DB.ipay.months[mk]||[]).push({id:uid(),ops:no,name:`예시 강사 ${no}`,role:'주강사',org:`예시 학교 ${no}`,prog:p.name,days:ds,per:4,time:'09:00~12:00',unit:40000,paid:no%3!==0,date:'',note:'예시'}); }
   DB.ops.push({no,sent:false,memo:'',applied:'',city:'천안시',org:`예시 학교 ${no}`,contact:'',tel:'',mobile:'',email:'',notes:[],field:p.field,prog:p.name,grade:p.grade,n:18+no%5,ses:+p.ses||8,days:'월, 화, 수, 목, 금',start:ds[0],end:ds[ds.length-1],t1:'09:00',t2:'12:00',per:4,dates:ds,main:[],asst:[],inst:'',cls:''}); } }); }
 function enter(name){ try{ vacPurge(); }catch(e){} try{ kindDemo(); }catch(e){} try{ if(!DB.mig||!DB.mig.proc){ DB.mig=DB.mig||{}; DB.mig.proc=1; save(); } }catch(e){} try{ if(planMig()) save('예산 편성표(세부 줄)를 반영했어요'); }catch(e){} $('#login').hidden=true; $('#app').hidden=false; $('#meName').textContent=name; $('#meAv').textContent=name.slice(0,1); $('#meAv').style.background=personColor?personColor(name):''; $('#toDoc').href=window.ICAN_HUB_SITE||'https://hoseoican.github.io/ican-center/'; route(); setTimeout(()=>ntPaint(true),900); if(CONFIG.API_URL){ hubPull(); setInterval(()=>{ if(!document.hidden) hubPull(); },30000); addEventListener('focus',()=>{ if(!document.hidden){ hubPull(); mtAuto(); xsAuto(); irAuto(); } }); setTimeout(()=>mtAuto(true),3500); { const hf=()=>{ if(hsKey()&&!document.hidden) hsFetch(); }; setTimeout(hf,7000); setInterval(hf,600000); } setInterval(()=>{ if(!document.hidden) mtAuto(true); },180000); setTimeout(()=>xsAuto(true),5000); setInterval(()=>{ if(!document.hidden) xsAuto(true); },180000); setTimeout(()=>irAuto(true),6500); setInterval(()=>{ if(!document.hidden) irAuto(true); },180000); } }
 $('#lgForm').onsubmit=async e=>{ e.preventDefault(); const name=$('#lgName').value.trim(), pw=$('#lgPw').value, err=$('#lgErr');
