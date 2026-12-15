@@ -4129,6 +4129,19 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 .pq-s:focus-visible{outline:2px solid var(--data);outline-offset:2px}
 .pq-ln{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--data)}.pq-ln:hover{background:var(--card)}.pq-ln svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 .pq-cf{display:flex;align-items:center;gap:8px}.pq-nt{font-size:12.5px;color:var(--mute)}
+.pq-g{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.pq-c{gap:7px;padding:11px 12px 11px 14px;border-radius:14px}
+.pq-ch{gap:7px}.pq-ty{padding:2px 8px;font-size:11.5px}.pq-nm{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pq-am{font-size:15px;white-space:nowrap}
+.pq-meta{font-size:11.5px;gap:8px}.pq-pg{height:4px}.pq-meta b{font-size:12px}
+.pq-dl{display:flex;flex-wrap:wrap;gap:5px}
+.pq-dl li{gap:5px;padding:2px 9px 2px 2px;border-radius:999px;min-width:0}
+.pq-s{min-width:0;padding:3px 8px;font-size:11px}
+.pq-s svg{width:11px;height:11px}
+.pq-dn{flex:none;font-size:12.5px}
+.pq-dl em{font-size:11px}.pq-ln{width:20px;height:20px}
+.pq-ed{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;margin:-4px -4px -4px 0;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer;transition:background .15s,color .15s,transform .15s var(--ease-out)}
+.pq-ed:hover{background:var(--bg);color:var(--text)}.pq-ed:active{transform:scale(.92)}.pq-ed:focus-visible{outline:2px solid var(--data);outline-offset:1px}
+.pq-ed svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 .pqd-h{margin:14px 0 6px;font-size:14px}
 .pqd-l{display:grid;gap:6px}
 .pqd-r{display:grid;grid-template-columns:minmax(140px,1.1fr) 100px 108px minmax(160px,1.4fr) minmax(120px,1fr) 30px;gap:6px;align-items:center}
@@ -6307,10 +6320,10 @@ function pqHtml(){ const C=DB.proc.cases, all=C.reduce((s,c)=>s+pqDocs(c).length
  return `<div class="card-h"><h2 id="pqT">구매·입찰 서류</h2><span class="pq-k num">${dn} / ${all}</span><span class="sp"></span><button type="button" class="btn sm" id="pqRule">${ic('edit')}방식별 필요 서류</button><button type="button" class="btn sm p" id="pqAdd">${ic('plus')}건 추가</button></div>
   <div class="pq-g">${C.map((c,ci)=>{ const D=pqDocs(c), k=pqDone(c), ok=D.length&&k===D.length, it=bmOf(c.bm);
    return `<article class="pq-c ${ok?'ok':''}" data-id="${c.id}" style="--tc:${PQ_TC[c.type]||'#6B7A8F'};--i:${ci}">
-    <header class="pq-ch"><span class="pq-ty">${esc(c.type)}</span><b class="pq-nm">${esc(c.name)}</b><span class="sp"></span><span class="pq-am num">${n(+c.amt||0)}<small>원</small></span></header>
+    <header class="pq-ch"><span class="pq-ty">${esc(c.type)}</span><b class="pq-nm">${esc(c.name)}</b><span class="sp"></span><span class="pq-am num">${n(+c.amt||0)}<small>원</small></span><button type="button" class="pq-ed" data-pqed aria-label="${esc(c.name)} 자세히" title="자세히">${ic('edit')}</button></header>
     <div class="pq-meta"><span>${it?esc(it.name):'비목 미지정'}</span><span class="pq-pg"><i style="--w:${D.length?k/D.length*100:0}%"></i></span><b class="num">${k}/${D.length}</b></div>
     <ul class="pq-dl">${D.map(d=>{ const st=pqSt(c,d), x=c.docs[d]||{}; return `<li><button type="button" class="pq-s s${PQ_ST.indexOf(st)}" data-pqcy="${esc(d)}" aria-label="${esc(d)} ${st}, 눌러서 다음 상태로">${st==='완료'?ic('check'):''}${st}</button><span class="pq-dn">${esc(d)}</span>${x.date?`<em class="num">${esc(x.date)}</em>`:''}${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener" class="pq-ln" aria-label="${esc(d)} 파일 열기">${ic('link')}</a>`:''}</li>`; }).join('')}</ul>
-    <footer class="pq-cf">${c.note?`<span class="pq-nt">${esc(c.note)}</span>`:''}<span class="sp"></span><button type="button" class="btn sm ghost" data-pqed>${ic('edit')}자세히</button></footer></article>`; }).join('')||'<p class="empty">구매·입찰 건이 없어요</p>'}</div>`; }
+    ${c.note?`<footer class="pq-cf"><span class="pq-nt">${esc(c.note)}</span></footer>`:''}</article>`; }).join('')||'<p class="empty">구매·입찰 건이 없어요</p>'}</div>`; }
 function pqDraw(anim){ const w=$('#pqW'); if(!w) return; w.innerHTML=pqHtml();
  if(anim) $$('.pq-c',w).forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(14px) scale(.98)'},{opacity:1,transform:'none'}],{...springEase(240,20),delay:i*50,fill:'backwards'}));
  $('#pqAdd',w).onclick=()=>pqDialog(null); $('#pqRule',w).onclick=pqRuleDlg;
