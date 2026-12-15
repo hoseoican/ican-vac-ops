@@ -4637,7 +4637,7 @@ const progOf=o=>{ const t=performance.now(); if(!PM||t-PMt>800){ PM=new Map(); C
 const KIND_COL={'학교방문형':['#185FA5','#E6F1FB','#0C447C'],'마을학교형':['#3B6D11','#EAF3DE','#27500A'],'진로탐구형':['#BA7517','#FAEEDA','#633806'],'거점센터형':['#534AB7','#EEEDFE','#3C3489']};
 const kCol=k=>KIND_COL[k]||['#5E6B76','#EEF1F4','#2C3640'];
 const mw=v=>v?`${man(v)}원`:'0원';
-const kindOf=o=>(progOf(o)||{}).kind||'구분 미정';
+const kindOf=o=>{ const m=String(o&&o.model||'').replace(/\s/g,''); if(m&&KIND_NOTE[m]) return m; if(m){ const k=kindList().find(x=>x.replace(/\s/g,'')===m||x.startsWith(m)||m.startsWith(x.slice(0,2))); if(k) return k; } return (progOf(o)||{}).kind||'구분 미정'; };   /* 학급의 운영 모델(운영시트 열) → 없으면 계획서 프로그램 구분 */
 const inK=(o,k=F.kind)=>!KINDV()||k==='전체'||kindOf(o)===k;
 const kLabel=k=>k==='전체'?`${BIZ.short} 전체`:k;
 const areaLabel=()=>KINDV()?kLabel(F.kind):fLabel(F.region);
@@ -4861,28 +4861,28 @@ function kindCard(){ const all=DB.ops.filter(o=>inF(o)), cnt=k=>all.filter(o=>in
 /* 프로그램별 예산 · 쓴 돈(사이트 안 자료로 계산)
    예산 = 학급 수 × 프로그램 학급당 예산 / 강사비는 학교 부담 수강료로 나가므로 넣지 않음
    교구비 = 교구비 화면 구성품 금액(교구비 지출이 완료면 사용) / 그 밖의 지출 = 지출 기록 중 주요 내용 · 비고에 프로그램 이름이 있는 것 */
-function progSpend(){ const out=new Map(), get=p=>{ if(!out.has(p)) out.set(p,{bud:0,done:0,plan:0,inst:0,kit:0,etc:0,cls:0}); return out.get(p); };
- DB.ops.filter(o=>inF(o)).forEach(o=>{ const p=progOf(o); if(!p) return; const x=get(p); x.cls++; x.bud+=budSum(p); });
-
+function progSpend(){ const out=new Map(), key=(k,p)=>k+'|'+p.no, get=(k,p)=>{ const id=key(k,p); if(!out.has(id)) out.set(id,{k,p,bud:0,done:0,plan:0,kit:0,etc:0,cls:0}); return out.get(id); };
+ const byP=new Map(); DB.ops.filter(o=>inF(o)).forEach(o=>{ const p=progOf(o); if(!p) return; const k=kindOf(o), x=get(k,p); x.cls++; x.bud+=budSum(p); const m=byP.get(p)||{}; m[k]=(m[k]||0)+1; byP.set(p,m); });
+ const put=(p,f,a,done)=>{ const m=byP.get(p)||{[p.kind||'구분 미정']:1}, t=Object.values(m).reduce((u,v)=>u+v,0)||1; Object.entries(m).forEach(([k,c])=>{ const x=get(k,p), v=a*c/t; x[f]+=v; if(done) x.done+=v; else x.plan+=v; }); };
  const kb=DB.budget.find(b=>b.auto==='kit'), kDone=!!(kb&&kb.done);
- CATALOG.forEach(p=>{ const key=plinkOf(p)||p.name, c=DB.kit.filter(k=>k.prog===key).reduce((t,k)=>t+kitCost(k),0); if(!c) return; const x=get(p); x.kit+=c; if(kDone) x.done+=c; else x.plan+=c; });
+ CATALOG.forEach(p=>{ const kk=plinkOf(p)||p.name, c=DB.kit.filter(k=>k.prog===kk).reduce((t,k)=>t+kitCost(k),0); if(c) put(p,'kit',c,kDone); });
  const names=CATALOG.map(p=>[p,nkey(p.name)]).filter(([,k])=>k.length>=3).sort((a,b)=>b[1].length-a[1].length);
- DB.budget.filter(b=>!b.auto).forEach(b=>{ const t=nkey(`${b.desc||''} ${b.note||''}`), hit=names.find(([,k])=>t.includes(k)); if(!hit) return; const a=+b.amt||0, x=get(hit[0]); x.etc+=a; if(b.done) x.done+=a; else x.plan+=a; });
- return out; }
+ DB.budget.filter(b=>!b.auto).forEach(b=>{ const t=nkey(`${b.desc||''} ${b.note||''}`), hit=names.find(([,k])=>t.includes(k)); if(hit) put(hit[0],'etc',+b.amt||0,!!b.done); });
+ return [...out.values()]; }
 function kGauge(a,c,size){ const pct=a.amt?a.done/a.amt*100:0;
  return `<span class="kv-gw ${size||''}">${bGauge({pd:a.amt?a.done/a.amt:0,pct:a.amt?a.done/a.amt:0},c)}<span class="kv-gp num">${a.amt?(pct>0&&pct<1?'&lt;1':Math.round(pct)):'—'}${a.amt?'<small>%</small>':''}</span></span>`; }
 function kindGlyph(k){ const P={'학교방문형':'<path d="M3 10l9-5 9 5M5 10v9h14v-9M10 19v-5h4v5"/>','마을학교형':'<path d="M3 12l5-4 5 4v7H3zM13 9l4-3 4 3v10h-8"/>','진로탐구형':'<path d="M6 21V4M6 5h11l-2 3.5L17 12H6"/>','거점센터형':'<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>'};
  return `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]||'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'}</svg>`; }
 function kindDetail(){ const L=opsF(), k=F.kind, sum=l=>l.reduce((t,o)=>t+(+o.n||0),0);
  const st=[['학급',L.length],['기관',new Set(L.map(o=>o.org).filter(Boolean)).size],['차시',L.reduce((t,o)=>t+(+o.ses||0),0)],['인원',sum(L)]];
- const SP=progSpend(), agg=ps=>ps.reduce((a,p)=>{ const x=SP.get(p); if(x){ a.amt+=x.bud; a.done+=x.done; a.plan+=x.plan; a.inst+=x.inst; a.kit+=x.kit; a.etc+=x.etc; } return a; },{amt:0,done:0,plan:0,inst:0,kit:0,etc:0});
+ const SP=progSpend(), agg=k=>SP.filter(x=>x.k===k).reduce((a,x)=>{ a.amt+=x.bud; a.done+=x.done; a.plan+=x.plan; a.kit+=x.kit; a.etc+=x.etc; return a; },{amt:0,done:0,plan:0,kit:0,etc:0});
  const head=`<div class="kv-h"><b>${esc(kLabel(k))}</b>${KIND_NOTE[k]?`<span>${esc(KIND_NOTE[k])}</span>`:k==='전체'?'<span>구분을 고르면 프로그램별 예산이 보여요</span>':''}</div>
   <dl class="kv-s">${st.map(([a,v])=>`<div><dt>${a}</dt><dd class="num">${n(v)}</dd></div>`).join('')}</dl>`;
- if(k==='전체') return head+`<div class="kv-gc4">${kindList().map(x=>{ const a=agg(CATALOG.filter(p=>p.kind===x)), [c,bg,ink]=kCol(x);
+ if(k==='전체') return head+`<div class="kv-gc4">${kindList().map(x=>{ const a=agg(x), [c,bg,ink]=kCol(x);
    return `<button type="button" class="kv-gc" data-kd="${esc(x)}" style="--c:${c};--bg:${bg};--ink:${ink}" aria-label="${esc(x)}: 사용 ${n(a.done)}원, 예산 ${n(a.amt)}원"><span class="kv-gch"><span class="kv-gi">${kindGlyph(x)}</span><b>${esc(x)}</b></span>${kGauge(a,c)}<b class="kv-ga num">${mw(a.done)}</b><small class="kv-gb num">예산 ${mw(a.amt)}</small></button>`; }).join('')}</div>
    <div class="kv-lg"><span>사용 = 구입한 교구비 · 집행한 지출 기록(강사비는 학교 부담 수강료라 넣지 않음)</span></div>`;
- const ps=CATALOG.filter(p=>p.kind===k), a=agg(ps), [c,bg,ink]=kCol(k), left=a.amt-a.done;
- const rows=ps.map(p=>({p,x:SP.get(p)||{bud:0,done:0,plan:0}})).sort((u,v)=>v.x.done-u.x.done||v.x.bud-u.x.bud);
+ const a=agg(k), [c,bg,ink]=kCol(k), left=a.amt-a.done, have=SP.filter(x=>x.k===k);
+ const rows=[...have.map(x=>({p:x.p,x})),...CATALOG.filter(p=>p.kind===k&&!have.some(x=>x.p===p)).map(p=>({p,x:{bud:0,done:0,plan:0}}))].sort((u,v)=>v.x.done-u.x.done||v.x.bud-u.x.bud);
  return head+`<div class="kv-k" style="--c:${c};--bg:${bg};--ink:${ink}">
   <div class="kv-big">${kGauge(a,c,'lg')}<div class="kv-bs"><dl class="kv-bst"><div><dt>예산</dt><dd class="num">${mw(a.amt)}</dd></div><div><dt>사용</dt><dd class="num">${mw(a.done)}</dd></div><div><dt>남은 금액</dt><dd class="num${left<0?' neg':''}">${left<0?'−':''}${mw(Math.abs(left))}</dd></div></dl>
    <p class="kv-parts"><span>교구비 <b class="num">${mw(a.kit)}</b></span><span>그 밖의 지출 <b class="num">${mw(a.etc)}</b></span></p></div></div>
@@ -5092,7 +5092,7 @@ function drawCharts(L,S){
  if(KINDV()&&F.kind==='전체'){ const A=DB.ops.filter(o=>inF(o)), K=kindList().map(k=>{ const l=A.filter(o=>kindOf(o)===k); return {k,c:l.length,ses:l.reduce((t,o)=>t+(+o.ses||0),0),n:l.reduce((t,o)=>t+(+o.n||0),0)}; }), km=Math.max(1,...K.map(x=>x.c));
   $('#progChart').innerHTML=`<div class="kq">${K.map((x,i)=>{ const [c,bg,ink]=kCol(x.k); return `<button type="button" class="kq-r" data-kd="${esc(x.k)}" style="--c:${c};--bg:${bg};--ink:${ink};--i:${i}" aria-label="${esc(x.k)} ${x.c}학급 ${x.ses}차시 ${x.n}명, 눌러서 프로그램 보기"><span class="kq-n"><i></i><b>${esc(x.k)}</b></span><span class="kq-b" aria-hidden="true"><i style="width:${x.c/km*100}%"></i></span><span class="kq-v num"><b>${n(x.c)}</b><small>학급</small></span><span class="kq-v num"><b>${n(x.ses)}</b><small>차시</small></span><span class="kq-v num"><b>${n(x.n)}</b><small>명</small></span><svg class="kq-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>`; }).join('')}</div>`;
   $('#progMore').addEventListener('click',e=>islOpen(e.currentTarget)); requestAnimationFrame(()=>requestAnimationFrame(()=>{ $$('.c-reg').forEach(c=>c.classList.add('go')); })); return; }
- if(KINDV()){ const g=kindList().filter(k=>F.kind==='전체'||F.kind===k).map(k=>{ const ps=CATALOG.filter(p=>p.kind===k).map(p=>{ const l=L.filter(o=>progOf(o)===p); return {t:p.name,f:p.field,c:l.length,n:l.reduce((s2,o)=>s2+(+o.n||0),0)}; }).filter(x=>x.c).sort((a2,b2)=>b2.c-a2.c||b2.n-a2.n); return {k,ps,c:ps.reduce((s2,x)=>s2+x.c,0)}; }).filter(x=>x.ps.length);
+ if(KINDV()){ const g=kindList().filter(k=>F.kind==='전체'||F.kind===k).map(k=>{ const LK=L.filter(o=>kindOf(o)===k), ps=[...new Set(LK.map(progOf).filter(Boolean))].map(p=>{ const l=LK.filter(o=>progOf(o)===p); return {t:p.name,f:p.field,c:l.length,n:l.reduce((s2,o)=>s2+(+o.n||0),0)}; }).filter(x=>x.c).sort((a2,b2)=>b2.c-a2.c||b2.n-a2.n); return {k,ps,c:ps.reduce((s2,x)=>s2+x.c,0)}; }).filter(x=>x.ps.length);
   const gm=Math.max(1,...g.flatMap(x=>x.ps.map(y=>y.c)));
   $('#progChart').innerHTML=g.map(x=>`<div class="pb-g"><div class="pb-gh"><b>${esc(x.k)}</b><em class="num">${x.c}학급 · ${x.ps.length}개</em></div>${x.ps.map((v,i)=>`<div class="pb-r"><span class="pb-n"><i style="background:${FIELD_LINE[v.f]||'#B9C5CC'}"></i><span class="pb-nt">${esc(v.t)}</span></span><span class="pb-t"><i style="--w:${v.c/gm*100}%;--d:${i*50}ms"></i></span><b class="num">${v.c}</b><em class="num">${n(v.n)}명</em></div>`).join('')}</div>`).join('')||'<p class="empty">운영이 없어요</p>';
   $('#progMore').addEventListener('click',e=>islOpen(e.currentTarget)); requestAnimationFrame(()=>requestAnimationFrame(()=>{ $$('.c-reg').forEach(c=>c.classList.add('go')); })); return; }
@@ -5281,11 +5281,11 @@ const mtT=v=>{ const m=String(v||'').match(/(\d{1,2}):(\d{2})/); return m?`${Str
 const mtTel=v=>{ const L=String(v||'').match(/0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{4}/g)||[]; const mob=L.find(x=>/^01/.test(x.replace(/\D/g,'')))||'', tel=L.find(x=>!/^01/.test(x.replace(/\D/g,'')))||''; return {tel:tel.trim(),mob:mob.trim()}; };
 function mtParse(H,rows){ const N=H.map(h=>String(h||'').replace(/\s/g,'')), at=(p,k=0)=>{ let j=0; for(let i=0;i<N.length;i++){ if(N[i].startsWith(p)){ if(j===k) return i; j++; } } return -1; };
  const at2=(...ps)=>{ for(const q of ps){ const i=at(q); if(i>=0) return i; } return -1; };   /* 늘봄허브 매칭 시트 머리글, 없으면 사업단 운영시트 머리글(기관명 · 이름 · 개인번호 · 학년 · 인원 · 요일 · 번호 · 메모) */
- const C={term:at('운영기간'),prog:at('프로그램명'),school:at2('학교명','기관명'),field:at2('프로그램구분','분야'),gradeT:at2('대상(학년)','학년'),teacher:at2('성명','이름'),phone:at2('휴대폰번호','개인번호'),otel:at('기관번호'),email:at('이메일'),kind:at('학급분류'),addr:at('학교주소'),sido:at('광역시도'),sgg:at('시군구'),rural:at('소외지역'),grade:at('대상(학년)',1),ncls:at('학급수'),n:at2('학생수','인원'),t1:at('시작시간'),t2:at('종료시간'),req:at2('요청사항','메모'),s:at('시작일'),e:at('종료일'),cyc:at2('수업주기','요일'),inst:at('강사명'),itel:at2('연락처','번호'),itype:at('강사구분'),note:at('비고'),sent:at('공문발송')};
+ const C={term:at('운영기간'),prog:at('프로그램명'),school:at2('학교명','기관명'),field:at2('프로그램구분','분야'),gradeT:at2('대상(학년)','학년'),teacher:at2('성명','이름'),phone:at2('휴대폰번호','개인번호'),otel:at('기관번호'),email:at('이메일'),kind:at('학급분류'),addr:at('학교주소'),sido:at('광역시도'),sgg:at('시군구'),rural:at('소외지역'),grade:at('대상(학년)',1),ncls:at('학급수'),n:at2('학생수','인원'),t1:at('시작시간'),t2:at('종료시간'),req:at2('요청사항','메모'),s:at('시작일'),e:at('종료일'),cyc:at2('수업주기','요일'),inst:at('강사명'),itel:at2('연락처','번호'),itype:at('강사구분'),note:at('비고'),sent:at('공문발송'),model:at2('운영모델','운영구분')};
  const dc=N.map((h,i)=>/^수업일\d+$/.test(h)?i:-1).filter(i=>i>=0);
  return rows.map(R=>{ const r=R.v||R, g=k=>C[k]>=0?String(r[C[k]]==null?'':r[C[k]]).trim():'', tp=mtTel(`${g('phone')} ${g('otel')}`);
   const days=[...new Set((g('cyc').match(/[월화수목금토일]/g)||[]))], rawD=dc.map(i=>String(r[i]||'').trim()).filter(Boolean);
-  const o={row:R.no||'',term:g('term'),prog:g('prog'),school:g('school'),field:MT_FM(g('field')),gradeT:g('gradeT'),teacher:/^O+$/.test(g('teacher'))?'':g('teacher'),tel:tp.tel,mob:tp.mob,email:g('email'),addr:g('addr'),sgg:g('sgg'),rural:/^o$/i.test(g('rural')),grade:g('grade')||g('gradeT'),ncls:Math.max(1,+g('ncls')||1),n:+g('n')||0,t1:mtT(g('t1')),t2:mtT(g('t2')),req:g('req'),s:mtD(g('s')),e:mtD(g('e')),sRaw:g('s'),eRaw:g('e'),days,inst:g('inst'),itel:g('itel'),itype:g('itype')||'주강사',note:g('note'),sent:/^(true|o|y|발송|완료)$/i.test(g('sent')),rawD,iss:[]};
+  const o={row:R.no||'',term:g('term'),prog:g('prog'),school:g('school'),field:MT_FM(g('field')),gradeT:g('gradeT'),teacher:/^O+$/.test(g('teacher'))?'':g('teacher'),tel:tp.tel,mob:tp.mob,email:g('email'),addr:g('addr'),sgg:g('sgg'),rural:/^o$/i.test(g('rural')),grade:g('grade')||g('gradeT'),ncls:Math.max(1,+g('ncls')||1),n:+g('n')||0,t1:mtT(g('t1')),t2:mtT(g('t2')),req:g('req'),s:mtD(g('s')),e:mtD(g('e')),sRaw:g('s'),eRaw:g('e'),days,inst:g('inst'),itel:g('itel'),itype:g('itype')||'주강사',note:g('note'),sent:/^(true|o|y|발송|완료)$/i.test(g('sent')),model:g('model'),rawD,iss:[]};
   o.dates=rawD.map(x=>mtD(x,o.s||o.e)).filter(Boolean);
   if(g('s')&&!o.s) o.iss.push(`시작일 형식 확인 (${g('s')})`); if(g('e')&&!o.e) o.iss.push(`종료일 형식 확인 (${g('e')})`);
   if(!g('s')||!g('e')) o.iss.push('시작일·종료일이 비어 있어요');
@@ -5315,7 +5315,7 @@ const mtKeepAsg=o=>!!o.direct||!!(o.hub&&appsOf(o.hub).some(a=>a.status==='배�
 function mtPlan(L){ const used=new Set(), P=[];
  L.forEach(x=>{ for(let k=1;k<=x.ncls;k++){ const o=mtFind(x,k,used); if(o) used.add(o);
   const I=mtInst(x), asst=/보조/.test(x.itype), mins=tmin2(x.t2)-tmin2(x.t1), per=(mins+10)%60===0?'50분':'40분', pd=mins>0?Math.max(1,Math.round((mins+10)/(per==='50분'?60:50))):1;
-  const wd=irMerge(o,x.dates), want={org:x.school,prog:x.prog,field:x.field,grade:x.grade,n:x.n,days:x.days.join(', '),t1:x.t1,t2:x.t2,start:x.s,end:x.e,dates:wd,ses:wd.length*pd};
+  const wd=irMerge(o,x.dates), want={org:x.school,prog:x.prog,field:x.field,model:x.model,grade:x.grade,n:x.n,days:x.days.join(', '),t1:x.t1,t2:x.t2,start:x.s,end:x.e,dates:wd,ses:wd.length*pd};
   const ch=[]; if(o){ const lab={n:'학생 수',days:'요일',t1:'시작',t2:'종료',start:'시작일',end:'종료일',ses:'차시',grade:'학년'};
    Object.keys(lab).forEach(f=>{ const v=want[f]; if(v===''||v==null||v===0) return; const a=String(o[f]??''), b=String(v); if(a!==b) ch.push([lab[f],a||'—',b]); });
    if(want.dates.length&&JSON.stringify(o.dates||[])!==JSON.stringify(want.dates)&&!ch.some(c=>c[0]==='차시')) ch.push(['수업일',`${(o.dates||[]).length}일`,`${want.dates.length}일`]);
@@ -9023,7 +9023,7 @@ function iaDraw(el,L,anim){
  iaView(el);
  if(anim){ const sp=springEase(220,14); $$('.ia-c',el).forEach((u,i)=>u.animate([{transform:'translateY(-14px) scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:sp.duration,easing:sp.easing,delay:120+Math.min(i,240)*6,fill:'backwards'}));
   $$('.ia-lb',el).forEach((g,i)=>g.animate([{opacity:0},{opacity:1}],{duration:300,delay:300+i*30,fill:'backwards'}));
-  $$('.ia-sc',el).forEach((b,i)=>b.animate([{transform:'translateX(18px) translateY(-6px)',opacity:0},{transform:'none',opacity:1}],{duration:sp.duration,easing:sp.easing,delay:200+Math.min(i,60)*18,fill:'backwards'})); }
+  const SC=$$('.ia-sc',el); if(SC.length<=24) SC.forEach((b,i)=>b.animate([{transform:'translateX(18px) translateY(-6px)',opacity:0},{transform:'none',opacity:1}],{duration:sp.duration,easing:sp.easing,delay:120+i*14,fill:'backwards'})); }   /* 많으면 하나씩 나타나는 움직임을 빼서 바로 보이게 */
 }
 function iaWalk(el){
  $$('.ia-mv',el).forEach(g=>{ const P=IA.mv[g.dataset.mv]; if(!P) return; const x0=P[0][0], y0=P[0][1], seq=[...P,P[0]], hold=2400, kf=[], segs=[]; let T=0;
