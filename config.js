@@ -6,6 +6,6 @@
    ICAN_CENTER : 왼쪽 아래 「운영 관리」 단추 주소(강사 배치 · 서류 · 학교)
    사업 색은 tools/recolor.py 로 바꿉니다(방학집중형 #1f6fb2 = 운영 관리의 사업 색). */
 window.ICAN_BIZ = { key:'vac', name:'초등방과후(방학집중형)', short:'방학집중형', season:'', terms:['겨울방학','여름방학'] };
-window.ICAN_API = '';
+window.ICAN_API = 'https://script.google.com/macros/s/AKfycbzdAsKg-yQbgKsFishdSr_wbKXXFT6oEXkK71_BuIt_x6urs2T2OW8zFzMOLkIyOAcL/exec';
 window.ICAN_CENTER = 'https://hoseoican.github.io/hoseo_ops/app.html?admin';
 window.ICAN_HUB_API = 'https://script.google.com/macros/s/AKfycbx8JKt9tVXUyAtNeT8haptvMV6iM5eKfYoWlVtywtpAGZQDAIqbUHEzfMJ1LRCKHPsl/exec';
