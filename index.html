@@ -2646,6 +2646,7 @@ body.pgm-on .opc-wrap{z-index:360}
 .kx-shx{position:absolute;right:12px;bottom:16px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 7px;border:0;border-radius:8px;background:var(--card2);color:var(--mute);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;opacity:0;transition:opacity .15s,background .15s,color .15s}
 .kx-shx svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .kx-shx span{display:none}
+.kx-warn{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#FDECEA;border:1px solid #F5C6C0;color:#9B2C20;font-size:13px;font-weight:600;line-height:1.5}.kx-warn svg{flex:none;width:16px;height:16px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.9}.kx-warn b{font-weight:800}
 .kx-sch:hover .kx-shx,.kx-shx:focus-visible,.kx-shx.arm{opacity:1}
 .kx-shx:hover{background:var(--badT);color:var(--bad)}
 .kx-shx.arm{background:var(--bad);color:#fff}
@@ -3560,7 +3561,7 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 .pt-art .pc-scene,.pc-art .pc-scene{position:absolute;inset:0;width:100%;height:100%}
 .pt .pt-m{position:absolute;left:14px;bottom:10px;display:grid;gap:0;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.18)}.pt .pt-m small{font-size:11.5px;font-weight:800;opacity:.95}.pt .pt-m b{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .pt .pc-stamp{position:absolute;top:10px;right:10px;transform:rotate(5deg) scale(.6)}.pt-pm{position:absolute;top:22px;right:52px;width:46px;height:24px}
-.pt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 6px 12px}.pt-amt{font-size:18px;font-weight:600;color:var(--ink)}.pt-amt small{font-size:12px;margin-left:2px;color:var(--ink3)}.pt-amt em{font-style:normal;color:var(--mute2)}
+.pt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 6px 12px}.pt-amt{display:grid;min-width:0}.pt-pl{font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-fr-pl{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--mute)}.pt-amt{font-size:18px;font-weight:600;color:var(--ink)}.pt-amt small{font-size:12px;margin-left:2px;color:var(--ink3)}.pt-amt em{font-style:normal;color:var(--mute2)}
 .pt-st{position:static;background:color-mix(in srgb,var(--pa) 70%,#fff);color:var(--pk)}.pt.fut{filter:none;opacity:1}.pt.fut .pt-art{filter:saturate(.7) brightness(1.04)}.pt.fut .pt-st{background:var(--card2);color:var(--mute)}
 .pt.cl .pt-st{background:#DCE7F0;color:#244A6A}.pt.iss .pt-st{background:#FFF3D6;color:#8A5700}
 .pc-front{background:#fff!important;padding:14px;display:flex;flex-direction:column}
@@ -4684,6 +4685,9 @@ const kitLabel=p=>(kitProgs().find(x=>x.p===p)||{}).label||p;
    - 구성품: config ICAN_KIT(교구 단가표 · 운영 시트 「숮」 「둘」)를 넣음. 직접 만든 구성품은 덮어쓰지 않고, 단가표 ver가 바뀌면 단가표에서 온 것만 새로 넣음
    - 학교 칸: 운영현황 학급마다 하나(학급 1 · 인원 · 차시는 운영현황 값). 학급이 없어지면 칸도 지움. 수량을 손으로 고친 값(q)은 남김 */
 const KIT_OPS=BIZ.kitOps===true, kitKey=c=>plinkOf(c)||c.name;
+/* 교구비 예산: 직접 적은 값, 없으면(kitOps 사업) 편성표 재료구입비 */
+const kitBud=()=>+DB.kitBudget||(KIT_OPS?+((DB.bplan&&DB.bplan.items||[]).find(x=>x.id==='sup-mat')||{}).amt||0:0);
+const kitOver=()=>{ const b=kitBud(); return b?Math.max(0,kitUsed()-b):0; };
 function kitSeed(){ let ch=false;
  CATALOG.forEach(c=>{ const p=kitKey(c); if(DB.kitComp[p]) return; const alt=[c.name,c.opName,c.alias].find(x=>x&&x!==p&&DB.kitComp[x]); if(alt){ DB.kitComp[p]=DB.kitComp[alt]; delete DB.kitComp[alt]; ch=true; } });   /* 운영 데이터 이름이 바뀌면 구성품도 따라 옮김 */
  const K=window.ICAN_KIT; if(!K||!K.progs||DB.kitSeedVer===K.ver) return ch;
@@ -6353,13 +6357,13 @@ VIEWS.kit=(el)=>{
  KD.pos=Math.max(0,P.findIndex(x=>x.p===KS.p)); kxTop(true); kxDeckBind(); kxDraw(true); pqDraw(true);
 };
 function kxTop(first){
- const P=kitProgs(), used=kitUsed(), bud=+DB.kitBudget||0, pct=bud?used/bud:0, max=Math.max(1,...P.map(x=>x.cost));
+ const P=kitProgs(), used=kitUsed(), bud=kitBud(), pct=bud?used/bud:0, max=Math.max(1,...P.map(x=>x.cost));
  const b=$('#kxBud'); if(!b) return;
  b.innerHTML=`<div class="card-h"><h2 id="kxBudT">교구비 예산</h2></div>
   <div class="big"><b class="num">${man(used)}</b><small>원 / ${man(bud)}원</small></div>
   <div class="meter"><i style="width:${first?0:Math.min(100,pct*100)}%;--w:${Math.min(100,pct*100)}%" class="${pct>1?'over':''}"></i></div>
-  <div class="meter-l"><span><b>${(pct*100).toFixed(1)}%</b> 사용</span><span>남은 예산 <b>${won(bud-used)}</b></span></div>
-  <div class="fld" style="margin-top:14px"><label for="kb">교구비 예산(원)</label><input id="kb" type="number" inputmode="numeric" value="${bud}" autocomplete="off"></div>`;
+  <div class="meter-l"><span><b>${(pct*100).toFixed(1)}%</b> 사용</span><span>남은 예산 <b>${won(bud-used)}</b></span></div>${bud&&used>bud?`<p class="kx-warn" role="alert">${ic('cal')}<span>교구비가 ${KIT_OPS?'재료구입비 ':''}예산보다 <b class="num">${n(used-bud)}원</b> 많아요. 예산 변경이나 학급 · 단가 조정이 필요해요.</span></p>`:''}
+  <div class="fld" style="margin-top:14px"><label for="kb">교구비 예산(원)</label><input id="kb" type="number" inputmode="numeric" value="${+DB.kitBudget||''}" placeholder="${bud?n(bud)+' (재료구입비)':''}" autocomplete="off"></div>`;
  $('#kb').onchange=e=>{ DB.kitBudget=+e.target.value||0; save('예산을 저장했어요'); kxTop(); };
  const L=P.filter(x=>x.cost>0).slice(0,10);
  $('#kxBars').innerHTML=L.map((x,i)=>`<button type="button" class="kx-bar ${x.p===KS.p?'on':''}" data-p="${esc(x.p)}" aria-pressed="${x.p===KS.p}"><span class="kx-bn">${esc(x.label)}</span><span class="kx-bt"><i style="width:${first?0:x.cost/max*100}%;--w:${x.cost/max*100}%;--d:${i*45}ms"></i></span><b class="num">${man(x.cost)}</b></button>`).join('')||'<p class="empty">교구비가 아직 없어요</p>';
@@ -7370,6 +7374,7 @@ async function ipBuild(EJ,k,R){ const mo=+k.slice(5), wb=new EJ.Workbook(); wb.c
 /* ───────── 알림 종: 마감 임박 업무 · 오늘 행사 · 직원 일정 · 접수 서류 · 미답변 Q&A ───────── */
 DB.ntSeen=DB.ntSeen||[];
 function ntItems(){ const t=new Date(), today=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`, tm=new Date(t.getTime()+864e5), tmr=`${tm.getFullYear()}-${pad(tm.getMonth()+1)}-${pad(tm.getDate())}`, L=[];
+ { const ov=kitOver(); if(ov) L.push({k:`kit-over:${Math.round(ov/1e4)}`,kind:'교구비',c:'#D14A37',t:'교구비가 예산을 넘어요',s:`${man(ov)}원 초과`,go:'kit',hot:true}); }
  (DB.tasks||[]).filter(x=>!x.done&&x.due&&dday(x.due)<=3).sort((a,b)=>dday(a.due)-dday(b.due)).forEach(x=>{ const d=dday(x.due); L.push({k:`task:${x.title}:${x.due}`,kind:'업무',c:'#F07B57',t:x.title,s:d<0?`${-d}일 지남`:d===0?'오늘 마감':`D-${d}`,go:'task',hot:d<=0}); });
  (DB.events||[]).filter(e=>e.date===today||e.date===tmr).forEach(e=>L.push({k:`ev:${e.id||e.title}:${e.date}`,kind:'행사',c:'#7A5AF8'.replace('7A5AF8','257DE0'),t:e.title||e.name||'행사',s:`${e.date===today?'오늘':'내일'}${e.t1?' '+e.t1:''}${e.place?' · '+e.place:''}`,go:'ops',hot:e.date===today}));
  (DB.staff||[]).filter(e=>e.date===today).forEach(e=>L.push({k:`st:${e.id||''}:${e.who}:${e.date}`,kind:'직원',c:'#17966A',t:`${e.who||''} ${e.kind||''}`.trim(),s:`오늘${e.reason?' · '+e.reason:''}`,go:'ops'}));
@@ -8250,7 +8255,7 @@ const PC_SEASON=k=>{ const m=+k.slice(5); return m===12||m<=2?{n:'겨울',a:'#DC
 function mcData(k){ const s=monthStat(k), R=DB.ipay.months[k]||[], ppl=ipPeople(R), rows=rpRows(k);
  const bm=new Map(); s.L.forEach(b=>{ const it=bmOf(b.bm), nm=it?it.name:'미지정'; bm.set(nm,(bm.get(nm)||0)+(+b.amt||0)); });
  const top=[...bm.entries()].sort((a,b)=>b[1]-a[1]);
- const total=DB.bplan.items.reduce((q,x)=>q+(+x.amt||0),0), usedTo=DB.budget.filter(b=>bMonth(b)&&bMonth(b)<=k).reduce((q,b)=>q+(+b.amt||0),0);
+ const total=DB.bplan.items.reduce((q,x)=>q+(+x.amt||0),0), usedTo=DB.budget.filter(b=>b.done&&bMonth(b)&&bMonth(b)<=k).reduce((q,b)=>q+(+b.amt||0),0);   /* 누적 집행률 = 집행 완료만 */
  return {k,s,ipTot:R.reduce((q,r)=>q+ipAmt(r),0),ipSes:R.reduce((q,r)=>q+ipSes(r),0),ipPpl:ppl.length,ipTax:ppl.reduce((q,[nm,v])=>q+ipTax(nm,v).tax,0),ipNet:ppl.reduce((q,[nm,v])=>q+ipTax(nm,v).net,0),
   orgs:new Set(rows.map(r=>r.org)).size,cls:rows.length,cum:rows.reduce((q,r)=>q+r.cumSes,0),stu:rows.reduce((q,r)=>q+r.n,0),top,ev:DB.events.filter(e=>evDays(e).some(d=>d.slice(0,7)===k)),
   total,usedTo,rate:total?usedTo/total:0,closed:DB.bclose[k],fut:k>ymd(TODAY).slice(0,7),iss:(s.ipN-s.ipPd)+s.unconf}; }
@@ -8277,7 +8282,7 @@ VIEWS.close=(el)=>{
   <section class="card"><div class="card-h"><h2>월별 현황</h2><span class="cx-cnt num">${closedN} / ${ms.length}달 마감</span><span class="sp"></span><span class="bc-hint">엽서를 누르면 그달 자세한 값이 나와요</span></div>
    <div class="pt-g">${ms.map((k,i)=>{ const d=mcData(k), P=PC_SEASON(k), rot=[-1.6,1.1,-.7,1.7,-1.2,.6][i%6]; return `<button type="button" class="pt ${d.closed?'cl':''} ${d.fut?'fut':''} ${!d.closed&&!d.fut&&d.iss&&d.s.n?'iss':''}" data-k="${k}" style="--pa:${P.a};--pb:${P.b};--pk:${P.c};--rot:${rot}deg" aria-label="${ymLabel(k)} 자세히 보기">
      <span class="pt-art">${pcHills(P)}<span class="pt-m"><small>${k.slice(0,4)} · ${P.n}</small><b>${+k.slice(5)}월</b></span>${pcStamp(k,P)}</span>
-     <span class="pt-foot"><span class="pt-amt num">${d.s.amt?n(d.s.amt)+'<small>원</small>':'<em>—</em>'}</span><span class="pt-st">${d.closed?`${ic('lock')}마감`:d.fut?'진행 전':!d.s.n?'지출 없음':d.iss?`확인 ${d.iss}`:'마감 가능'}</span></span></button>`; }).join('')}</div></section></div>`;
+     <span class="pt-foot"><span class="pt-amt num">${d.s.done?n(d.s.done)+'<small>원</small>':'<em>—</em>'}${d.s.plan?`<small class="pt-pl">쓸 예정 ${man(d.s.plan)}원</small>`:''}</span><span class="pt-st">${d.closed?`${ic('lock')}마감`:d.fut?'진행 전':!d.s.n?'지출 없음':d.iss?`확인 ${d.iss}`:'마감 가능'}</span></span></button>`; }).join('')}</div></section></div>`;
  $$('.pt',el).forEach((t,i)=>{ t.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'none'}],{duration:520,delay:Math.min(i,14)*35,easing:springEase(220,20).easing,fill:'backwards'}); t.onclick=()=>pcOpen(t.dataset.k,t); });
  datePick($('#mcAsof')); $('#mcXl').onclick=e=>settleXlsx(e.currentTarget,$('#mcAsof').value.trim());
  if(CL_OPEN){ const k=CL_OPEN, t=$(`.pt[data-k="${k}"]`,el); CL_OPEN=''; if(t) setTimeout(()=>{ t.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>pcOpen(k,t),420); },380); }
@@ -8293,7 +8298,7 @@ function pcBack(d){ const k=d.k, P=PC_SEASON(k), s=d.s, mm=+k.slice(5);
    <div class="pc-cum"><span>${mm}월까지 누적 집행률</span><b class="num">${(d.rate*100).toFixed(1)}%</b><i><em style="--w:${Math.min(100,d.rate*100)}%;--bc:${P.c}"></em></i></div></div>`; }
 function pcFront(d){ const k=d.k, P=PC_SEASON(k), mm=+k.slice(5);
  return `<div class="pc-art">${pcHills(P)}<div class="pc-art-t"><span>${k.slice(0,4)} · ${P.n}</span><b>${mm}월</b></div>${pcStamp(k,P)}<svg class="pc-art-pm" viewBox="0 0 120 50" aria-hidden="true"><circle cx="30" cy="25" r="20" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/><text x="30" y="29" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${k.slice(2).replace('-','.')}</text><path d="M54 14c10 6 20 6 30 0s20-6 30 0M54 25c10 6 20 6 30 0s20-6 30 0M54 36c10 6 20 6 30 0s20-6 30 0" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/></svg><span class="pc-fr-tap">${ic('swap')}눌러서 뒤집기</span></div>
-  <div class="pc-fr-b"><div class="pc-fr-amt"><span>${mm}월 지출 합계</span><b class="num">${n(d.s.amt)}<small>원</small></b></div><div class="pc-fr-c"><span><small>학급</small><b class="num">${d.cls}</b></span>${BIZ.instPay===false?`<span><small>학교</small><b class="num">${d.orgs}</b></span>`:`<span><small>강사비</small><b class="num">${man(d.ipTot)}</b></span>`}<span><small>학생</small><b class="num">${n(d.stu)}</b></span><span><small>지출 건수</small><b class="num">${d.s.n}</b></span></div></div>`; }
+  <div class="pc-fr-b"><div class="pc-fr-amt"><span>${mm}월 쓴 돈(집행 완료)</span><b class="num">${n(d.s.done)}<small>원</small></b>${d.s.plan?`<small class="pc-fr-pl num">쓸 예정 ${n(d.s.plan)}원</small>`:''}</div><div class="pc-fr-c"><span><small>학급</small><b class="num">${d.cls}</b></span>${BIZ.instPay===false?`<span><small>학교</small><b class="num">${d.orgs}</b></span>`:`<span><small>강사비</small><b class="num">${man(d.ipTot)}</b></span>`}<span><small>학생</small><b class="num">${n(d.stu)}</b></span><span><small>지출 건수</small><b class="num">${d.s.n}</b></span></div></div>`; }
 function pcOpen(k,tile){ document.querySelector('.pc-ov')?.remove(); let d=mcData(k), back=false, cur=k;
  const ms=bMonthsList().filter(x=>x>='2027-01');
  const ov=document.createElement('div'); ov.className='pc-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',`${ymLabel(k)} 월별 현황`);
