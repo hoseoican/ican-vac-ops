@@ -1975,6 +1975,7 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 .fc-paper.pre,.fc-go.pre{visibility:hidden}
 /* ───────── 프로그램 엽서 덱 ───────── */
 .kx-deckw{grid-column:1/-1;position:relative;margin:-4px 0 -6px}
+.kx-pick{grid-column:1/-1;display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 -2px}.kx-pl{font-size:13px;font-weight:800;color:var(--mute)}.kx-sel{min-width:min(420px,70vw);height:40px;font-weight:700}.kx-pn{font-size:12.5px;font-weight:800;color:var(--mute2);min-width:44px}
 .kd{position:relative;height:300px;perspective:1500px;perspective-origin:50% 40%;outline:none;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:24px;background:radial-gradient(60% 80% at 50% 55%,rgba(255,255,255,.9),transparent 70%)}
 .kd.grab{cursor:grabbing}
 .kd:focus-visible{outline:2px solid var(--data);outline-offset:2px}
@@ -6498,10 +6499,12 @@ VIEWS.kit=(el)=>{
  el.innerHTML=`<div class="kx">
   <section class="card kx-bud" id="kxBud" aria-labelledby="kxBudT"></section>
   <section class="card kx-top" aria-labelledby="kxTopT"><div class="card-h"><h2 id="kxTopT">프로그램별 교구비</h2></div><div class="kx-bars" id="kxBars"></div></section>
+  <div class="kx-pick">${kxPickHTML(P)}</div>
   <section class="kx-deckw" aria-label="프로그램 고르기"><button type="button" class="kd-nav l" id="kdPrev" aria-label="이전 프로그램">${ic('l')}</button><div class="kd" id="kxDeck" tabindex="0" role="listbox" aria-label="프로그램 엽서, 좌우로 밀어서 고르기"><div class="kd-track" id="kxTrack"></div></div><button type="button" class="kd-nav r" id="kdNext" aria-label="다음 프로그램">${ic('r')}</button><div class="kd-dots" id="kdDots" aria-hidden="true"></div></section>
   <section class="card kx-ws" id="kxWs" aria-labelledby="kxT"></section>
   <section class="card pq" id="pqW" aria-labelledby="pqT"></section></div>`;
  KD.pos=Math.max(0,P.findIndex(x=>x.p===KS.p)); kxTop(true); kxDeckBind(); kxDraw(true); pqDraw(true);
+ $('#kxSel').onchange=e=>kxPick(e.target.value,true);
 };
 let KX_EALL=false;
 /* 교구비 지출 등록 · 수정: 지출 날짜(결과보고 · 월별 현황 달) · 금액 · 내용 · 거래처 */
@@ -6565,7 +6568,12 @@ function kxTop(first){
  $$('#kxBars .kx-bar').forEach(bt=>bt.onclick=()=>kxPick(bt.dataset.p,true));
  kxDeckRender(first); kitSync(); mnSync();
 }
+/* 프로그램 바로 고르기: 카드를 넘기지 않고 목록에서 고름(분야 순서로 묶음, 교구비 · 학교 수 같이) */
+function kxPickHTML(P){ const grp=FIELD_ORDER.filter(f=>P.some(x=>x.field===f)), etc=P.filter(x=>!FIELD_ORDER.includes(x.field));
+ const opt=x=>`<option value="${esc(x.p)}" ${x.p===KS.p?'selected':''}>${esc(x.label)} · ${x.cost?`${man(x.cost)}원`:'교구 없음'} · 학교 ${x.rows.length}곳</option>`;
+ return `<label class="kx-pl" for="kxSel">프로그램 바로 고르기</label><select class="sel kx-sel" id="kxSel">${grp.map(f=>`<optgroup label="${esc(f)}">${P.filter(x=>x.field===f).map(opt).join('')}</optgroup>`).join('')}${etc.length?`<optgroup label="기타">${etc.map(opt).join('')}</optgroup>`:''}</select><span class="kx-pn num">${P.findIndex(x=>x.p===KS.p)+1} / ${P.length}</span>`; }
 function kxPick(p,moveDeck){ if(p===KS.p) return; const P=kitProgs(), z=P.findIndex(x=>x.p===p); KS.p=p;
+ { const sl=$('#kxSel'); if(sl) sl.value=p; const pn=$('.kx-pn'); if(pn) pn.textContent=`${z+1} / ${P.length}`; }
  $$('#kxBars .kx-bar').forEach(b=>{ const on=b.dataset.p===p; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
  $$('#kxTrack .kd-c').forEach(c=>{ const on=c.dataset.p===p; c.classList.toggle('on',on); c.setAttribute('aria-selected',String(on)); });
  if(moveDeck&&z>=0) kxDeckGo(z,null);
