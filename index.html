@@ -4641,7 +4641,7 @@ const esc0=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 /* 사업 정보: config.js ICAN_BIZ (key = 운영 관리 사업 구분, short = 화면에 크게 쓰는 이름) */
 const BIZ=Object.assign({key:'rural',name:'초등방과후(소외지역형)',short:'소외지역형',season:'',terms:['1학기','2학기']},window.ICAN_BIZ||{});
 /* 운영 시기: 1학기 · 2학기 · 여름방학 · 겨울방학. 저장 키 = 연도-코드. 사업 config terms에 있는 이름은 예전처럼 1 · 2(그 순서), 그 밖은 s1 · s2 · su · wi */
-const TERM_STD=['1학기','2학기','여름방학','겨울방학'], TERM_FIX={'1학기':'s1','2학기':'s2','여름방학':'su','겨울방학':'wi'};
+const TERM_STD=['겨울방학','1학기','여름방학','2학기']   /* 한 해 안 순서(겨울방학 1~2월 → 1학기 → 여름방학 → 2학기) */, TERM_FIX={'1학기':'s1','2학기':'s2','여름방학':'su','겨울방학':'wi'};
 const tCode=nm=>{ const B=BIZ.terms&&BIZ.terms.length?BIZ.terms:['1학기','2학기'], i=B.indexOf(nm); return i>=0?String(i+1):TERM_FIX[nm]||nm; };
 const tN=t=>{ if(t==='all') return '전체 프로그램'; if(/^\d+$/.test(t)){ const B=BIZ.terms&&BIZ.terms.length?BIZ.terms:['1학기','2학기']; return B[+t-1]||t+'학기'; } return Object.keys(TERM_FIX).find(k=>TERM_FIX[k]===t)||t; };
 /* 고른 운영 시기 [{y, s:[이름]}] — 설정에서 정함. 정한 적 없으면 지금 있는 시기(DB.terms)로 */
@@ -6240,7 +6240,12 @@ const TERM0_RURAL=[5,9,13,22,27,37,40,7,11,35,24,36,21,39];
 { const NO=new Set(CATALOG.map(c=>c.no)), same=a=>a.length===TERM0_RURAL.length&&a.every((x,i)=>x===TERM0_RURAL[i]);
   /* 예전에 소외지역형 목록을 그대로 받은 다른 사업 → 그 사업 프로그램 전부로 바꿈(한 번) */
   if(!RURAL&&!(DB.mig&&DB.mig.terms0)){ Object.keys(DB.terms).forEach(k=>{ if(same(DB.terms[k]||[])) DB.terms[k]=CATALOG.map(c=>c.no); }); DB.mig=DB.mig||{}; DB.mig.terms0=1; }
-  Object.keys(DB.terms).forEach(k=>{ DB.terms[k]=(DB.terms[k]||[]).filter(n=>NO.has(n)); }); }
+  Object.keys(DB.terms).forEach(k=>{ DB.terms[k]=(DB.terms[k]||[]).filter(n=>NO.has(n)); });
+  /* config ICAN_BIZ.terms에 있는 시기는 2027년 목록이 늘 있게(새로 넣은 시기는 프로그램 전부로 시작). 설정 운영 시기도 한 번 config 시기로 맞춤 */
+  if(!RURAL){ const B=BIZ.terms||[];
+   B.forEach(nm=>{ const k='2027-'+tCode(nm), old='2027-'+(TERM_FIX[nm]||''); if(!DB.terms[k]) DB.terms[k]=DB.terms[old]?[...DB.terms[old]]:CATALOG.map(c=>c.no); });
+   if(!(DB.mig&&DB.mig.per0)){ DB.cfg=DB.cfg||{}; const P=(DB.cfg.periods||[]).filter(p=>p.y!==2027); DB.cfg.periods=[...P,{y:2027,s:[...B]}].sort((a,b)=>a.y-b.y);
+    B.forEach(nm=>{ const o='2027-'+(TERM_FIX[nm]||''); if(o!=='2027-'+tCode(nm)) delete DB.terms[o]; }); Object.keys(DB.terms).forEach(k=>{ const [y,t]=k.split('-'); if(y==='2027'&&!B.map(tCode).includes(t)) delete DB.terms[k]; }); DB.mig=DB.mig||{}; DB.mig.per0=1; } } }
 const PT={y:2027,t:'1',q:''};
 const catOf=no=>CATALOG.find(p=>p.no==no);
 const prepOf=name=>{ let p=DB.prep.find(x=>x.name===name); if(!p){ p={name,ppt:false,kit:false,quote:false,quote2:false}; DB.prep.push(p); } return p; };
