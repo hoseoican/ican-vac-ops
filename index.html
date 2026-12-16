@@ -1683,6 +1683,7 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 .kx-b3 small{font-size:12.5px;font-weight:700;color:var(--mute)}.kx-b3 b{font-size:19px;white-space:nowrap}.kx-b3 b em{font-style:normal;font-size:13px;margin-left:2px;color:var(--mute)}.kx-b3 b.neg{color:#B4462F}
 .kx-m2{position:relative}.kx-m2 i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit}.kx-m2 i.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--data) 30%,#fff) 0 5px,color-mix(in srgb,var(--data) 14%,#fff) 5px 10px)}.kx-m2 i.dn{background:var(--data)}.kx-m2 i.pl.over{background:repeating-linear-gradient(135deg,#F2B8AE 0 5px,#FBE3DE 5px 10px)}
 .kx-lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}.kx-lg.dn{background:var(--data)}.kx-lg.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--data) 30%,#fff) 0 3px,color-mix(in srgb,var(--data) 14%,#fff) 3px 6px)}
+.ke-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-4px 0 12px}.ke-sum:empty{display:none}.ke-sum span{padding:9px 12px;border-radius:12px;background:var(--card2)}.ke-sum span.on{background:color-mix(in srgb,var(--data) 11%,#fff)}.ke-sum small{display:block;font-size:11.5px;font-weight:700;color:var(--mute)}.ke-sum b{font-size:15px}
 .kx-el{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.kx-elh{font-size:12.5px;font-weight:800;color:var(--mute);margin-bottom:4px}
 .kx-er{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'d a' 't a';column-gap:10px;row-gap:1px;align-items:center;width:100%;padding:9px 8px;border-radius:10px;font-size:13.5px;cursor:pointer}.kx-er:hover{background:var(--card2)}.kx-er:focus-visible{outline:2px solid var(--data);outline-offset:-2px}
 .kx-er b{grid-area:t;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-er em{display:none}.kx-er>span:last-child{grid-area:a;font-weight:800;white-space:nowrap}.kx-er>span:first-child{grid-area:d;color:var(--mute);font-size:12px}
@@ -6500,17 +6501,26 @@ VIEWS.kit=(el)=>{
 };
 let KX_EALL=false;
 /* 교구비 지출 등록 · 수정: 지출 날짜(결과보고 · 월별 현황 달) · 금액 · 내용 · 거래처 */
-function kitExpDlg(x){ const isNew=!x; x=x||{id:uid(),date:ymd(TODAY),amt:'',desc:'',payee:''}; const left=Math.max(0,kitUsed()-kitExpSum()+(isNew?0:+x.amt||0));
- openDlg(isNew?'교구비 지출 등록':'교구비 지출 수정',`<p class="dlg-sub">지출한 만큼 잡아 둔 교구비에서 빠지고, 예산 현황 재료구입비에 <b>집행 완료</b>로 그 날짜에 들어가요. 남은 잡아 둔 금액 <b class="num">${n(left)}원</b></p>
+const kitExpOf=(p,skip)=>(DB.kitExp||[]).filter(x=>x.prog===p&&x!==skip).reduce((t,x)=>t+(+x.amt||0),0);   /* 프로그램별 지출 등록 합 */
+function kitExpDlg(x){ const isNew=!x; x=x||{id:uid(),date:ymd(TODAY),amt:'',desc:'',payee:'',prog:KS.p||''};
+ const P=kitProgs().filter(q=>q.cost>0||q.p===x.prog), left=q=>Math.max(0,q.cost-kitExpOf(q.p,x));
+ openDlg(isNew?'교구비 지출 등록':'교구비 지출 수정',`<p class="dlg-sub">프로그램을 고르면 교구비 화면에 잡아 둔 금액이 들어가요. 날짜를 정해 등록하면 예산 현황 재료구입비에 그 날짜로 <b>집행 완료</b>가 돼요.</p>
+  <div class="fld"><label for="ke-pg">프로그램</label><select id="ke-pg"><option value="">프로그램 고르기</option>${P.map(q=>`<option value="${esc(q.p)}" ${q.p===x.prog?'selected':''}>${esc(q.label)} · 남은 ${n(left(q))}원</option>`).join('')}</select></div>
+  <div class="ke-sum" id="keSum"></div>
   <div class="grid2"><div class="fld"><label for="ke-d">지출 날짜</label><input id="ke-d" type="date" value="${esc(x.date)}"></div><div class="fld"><label for="ke-a">지출 금액(원)</label><input id="ke-a" inputmode="numeric" value="${x.amt?n(x.amt):''}" placeholder="0" autocomplete="off"></div></div>
-  <div class="fld"><label for="ke-t">내용</label><input id="ke-t" value="${esc(x.desc)}" placeholder="예: 1차 교구 구입(디저트 공방 · 뷰티 공방)" autocomplete="off"></div>
+  <div class="fld"><label for="ke-t">내용</label><input id="ke-t" value="${esc(x.desc)}" placeholder="프로그램을 고르면 자동으로 채워져요" autocomplete="off"></div>
   <div class="fld"><label for="ke-p">거래처</label><input id="ke-p" value="${esc(x.payee)}" placeholder="업체 이름" autocomplete="off"></div><p class="dlg-err" id="dErr" role="alert"></p>`,
-  `${isNew?'':`<button type="button" class="btn danger ghost left" id="dDel">${ic('trash')}삭제</button>`}<button type="button" class="btn" id="dCancel">취소</button><button type="button" class="btn p" id="dOk">${isNew?'등록':'저장'}</button>`);
- const A=$('#ke-a'); A.oninput=()=>{ const v=A.value.replace(/[^\d]/g,''); A.value=v?n(+v):''; };
- $('#dOk').onclick=()=>{ const v={date:$('#ke-d').value,amt:+$('#ke-a').value.replace(/[^\d]/g,'')||0,desc:$('#ke-t').value.trim(),payee:$('#ke-p').value.trim()};
-  if(!v.date) return $('#dErr').textContent='지출 날짜를 골라 주세요.'; if(!v.amt) return $('#dErr').textContent='지출 금액을 적어 주세요.';
+  `${isNew?'':`<button type="button" class="btn danger ghost left" id="dDel">${ic('trash')}삭제</button>`}<button type="button" class="btn" id="dCancel">취소</button><button type="button" class="btn p" id="dOk">${isNew?'지출 등록':'저장'}</button>`);
+ const A=$('#ke-a'), S=$('#ke-pg'), T=$('#ke-t'); let autoT=!x.desc;
+ const sum=()=>{ const q=P.find(z=>z.p===S.value); $('#keSum').innerHTML=q?`<span><small>잡아 둔 금액</small><b class="num">${n(q.cost)}원</b></span><span><small>이미 지출</small><b class="num">${n(kitExpOf(q.p,x))}원</b></span><span class="on"><small>남은 금액</small><b class="num">${n(left(q))}원</b></span>`:''; };
+ S.onchange=()=>{ const q=P.find(z=>z.p===S.value); sum(); if(!q) return; A.value=n(left(q)); if(autoT||!T.value.trim()){ T.value=`${q.label} 교구 구입`; autoT=true; } $('#dErr').textContent=''; };
+ T.oninput=()=>{ autoT=false; }; A.oninput=()=>{ const v=A.value.replace(/[^\d]/g,''); A.value=v?n(+v):''; };
+ if(isNew&&x.prog&&P.find(z=>z.p===x.prog)) S.onchange(); else sum();
+ $('#dOk').onclick=()=>{ const v={prog:S.value,date:$('#ke-d').value,amt:+A.value.replace(/[^\d]/g,'')||0,desc:T.value.trim(),payee:$('#ke-p').value.trim()}, q=P.find(z=>z.p===v.prog);
+  if(!v.prog) return $('#dErr').textContent='프로그램을 골라 주세요.'; if(!v.date) return $('#dErr').textContent='지출 날짜를 골라 주세요.'; if(!v.amt) return $('#dErr').textContent='지출 금액을 적어 주세요.';
+  if(q&&v.amt>left(q)&&!$('#dOk').dataset.over){ $('#dOk').dataset.over='1'; $('#dOk').textContent='그래도 등록'; return $('#dErr').textContent=`남은 금액(${n(left(q))}원)보다 ${n(v.amt-left(q))}원 많아요. 맞으면 한 번 더 눌러 주세요.`; }
   const ok=$('#dOk'); ok.disabled=true; ok.textContent='저장 중…';
-  Object.assign(x,v); DB.kitExp=DB.kitExp||[]; if(isNew) DB.kitExp.push(x); kitSync(); save(isNew?`교구비 ${n(v.amt)}원을 지출 등록했어요`:'지출을 고쳤어요'); closeDlg(); kxTop(); };
+  Object.assign(x,v); DB.kitExp=DB.kitExp||[]; if(isNew) DB.kitExp.push(x); kitSync(); save(isNew?`${q?q.label:'교구비'} ${n(v.amt)}원을 지출 등록했어요`:'지출을 고쳤어요'); closeDlg(); kxTop(); };
  if(!isNew) $('#dDel').onclick=confirmBtn($('#dDel'),()=>{ DB.kitExp=DB.kitExp.filter(y=>y!==x); kitSync(); save('지출 등록을 지웠어요'); closeDlg(); kxTop(); }); }
 function kxTop(first){
  const P=kitProgs(), used=kitUsed(), bud=kitBud(), pct=bud?used/bud:0, max=Math.max(1,...P.map(x=>x.cost));
@@ -6520,7 +6530,7 @@ function kxTop(first){
   <div class="kx-b3"><span><small>잡아 둔 금액 (신청 합계)</small><b class="num">${n(used)}<em>원</em></b></span><span class="sp1"><small>지출한 금액</small><b class="num">${n(spent)}<em>원</em></b></span><span><small>남은 예산${bud?` (예산 ${man(bud)}원)`:''}</small><b class="num ${bud&&bud-used<0?'neg':''}">${bud?n(bud-Math.max(used,spent)):'—'}<em>원</em></b></span></div>
   <div class="meter kx-m2"><i class="pl ${pct>1?'over':''}" style="width:${first?0:Math.min(100,pct*100)}%;--w:${Math.min(100,pct*100)}%"></i><i class="dn" style="width:${first?0:Math.min(100,sp*100)}%;--w:${Math.min(100,sp*100)}%"></i></div>
   <div class="meter-l"><span><i class="kx-lg dn"></i>지출 <b>${(sp*100).toFixed(1)}%</b> · <i class="kx-lg pl"></i>잡아 둠 <b>${(pct*100).toFixed(1)}%</b></span><span>쓸 예정 <b>${won(Math.max(0,used-spent))}</b></span></div>
-  ${E.length?`<div class="kx-el"><div class="kx-elh">지출 등록 ${E.length}건</div>${E.slice(0,KX_EALL?999:4).map(x=>`<button type="button" class="kx-er" data-ex="${esc(x.id)}"><span class="num">${esc(String(x.date||'').slice(2).replace(/-/g,'.'))}${x.payee?` · ${esc(x.payee)}`:''}</span><b>${esc(x.desc||'교구 구입')}</b><em>${esc(x.payee||'')}</em><span class="num">${n(+x.amt||0)}원</span></button>`).join('')}${E.length>4?`<button type="button" class="btn ghost sm" id="kxEAll">${KX_EALL?'접기':`${E.length-4}건 더 보기`}</button>`:''}</div>`:''}${bud&&used>bud?`<p class="kx-warn" role="alert">${ic('cal')}<span>교구비가 ${KIT_OPS?'재료구입비 ':''}예산보다 <b class="num">${n(used-bud)}원</b> 많아요. 예산 변경이나 학급 · 단가 조정이 필요해요.</span></p>`:''}
+  ${E.length?`<div class="kx-el"><div class="kx-elh">지출 등록 ${E.length}건</div>${E.slice(0,KX_EALL?999:4).map(x=>`<button type="button" class="kx-er" data-ex="${esc(x.id)}"><span class="num">${esc(String(x.date||'').slice(2).replace(/-/g,'.'))}${x.prog?` · ${esc(kitLabel(x.prog))}`:''}${x.payee?` · ${esc(x.payee)}`:''}</span><b>${esc(x.desc||'교구 구입')}</b><em>${esc(x.payee||'')}</em><span class="num">${n(+x.amt||0)}원</span></button>`).join('')}${E.length>4?`<button type="button" class="btn ghost sm" id="kxEAll">${KX_EALL?'접기':`${E.length-4}건 더 보기`}</button>`:''}</div>`:''}${bud&&used>bud?`<p class="kx-warn" role="alert">${ic('cal')}<span>교구비가 ${KIT_OPS?'재료구입비 ':''}예산보다 <b class="num">${n(used-bud)}원</b> 많아요. 예산 변경이나 학급 · 단가 조정이 필요해요.</span></p>`:''}
   <div class="fld" style="margin-top:14px"><label for="kb">교구비 예산(원)</label><input id="kb" type="number" inputmode="numeric" value="${+DB.kitBudget||''}" placeholder="${bud?n(bud)+' (재료구입비)':''}" autocomplete="off"></div>`;
  $('#kb').onchange=e=>{ DB.kitBudget=+e.target.value||0; save('예산을 저장했어요'); kxTop(); };
  $('#kxExp').onclick=()=>kitExpDlg(); $$('[data-ex]',b).forEach(r=>r.onclick=()=>kitExpDlg((DB.kitExp||[]).find(x=>x.id===r.dataset.ex))); const ea=$('#kxEAll',b); if(ea) ea.onclick=()=>{ KX_EALL=!KX_EALL; kxTop(); };
