@@ -4899,9 +4899,10 @@ const ROUTES=[
 ];
 /* 강사비를 사업비로 주지 않는 사업(config ICAN_BIZ.instPay:false, 방학집중형 = 학교 부담 수강료)은 「강사비 지급」 메뉴와 프로그램 학급당 강사비 줄을 뺌 */
 if(BIZ.instPay===false){ const i=ROUTES.findIndex(r=>r.id==='ipay'); if(i>=0) ROUTES.splice(i,1); }
-const NAVOPEN={op:true,bud:true};
+/* 로그인 직후에는 메뉴 묶음을 모두 닫아 둠 · 지금 보는 화면이 든 묶음만 자동으로 펼침 */
+const NAVOPEN={};
 function drawNav(){
- const cur=(location.hash.slice(1)||'budget');
+ const cur=(location.hash.slice(1)||'dash');
  const link=r=>`<a href="#${r.id}" ${cur===r.id?'aria-current="page"':''} class="${r.parent?'sub':''}" data-tip="${r.label}">${ic(r.icon)}<span>${r.label}</span>${r.cnt&&r.cnt()?`<span class="cnt">${r.cnt()}</span>`:''}</a>`;
  $('#nav').innerHTML=ROUTES.filter(r=>!r.parent).map(r=>{ if(r.sep) return `<div class="sep"></div><div class="grp">${r.label}</div>`; if(r.grp){ const kids=ROUTES.filter(x=>x.parent===r.grp), on=kids.some(x=>x.id===cur), open=on||NAVOPEN[r.grp];
    return `<div class="nav-g ${open?'open':''} ${on?'on':''}"><button type="button" class="nav-gb" data-g="${r.grp}" aria-expanded="${!!open}" data-tip="${r.label}">${ic(r.icon)}<span>${r.label}</span>${ic('chev')}</button><div class="nav-gk"><div>${kids.map(link).join('')}</div></div></div>`; } return link(r); }).join('');
@@ -4909,12 +4910,12 @@ function drawNav(){
 }
 const VIEWS={};
 function route(){
- const id=(location.hash.slice(1)||'budget'); const r=ROUTES.find(x=>x.id===id)||ROUTES.find(x=>x.id==='budget');
+ const id=(location.hash.slice(1)||'dash'); const r=ROUTES.find(x=>x.id===id)||ROUTES.find(x=>x.id==='dash');
  drawNav(); $('#pageTitle').textContent=r.label; document.title=`${r.label} · ${BIZ.short}`;
  const v=$('#view'); v.innerHTML=''; (VIEWS[r.id]||VIEWS.budget)(v); stickerPaste();
 }
 function bizPaint(){ const b=document.getElementById('bizName'); if(b&&typeof bizNm==='function') b.textContent=bizNm(); }
-function refresh(){ try{ bizPaint(); }catch(e){} if(location.hash==='#match'){ history.replaceState(null,'','#ops'); } setTimeout(()=>{ try{ if($('#schSh')&&!$('#schSh').hidden) schPaint(false); }catch(e){} },0); drawNav(); try{ ntPaint(); }catch(e){} const id=(location.hash.slice(1)||'budget'); const r=ROUTES.find(x=>x.id===id)||ROUTES.find(x=>x.id==='budget'); const v=$('#view'); const y=scrollY; v.innerHTML=''; VIEWS[r.id](v,true); scrollTo(0,y); }
+function refresh(){ try{ bizPaint(); }catch(e){} if(location.hash==='#match'){ history.replaceState(null,'','#ops'); } setTimeout(()=>{ try{ if($('#schSh')&&!$('#schSh').hidden) schPaint(false); }catch(e){} },0); drawNav(); try{ ntPaint(); }catch(e){} const id=(location.hash.slice(1)||'dash'); const r=ROUTES.find(x=>x.id===id)||ROUTES.find(x=>x.id==='dash'); const v=$('#view'); const y=scrollY; v.innerHTML=''; VIEWS[r.id](v,true); scrollTo(0,y); }
 
 /* ───────── 현황 요약 ───────── */
 let prevKpi={};
@@ -10347,7 +10348,7 @@ function taskSeed(){ const T=window.ICAN_TASKS; DB.mig=DB.mig||{}; if(!T||!Array
  const has=new Set(DB.tasks.map(t=>`${t.title}|${t.detail||''}`)); let no=Math.max(0,...DB.tasks.map(t=>+t.no||0)), add=0;
  T.items.forEach(([title,detail,due,owner,done,memo])=>{ if(has.has(`${title}|${detail||''}`)) return; DB.tasks.push({no:++no,title,detail:detail||'',due:due||'',owner:owner||'',done:!!done,memo:memo||''}); add++; });
  DB.mig.taskSeed=T.ver; return add||-1; }
-function enter(name){ try{ vacPurge(); }catch(e){} try{ const n=taskSeed(); if(n) save(n>0?`업무 체크리스트 ${n}건을 넣었어요`:undefined); }catch(e){} try{ kindDemo(); kindDemoSpend(); }catch(e){} try{ if(!DB.mig||!DB.mig.proc){ DB.mig=DB.mig||{}; DB.mig.proc=1; save(); } }catch(e){} try{ if(planMig()) save('예산 편성표(세부 줄)를 반영했어요'); }catch(e){} $('#login').hidden=true; $('#app').hidden=false; $('#meName').textContent=name; $('#meAv').textContent=name.slice(0,1); $('#meAv').style.background=personColor?personColor(name):''; $('#toDoc').href=window.ICAN_HUB_SITE||'https://hoseoican.github.io/ican-center/'; route(); setTimeout(()=>ntPaint(true),900); if(CONFIG.API_URL){ hubPull(); setInterval(()=>{ if(!document.hidden) hubPull(); },30000); addEventListener('focus',()=>{ if(!document.hidden){ hubPull(); mtAuto(); xsAuto(); irAuto(); } }); setTimeout(()=>mtAuto(true),3500); { const hf=()=>{ if(hsKey()&&!document.hidden) hsFetch(); }; setTimeout(hf,7000); setInterval(hf,600000); } setInterval(()=>{ if(!document.hidden) mtAuto(true); },180000); setTimeout(()=>xsAuto(true),5000); setInterval(()=>{ if(!document.hidden) xsAuto(true); },180000); setTimeout(()=>irAuto(true),6500); setInterval(()=>{ if(!document.hidden) irAuto(true); },180000); } }
+function enter(name){ try{ vacPurge(); }catch(e){} try{ const n=taskSeed(); if(n) save(n>0?`업무 체크리스트 ${n}건을 넣었어요`:undefined); }catch(e){} try{ kindDemo(); kindDemoSpend(); }catch(e){} try{ if(!DB.mig||!DB.mig.proc){ DB.mig=DB.mig||{}; DB.mig.proc=1; save(); } }catch(e){} try{ if(planMig()) save('예산 편성표(세부 줄)를 반영했어요'); }catch(e){} $('#login').hidden=true; $('#app').hidden=false; $('#meName').textContent=name; $('#meAv').textContent=name.slice(0,1); $('#meAv').style.background=personColor?personColor(name):''; $('#toDoc').href=window.ICAN_HUB_SITE||'https://hoseoican.github.io/ican-center/'; /* 로그인하면 항상 현황 요약부터 */ history.replaceState(null,'',location.pathname+location.search+'#dash'); for(const k in NAVOPEN) delete NAVOPEN[k]; route(); setTimeout(()=>ntPaint(true),900); if(CONFIG.API_URL){ hubPull(); setInterval(()=>{ if(!document.hidden) hubPull(); },30000); addEventListener('focus',()=>{ if(!document.hidden){ hubPull(); mtAuto(); xsAuto(); irAuto(); } }); setTimeout(()=>mtAuto(true),3500); { const hf=()=>{ if(hsKey()&&!document.hidden) hsFetch(); }; setTimeout(hf,7000); setInterval(hf,600000); } setInterval(()=>{ if(!document.hidden) mtAuto(true); },180000); setTimeout(()=>xsAuto(true),5000); setInterval(()=>{ if(!document.hidden) xsAuto(true); },180000); setTimeout(()=>irAuto(true),6500); setInterval(()=>{ if(!document.hidden) irAuto(true); },180000); } }
 $('#lgForm').onsubmit=async e=>{ e.preventDefault(); const name=$('#lgName').value.trim(), pw=$('#lgPw').value, err=$('#lgErr');
  let ok=false;
  if(LIVE){ const b=$('#lgForm button[type=submit]'); if(b){ b.disabled=true; b.dataset.l=b.textContent; b.textContent='확인하는 중…'; }
