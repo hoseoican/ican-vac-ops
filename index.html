@@ -1746,6 +1746,60 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 .kx-mx .kx-amt{box-shadow:inset -1px 0 0 var(--line2)}
 .kx-ses{display:inline-block;min-width:44px;padding:3px 8px;border-radius:7px;background:color-mix(in srgb,var(--fc) 12%,#fff);color:color-mix(in srgb,var(--fc) 75%,#000);font-size:13px;font-weight:600;text-align:center}
 .kx-in{border:0;background:none;padding:6px 0;font:inherit;font-weight:700;color:var(--text);cursor:pointer;text-align:left;border-bottom:1px dashed transparent}
+.kx-lk{display:inline-flex;vertical-align:middle;margin-left:6px;width:26px;height:26px;align-items:center;justify-content:center;border-radius:8px;color:var(--fc);background:color-mix(in srgb,var(--fc) 10%,#fff);transition:background .15s,transform .16s var(--ease-out)}
+.kx-lk:hover{background:color-mix(in srgb,var(--fc) 20%,#fff)}
+.kx-lk:active{transform:scale(.94)}
+.kx-lk svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2}
+.kse{border-top:1px solid var(--line2);background:#fff}
+.kse-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line2);background:color-mix(in srgb,var(--fc) 6%,#fff)}
+.kse-t{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:color-mix(in srgb,var(--fc) 70%,#000)}
+.kse-t svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+.kse-h{order:9;flex-basis:100%;font-size:13px;color:var(--mute);font-weight:600}
+.kse-bar .sp{flex:1}
+.kse-bar .btn.arm{background:var(--badT);border-color:var(--bad);color:var(--bad)}
+.kse-bar .btn[aria-disabled="true"]{opacity:.45}
+.kse-n{margin-left:4px;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.22);font-size:12px}
+.kse-w{position:relative;overflow:auto;max-height:min(68vh,720px);overscroll-behavior:contain}
+.kse-tb{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14.5px}
+.kse-tb th{position:sticky;top:0;z-index:2;background:var(--soft,#f4f6f9);padding:10px 10px;text-align:left;font-size:13px;font-weight:800;color:var(--mute);border-bottom:1px solid var(--line2);border-right:1px solid var(--line)}
+.kse-tb th.r{text-align:right}
+.kse-tb td{height:42px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff}
+.kse-no{width:44px;text-align:center;color:var(--mute2);font-size:12.5px;background:var(--soft,#f4f6f9)!important;padding:0!important}
+.kse-c{cursor:cell;outline:none;position:relative}
+.kse-c.r{text-align:right}
+.kse-c.lk{color:#1f6fb2}
+.kse-c.chg{background:#fdf1d8}
+.kse-c.ro{color:var(--mute2);cursor:default;font-size:13px}
+.kse-c.on{box-shadow:inset 0 0 0 2px #2f7fd6;background:#eef5fd}
+.kse-c.on.chg{background:#fbe9c4}
+.kse-ov{position:absolute;z-index:3;box-sizing:border-box;margin:0;border:0;padding:0 10px;font:inherit;font-size:14.5px;background:transparent;color:transparent;caret-color:transparent;outline:none;opacity:0;pointer-events:none}
+.kse-ov.r{text-align:right}
+.kse-ov.ed{opacity:1;color:var(--text);caret-color:auto;background:#fff;box-shadow:inset 0 0 0 2px #2f7fd6;pointer-events:auto}
+.kse-in{all:unset;box-sizing:border-box;width:100%;height:42px;padding:0 10px;font:inherit;background:#fff}
+.kse-in.r{text-align:right}
+select.kse-in{appearance:auto;-webkit-appearance:auto;cursor:pointer}
+.kse-tb tr.new td:not(.kse-no){background:#e9f5e1}
+.kse-tb tr.new td.on{background:#dcefd0}
+.kse-tb tr.del td:not(.kse-no):not(.kse-x){color:var(--mute2);text-decoration:line-through;background:#f2f3f5}
+.kse-x{padding:0!important;text-align:center}
+.kse-d{all:unset;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;cursor:pointer;color:var(--mute);transition:background .15s,color .15s,transform .16s var(--ease-out)}
+.kse-d:hover{background:var(--badT);color:var(--bad)}
+.kse-d.back:hover{background:#e6f1fb;color:#1f6fb2}
+.kse-d:active{transform:scale(.92)}
+.kse-d:focus-visible{outline:2px solid #2f7fd6;outline-offset:1px}
+.kse-d svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.kse-add td{background:#fff;border-bottom:0}
+.kse-add button{all:unset;cursor:pointer;width:100%;height:42px;color:var(--mute);font-weight:700;font-size:14px}
+.kse-add button:hover,.kse-add button:focus-visible{color:var(--fc);outline:none}
+.kse-ft{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line2);font-size:13px;color:var(--mute);font-weight:600}
+.kse-ft .sp{flex:1}
+.kse-k{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kse-k.chg{background:#fdf1d8;border:1px solid #e9c97f}.kse-k.new{background:#e9f5e1;border:1px solid #9fcf86}.kse-k.del{background:#f2f3f5;border:1px solid #c5c9d0}
+.kp-at{border:0;padding:0;display:flex;gap:16px;flex-wrap:wrap}.kp-at legend{font-weight:700;font-size:13px;margin-bottom:6px}.kp-at label{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+@keyframes kseSpin{to{transform:rotate(360deg)}}
+.kse-spin{display:inline-block;width:13px;height:13px;margin-right:6px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:kseSpin .7s linear infinite;vertical-align:-2px}
+#kpT{width:100%;font-family:var(--mono,ui-monospace,monospace);font-size:13px}
+
 .kx-in:hover{border-bottom-color:var(--mute2)}
 .kx-in:focus-visible{outline:2px solid var(--data);outline-offset:2px;border-radius:4px}
 /* 학교 머리: 엽서 꼬리표 */
@@ -4769,6 +4823,7 @@ const ftag=f=>`<span class="ftag${f==='인문사회'?' lt':''}" style="--fb:${FI
 const SEQ=['#D4E3EF','#97BBD9','#3F82BA','#11548C'];
 const CAL_SEQ=['#E6EFF7','#A3C4E0','#4688BF','#13558D','#072C4B'];
 const ICON={
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
  chart:'<path d="M4 20V11M10 20V5M16 20v-8M21 20H3"/><path d="M4 8l6-4 6 5 5-3"/>',
  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
  store:'<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11z"/><path d="M5.5 14v6h13v-6M10 20v-4h4v4"/>',
@@ -6639,11 +6694,11 @@ function kxDraw(anim,dir){
   <div class="kx-hd">
    <div class="kx-ttl"><span class="kx-fd">${esc(fd||'분야 미정')}</span><h2 id="kxT">${esc(KS.p?kitLabel(KS.p):'프로그램 없음')}</h2>${KS.p&&kitLabel(KS.p)!==KS.p?`<span class="kx-note">운영 데이터: ${esc(KS.p)}</span>`:''}${c&&c.note?`<span class="kx-note">${esc(c.note)}</span>`:''}${KIT_OPS?'<span class="kx-note">학교 칸은 운영현황 학급에서 자동으로 채워져요</span>':''}</div>
    <dl class="kx-st"><div><dt>학교</dt><dd><b class="num">${orgs}</b>곳</dd></div><div><dt>학급</dt><dd><b class="num">${cls}</b>학급</dd></div><div><dt>학생</dt><dd><b class="num">${n(ppl)}</b>명</dd></div><div><dt>구성품</dt><dd><b class="num">${items.length}</b>개</dd></div><div class="kx-tot"><dt>교구비 합계</dt><dd><b class="num">${n(cur.cost)}</b>원</dd></div></dl>
-   <div class="kx-act"><button class="btn xl" type="button" id="kxCsv">${ic('dl')}엑셀 다운로드</button><button class="btn" type="button" id="kxItem">${ic('plus')}구성품 추가</button><button class="btn p" type="button" id="kxSch">${ic('plus')}학교 추가</button></div>
+   <div class="kx-act"><button class="btn xl" type="button" id="kxCsv">${ic('dl')}엑셀 다운로드</button>${has?`<button class="btn" type="button" id="kxEditAll">${ic('edit')}구성품 수정하기</button>`:''}<button class="btn" type="button" id="kxItem">${ic('plus')}구성품 추가</button><button class="btn p" type="button" id="kxSch">${ic('plus')}학교 추가</button></div>
   </div>
   <div class="kx-mxw" tabindex="0" aria-label="구성품별 학교 수량 표"><table class="kx-mx">
    <thead><tr><th class="kx-s0" scope="col">사용차시</th><th class="kx-s1" scope="col">구성품</th><th class="r" scope="col">단가</th><th class="r" scope="col">수량</th><th class="r kx-amt" scope="col">금액</th>${rows.map(k=>`<th class="kx-sch" scope="col"><button type="button" class="kx-sh" data-k="${k.id}" aria-label="${esc(k.org)} 엽서 열기"><span class="kx-shr">${esc(k.region)}</span><b>${esc(k.org)}</b><span class="kx-shm num">${k.cls}학급 · ${k.n}명 · ${k.ses}차시</span><span class="kx-shc num">${n(kitCost(k))}</span>${has?'':'<em>신청 금액</em>'}${k.auto==='ops'&&!k.col&&(c&&c.cols||[]).length?'<em class="kx-miss">교구재 목록에 없음</em>':''}</button>${k.auto==='ops'?'':`<button type="button" class="kx-shx" data-del="${k.id}" aria-label="${esc(k.org)} 학교 지우기" title="학교 지우기">${ic('trash')}<span>지우기</span></button>`}</th>`).join('')}<th class="kx-pad" aria-hidden="true"></th></tr></thead>
-   <tbody>${has?items.map(it=>{ const q=qtot(it); return `<tr data-it="${it.id}"><td class="kx-s0"><span class="kx-ses num">${esc(it.ses||'공용')}</span></td><th class="kx-s1" scope="row"><button type="button" class="kx-in" data-ie="${it.id}">${esc(it.name)}</button></th><td class="r num">${n(it.unit)}</td><td class="r num">${q}</td><td class="r num kx-amt">${n(q*(+it.unit||0))}</td>${rows.map(k=>{ const v=kQty(k,it), ov=k.q&&k.q[it.id]!=null&&k.q[it.id]!==''; return `<td class="kx-q ${v?'':'z'} ${ov?'ov':''}" data-k="${k.id}" data-it="${it.id}" tabindex="0" title="${ov?'직접 입력한 수량':'차시에 맞춰 자동 계산'}">${v||''}</td>`; }).join('')}<td class="kx-pad"></td></tr>`; }).join('')
+   <tbody>${has?items.map(it=>{ const q=qtot(it); return `<tr data-it="${it.id}"><td class="kx-s0"><span class="kx-ses num">${esc(it.ses||'공용')}</span></td><th class="kx-s1" scope="row"><button type="button" class="kx-in" data-ie="${it.id}">${esc(it.name)}</button>${it.link?`<a class="kx-lk" href="${esc(kLink(it.link))}" target="_blank" rel="noopener" aria-label="${esc(it.name)} 구매 링크 열기" title="구매 링크 열기">${ic('link')}</a>`:''}</th><td class="r num">${n(it.unit)}</td><td class="r num">${q}</td><td class="r num kx-amt">${n(q*(+it.unit||0))}</td>${rows.map(k=>{ const v=kQty(k,it), ov=k.q&&k.q[it.id]!=null&&k.q[it.id]!==''; return `<td class="kx-q ${v?'':'z'} ${ov?'ov':''}" data-k="${k.id}" data-it="${it.id}" tabindex="0" title="${ov?'직접 입력한 수량':'차시에 맞춰 자동 계산'}">${v||''}</td>`; }).join('')}<td class="kx-pad"></td></tr>`; }).join('')
     :`<tr><td colspan="5" class="kx-empty"><b>구성품이 아직 없어요</b><span>구성품을 넣으면 학교마다 차시에 맞는 수량과 예산이 자동으로 채워져요</span><button class="btn sm" type="button" id="kxItem2">${ic('plus')}구성품 추가</button></td>${rows.map(()=>'<td class="kx-q z"></td>').join('')}<td class="kx-pad"></td></tr>`}</tbody>
    <tfoot><tr><th class="kx-s0 kx-fl" scope="row" colspan="2">학교별 예산</th><td></td><td class="r num">${has?items.reduce((s,it)=>s+qtot(it),0):''}</td><td class="r num kx-amt"><b>${n(cur.cost)}</b></td>${rows.map(k=>`<td class="r num"><b>${n(kitCost(k))}</b></td>`).join('')}<td class="kx-pad"></td></tr></tfoot>
   </table>${rows.length?'':'<div class="kx-none"><b>이 프로그램에 신청한 학교가 없어요</b><span>학교를 추가하면 표에 칸이 생겨요</span></div>'}</div>
@@ -6657,6 +6712,8 @@ function kxDraw(anim,dir){
   $$('.kx-sh',ws).forEach((h,i)=>h.animate([{transform:'translateY(14px) rotate(-2deg)',opacity:0},{transform:'none',opacity:1}],{duration:SP_OPEN.duration,easing:SP_OPEN.easing,delay:120+Math.min(i,14)*28,fill:'backwards'})); }
  $('#kxSch').onclick=e=>pcdOpen(null,e.currentTarget);
  $('#kxItem').onclick=()=>compDialog(); $('#kxItem2')&&($('#kxItem2').onclick=()=>compDialog());
+ $('#kxEditAll')&&($('#kxEditAll').onclick=()=>kseOpen());
+ if(KE&&KE.p===KS.p) kseMount(); else KE=null;
  $$('.kx-in',ws).forEach(b=>b.onclick=()=>compDialog(items.find(it=>it.id===b.dataset.ie)));
  $$('.kx-sh',ws).forEach(b=>b.onclick=()=>pcdOpen(DB.kit.find(k=>k.id===b.dataset.k),b));
  $$('.kx-shx',ws).forEach(b=>{ let armed=0; b.onclick=e=>{ e.stopPropagation(); const k=DB.kit.find(x=>x.id===b.dataset.del); if(!k) return;
@@ -6666,7 +6723,7 @@ function kxDraw(anim,dir){
    DB.kit.splice(i,1); save(); kxDraw(); kxTop(); kxDeckRender&&kxDeckRender();
    toastUndo(`${k.org} 교구 신청을 지웠어요`,()=>{ DB.kit.splice(Math.min(i,DB.kit.length),0,copy); save('되돌렸어요'); kxDraw(); kxTop(); kxDeckRender&&kxDeckRender(); }); }; }; });
  $$('td.kx-q[data-k]',ws).forEach(td=>{ td.onclick=()=>kxEdit(td); td.onkeydown=e=>{ if(e.target!==td) return; if(e.key==='Enter'||/^[0-9]$/.test(e.key)){ e.preventDefault(); kxEdit(td,/^[0-9]$/.test(e.key)?e.key:null); } }; });
- $('#kxCsv').onclick=()=>csv(`교구비_${KS.p}`,['사용차시','구성품','단가','수량','금액',...rows.map(k=>k.org)],[...items.map(it=>{ const q=qtot(it); return [it.ses,it.name,it.unit,q,q*it.unit,...rows.map(k=>kQty(k,it))]; }),['','학교별 예산','','',cur.cost,...rows.map(kitCost)]]);
+ $('#kxCsv').onclick=()=>csv(`교구비_${KS.p}`,['사용차시','구성품','단가','수량','금액',...rows.map(k=>k.org),'구매 링크'],[...items.map(it=>{ const q=qtot(it); return [it.ses,it.name,it.unit,q,q*it.unit,...rows.map(k=>kQty(k,it)),it.link||'']; }),['','학교별 예산','','',cur.cost,...rows.map(kitCost),'']]);
  kxDragScroll(w); smoothWheel(w); kxScrub(w);
 }
 /* 프로그램 엽서 덱: 손으로 밀면 엽서가 부채처럼 넘어가고(관성·스프링), 가운데 멈춘 엽서가 선택돼 아래 창이 바뀜 */
@@ -6758,10 +6815,11 @@ function compDialog(it){
  openDlg(isNew?'구성품 추가':'구성품 수정',`<p class="dlg-sub">${esc(KS.p)}</p>
   <div class="grid2"><div class="fld"><label for="c-ses">사용차시</label><input id="c-ses" value="${esc(it.ses)}" placeholder="예: 1-2 또는 공용…" autocomplete="off"></div><div class="fld"><label for="c-name">구성품</label><input id="c-name" value="${esc(it.name)}" placeholder="예: 아이싱 쿠키…" autocomplete="off"></div></div>
   <div class="grid2"><div class="fld"><label for="c-unit">단가(원)</label><input id="c-unit" type="number" inputmode="numeric" min="0" value="${+it.unit||0}"></div><div class="fld"><label for="c-per">학급당 수량</label><input id="c-per" type="number" inputmode="numeric" min="0" value="${it.per??1}"></div></div>
+  <div class="fld"><label for="c-link">구매 링크</label><input id="c-link" type="url" inputmode="url" value="${esc(it.link||'')}" placeholder="https://…" autocomplete="off" spellcheck="false"></div>
   ${isNew||!c?`<div class="fld"><label for="c-note">대상·운영 메모</label><input id="c-note" value="${esc(c&&c.note||'')}" placeholder="예: 3~6학년 · 오븐 없이…" autocomplete="off"></div>`:''}
   <p class="dlg-err" id="dErr" role="alert"></p>`,
   `${isNew?'':`<button type="button" class="btn danger ghost left" id="dDel">${ic('trash')}삭제</button>`}<button type="button" class="btn" id="dCancel">취소</button><button type="button" class="btn p" id="dOk">${isNew?'추가':'저장'}</button>`);
- $('#dOk').onclick=()=>{ const v={ses:$('#c-ses').value.trim()||'공용',name:$('#c-name').value.trim(),unit:+$('#c-unit').value||0,per:+$('#c-per').value||0};
+ $('#dOk').onclick=()=>{ const v={ses:$('#c-ses').value.trim()||'공용',name:$('#c-name').value.trim(),unit:+$('#c-unit').value||0,per:+$('#c-per').value||0,link:kLinkClean($('#c-link').value)};
   if(!v.name){ $('#dErr').textContent='구성품 이름을 적어 주세요.'; $('#c-name').focus(); return; }
   const cc=DB.kitComp[KS.p] ||= {note:'',items:[]}; if($('#c-note')) cc.note=$('#c-note').value.trim();
   if(isNew) cc.items.push({id:uid(),...v}); else Object.assign(it,v);
@@ -6771,6 +6829,112 @@ function compDialog(it){
   const row=$(`.kx-mx tr[data-it="${isNew?cc.items.find(x=>x.name===v.name&&x.ses===v.ses)?.id:it.id}"]`); row&&row.animate([{background:'var(--dataT)'},{background:'transparent'}],{duration:1100,easing:'ease-out'}); };
  if(!isNew) $('#dDel').onclick=confirmBtn($('#dDel'),()=>{ c.items=c.items.filter(x=>x!==it); DB.kit.forEach(k=>{ if(k.q) delete k.q[it.id]; }); save('구성품을 삭제했어요'); closeDlg(); kxDraw(); kxTop(); });
 }
+
+
+/* ───────── 구성품 수정하기: 구성품 표를 시트처럼 한꺼번에 고침 (방향키 · Tab · Enter · 복사/붙여넣기 · Ctrl+Z) ─────────
+   KE = 편집 중인 복사본. 저장 전까지 DB.kitComp는 그대로. 지울 줄은 줄만 긋고 저장할 때 지움 */
+let KE=null;
+const kLink=u=>{ const v=String(u||'').trim(); return !v?'':/^https?:\/\//i.test(v)?v:'https://'+v; };
+const kLinkClean=u=>{ const v=String(u||'').trim(); return v?kLink(v):''; };
+const KE_COLS=[{k:'ses',l:'사용차시',w:'92px'},{k:'name',l:'구성품',w:''},{k:'unit',l:'단가',w:'118px',num:1},{k:'by',l:'수량 기준',w:'124px'},{k:'per',l:'학급 수량',w:'96px',num:1},{k:'link',l:'구매 링크',w:'26%'}];
+const keBy=v=>/학생|명|stu/.test(String(v||''))?'stu':'cls';
+const keByL=v=>v==='stu'?'학생 1명당':'학급당';
+const keNum=v=>{ const x=String(v??'').replace(/[^\d.-]/g,''); return x===''?0:Math.max(0,Math.round(+x)||0); };
+function keRowOf(it){ return {id:it.id,ses:it.ses||'',name:it.name||'',unit:+it.unit||0,by:it.by==='stu'?'stu':'cls',per:it.per==null?1:+it.per,link:it.link||'',cq:!!it.cq}; }
+function kseOpen(){ const c=kcOf(KS.p); if(!c) return; const rows=c.items.map(keRowOf);
+ KE={p:KS.p,rows,orig:Object.fromEntries(rows.map(x=>[x.id,{...x}])),cur:{r:0,c:1},undo:[],edit:null};
+ kseMount(true); }
+const keSnap=()=>{ KE.undo.push(JSON.stringify(KE.rows)); if(KE.undo.length>80) KE.undo.shift(); };
+function keDirty(){ let n=0; KE.rows.forEach(x=>{ if(x.del||x.isNew){ n++; return; } const o=KE.orig[x.id]; if(o) KE_COLS.forEach(c=>{ if(String(o[c.k])!==String(x[c.k])) n++; }); }); return n; }
+function keCellTxt(x,c){ const v=x[c.k]; if(c.k==='unit') return n(v); if(c.k==='by') return keByL(v); if(c.k==='per') return x.cq?'시트 수량':String(v); if(c.k==='link') return v?String(v).replace(/^https?:\/\//,''):''; return v; }
+function kseMount(first){
+ const w=$('.kx-mxw'); if(!w||!KE) return; const ws=$('#kxWs');
+ $('#kxScrub')&&($('#kxScrub').hidden=true);
+ let box=$('#kse'); if(!box){ box=document.createElement('div'); box.id='kse'; box.className='kse'; w.replaceWith(box); }
+ kseDraw();
+ if(first){ box.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'}); setTimeout(()=>kseFocus(),30); box.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+function kseDraw(){
+ const box=$('#kse'); if(!box) return; const d=keDirty(), C=KE.cur;
+ box.innerHTML=`<div class="kse-bar"><b class="kse-t">${ic('edit')}구성품 수정 중</b><span class="kse-h">칸을 고르고 바로 입력 · Enter 고치기 · Tab · 방향키 이동 · 엑셀에서 복사해 Ctrl+V</span><span class="sp"></span>
+   <button type="button" class="btn sm" id="keAdd">${ic('plus')}줄 추가</button><button type="button" class="btn sm" id="kePaste">${ic('dl')}엑셀에서 붙여넣기</button><button type="button" class="btn sm" id="keUndo" ${KE.undo.length?'':'aria-disabled="true"'}>${ic('undo')}되돌리기</button><button type="button" class="btn sm" id="keCancel">취소</button><button type="button" class="btn sm p" id="keSave">${ic('check')}저장${d?` <span class="kse-n num">바뀐 곳 ${d}</span>`:''}</button></div>
+  <div class="kse-w"><input id="keIn" class="kse-ov" autocomplete="off" spellcheck="false" aria-label="고른 칸 입력"><table class="kse-tb" role="grid" aria-label="구성품 시트" aria-rowcount="${KE.rows.length+1}">
+   <colgroup><col style="width:44px">${KE_COLS.map(c=>`<col style="${c.w?`width:${c.w}`:''}">`).join('')}<col style="width:48px"></colgroup>
+   <thead><tr><th scope="col" class="kse-no">#</th>${KE_COLS.map(c=>`<th scope="col" class="${c.num?'r':''}">${c.l}</th>`).join('')}<th scope="col" aria-label="지우기"></th></tr></thead>
+   <tbody>${KE.rows.map((x,ri)=>{ const o=KE.orig[x.id];
+    return `<tr class="${x.del?'del':''} ${x.isNew?'new':''}" data-r="${ri}"><td class="kse-no num">${ri+1}</td>${KE_COLS.map((c,ci)=>{ const chg=o&&!x.isNew&&String(o[c.k])!==String(x[c.k]), ro=(c.k==='per'&&x.cq)||x.del;
+      return `<td role="gridcell" class="kse-c ${c.num?'r num':''} ${chg?'chg':''} ${ro?'ro':''} ${C.r===ri&&C.c===ci?'on':''} ${c.k==='link'?'lk':''}" data-r="${ri}" data-c="${ci}" tabindex="${C.r===ri&&C.c===ci?0:-1}" ${ro&&c.k==='per'?'title="교구재 목록 시트의 학급별 수량을 그대로 써요"':''}>${esc(keCellTxt(x,c))}</td>`; }).join('')}
+     <td class="kse-x"><button type="button" class="kse-d ${x.del?'back':''}" data-d="${ri}" aria-label="${x.del?'지우기 취소':'이 줄 지우기'}" title="${x.del?'지우기 취소':'이 줄 지우기(저장할 때 지움)'}">${ic(x.del?'undo':'trash')}</button></td></tr>`; }).join('')}
+    <tr class="kse-add"><td class="kse-no">+</td><td colspan="${KE_COLS.length+1}"><button type="button" id="keAdd2">새 구성품 줄 추가</button></td></tr></tbody></table></div>
+  <div class="kse-ft"><span><i class="kse-k chg"></i>바뀐 칸</span><span><i class="kse-k new"></i>새 줄</span><span><i class="kse-k del"></i>지울 줄(저장할 때 지움)</span><span class="sp"></span><span>학교별 수량은 저장하면 운영현황 학급에 맞춰 다시 계산돼요</span></div>`;
+ $$('.kse-c',box).forEach(td=>{ td.onmousedown=e=>{ e.preventDefault(); if(KE.edit){ keCommit(); kseDraw(); } keGo(+td.dataset.r,+td.dataset.c); }; td.ondblclick=()=>keEdit(); });
+ $$('.kse-d',box).forEach(b=>b.onclick=()=>{ const x=KE.rows[+b.dataset.d]; keSnap(); if(x.isNew) KE.rows.splice(+b.dataset.d,1); else x.del=!x.del; KE.cur.r=Math.min(KE.cur.r,Math.max(0,KE.rows.length-1)); kseDraw(); });
+ $('#keAdd').onclick=$('#keAdd2').onclick=()=>keAddRow();
+ $('#kePaste').onclick=kePasteDlg;
+ $('#keUndo').onclick=keUndo;
+ const cb=$('#keCancel'); let arm=0; cb.onclick=()=>{ if(!keDirty()||arm){ clearTimeout(arm); keClose(); return; } arm=setTimeout(()=>{ arm=0; cb.textContent='취소'; cb.classList.remove('arm'); },3000); cb.textContent='한 번 더 누르면 바뀐 것 버림'; cb.classList.add('arm'); };
+ const sb=$('#keSave'); let sarm=0; sb.onclick=()=>{ const dels=KE.rows.filter(x=>x.del).length; if(dels&&!sarm){ sarm=setTimeout(()=>{ sarm=0; kseDraw(); },3000); sb.innerHTML=`${ic('trash')}구성품 ${dels}개 지움 · 한 번 더 누르면 저장`; sb.classList.add('arm'); return; } clearTimeout(sarm); keSave(sb); };
+ const ov=$('#keIn',box); ov.onkeydown=keKey; ov.addEventListener('paste',kePasteEv); ov.addEventListener('copy',e=>{ if(KE.edit) return; const x=KE.rows[KE.cur.r]; if(!x) return; e.preventDefault(); e.clipboardData.setData('text/plain',String(x[KE_COLS[KE.cur.c].k]??'')); toast('칸을 복사했어요'); });
+ /* 고른 칸 위에 늘 숨은 입력칸이 있어서, 한글(조합 중인 글자)도 첫 글자부터 바로 들어감 */
+ ov.addEventListener('compositionstart',()=>{ if(!KE.edit) keEdit('',true); });
+ ov.addEventListener('input',()=>{ if(!KE.edit) keEdit(ov.value,true); });
+ ov.onblur=e=>{ if(!KE||!KE.edit) return; keCommit(); const t=e.relatedTarget; if(!(t&&t.closest&&t.closest('#kse'))) kseDraw(); };   /* 위 단추를 누르면 그 단추가 다시 그림 */
+ $('.kse-w',box).addEventListener('scroll',()=>kePlace(),{passive:true});
+}
+function kseFocus(){ keGo(KE.cur.r,KE.cur.c); }
+function keGo(r,c){ const R=KE.rows.length; if(!R) return; r=Math.max(0,Math.min(R-1,r)); c=Math.max(0,Math.min(KE_COLS.length-1,c)); KE.cur={r,c};
+ $$('#kse .kse-c.on').forEach(t=>t.classList.remove('on')); const td=$(`#kse .kse-c[data-r="${r}"][data-c="${c}"]`); if(!td) return; td.classList.add('on'); td.scrollIntoView({block:'nearest',inline:'nearest'});
+ const ov=$('#keIn'); ov.classList.remove('ed'); ov.value=''; ov.setAttribute('aria-label',`${r+1}번 줄 ${KE_COLS[c].l}: ${td.textContent||'빈 칸'}`); kePlace(); ov.focus({preventScroll:true}); }
+function kePlace(){ const ov=$('#keIn'), w=$('#kse .kse-w'); if(!ov||!w||!KE) return; const td=$(`#kse .kse-c[data-r="${KE.cur.r}"][data-c="${KE.cur.c}"]`); if(!td) return; const a=td.getBoundingClientRect(), b=w.getBoundingClientRect();
+ Object.assign(ov.style,{left:(a.left-b.left+w.scrollLeft)+'px',top:(a.top-b.top+w.scrollTop)+'px',width:a.width+'px',height:a.height+'px'}); ov.classList.toggle('r',td.classList.contains('r')); }
+function keEdit(first,typed){ const {r,c}=KE.cur, x=KE.rows[r], col=KE_COLS[c], ov=$('#keIn'); if(!x||!ov) return;
+ if(x.del||(col.k==='per'&&x.cq)){ ov.value=''; if(typed) toast(x.del?'지울 줄이에요 · 오른쪽 되돌리기를 누르면 고칠 수 있어요':'교구재 목록 시트 수량을 그대로 써요'); return; }
+ if(col.k==='by'&&!typed){ const s0=JSON.stringify(KE.rows); x.by=x.by==='stu'?'cls':'stu'; KE.undo.push(s0); kseDraw(); keGo(r,c); return; }   /* 수량 기준: Enter · Space로 학급당 ↔ 학생 1명당 */
+ KE.edit={r,c}; ov.classList.add('ed'); kePlace();
+ if(!typed){ ov.value=col.k==='unit'?(x.unit?n(x.unit):''):col.k==='by'?keByL(x.by):String(x[col.k]??''); ov.select(); }
+ ov.focus({preventScroll:true}); }
+function keSet(x,k,v){ if(k==='unit'||k==='per') v=keNum(v); else if(k==='by') v=keBy(v)==='stu'||v==='stu'?'stu':'cls'; else if(k==='link') v=kLinkClean(v); else v=String(v??'').trim(); if(String(x[k])===String(v)) return false; x[k]=v; return true; }
+function keCommit(cancel){ const e=KE.edit, ov=$('#keIn'); if(!e) return; KE.edit=null; if(ov) ov.classList.remove('ed'); if(cancel||!ov) return; const x=KE.rows[e.r], k=KE_COLS[e.c].k;
+ const snap=JSON.stringify(KE.rows); if(keSet(x,k,ov.value)){ KE.undo.push(snap); if(k==='name'&&!x.name) toast('구성품 이름이 비어 있으면 저장할 때 그 줄은 빼요'); } ov.value=''; }
+function keKey(e){ const ed=KE.edit, C=KE.cur, mod=e.ctrlKey||e.metaKey; if(e.isComposing||e.keyCode===229) return;
+ if(ed){ if(e.key==='Enter'){ e.preventDefault(); keCommit(); kseDraw(); keGo(C.r+(e.shiftKey?-1:1),C.c); return; }
+  if(e.key==='Tab'){ e.preventDefault(); keCommit(); kseDraw(); keTab(e.shiftKey); return; }
+  if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); keCommit(true); keGo(C.r,C.c); } return; }
+ if(mod&&e.key.toLowerCase()==='z'){ e.preventDefault(); keUndo(); return; }
+ if(mod) return;   /* Ctrl+C · Ctrl+V는 복사 · 붙여넣기 이벤트로 */
+ const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+ if(mv){ e.preventDefault(); keGo(C.r+mv[0],C.c+mv[1]); return; }
+ if(e.key==='Tab'){ e.preventDefault(); keTab(e.shiftKey); return; }
+ if(e.key==='Enter'||e.key==='F2'||(e.key===' '&&KE_COLS[C.c].k==='by')){ e.preventDefault(); keEdit(); return; }
+ if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); const x=KE.rows[C.r], k=KE_COLS[C.c].k; if(!x||x.del||(k==='per'&&x.cq)) return; const s=JSON.stringify(KE.rows); if(keSet(x,k,k==='by'?'cls':'')){ KE.undo.push(s); kseDraw(); keGo(C.r,C.c); } return; }
+ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); } }
+function keTab(back){ const C=KE.cur, L=KE_COLS.length; let r=C.r, c=C.c+(back?-1:1); if(c>=L){ c=0; r++; if(r>=KE.rows.length){ keAddRow(); return; } } if(c<0){ c=L-1; r=Math.max(0,r-1); } keGo(r,c); }
+function keAddRow(after){ keSnap(); const last=KE.rows[KE.rows.length-1]; KE.rows.push({id:uid(),ses:'',name:'',unit:0,by:last?last.by:'cls',per:1,link:'',isNew:true}); kseDraw(); keGo(KE.rows.length-1,0);
+ const tr=$(`#kse tr[data-r="${KE.rows.length-1}"]`); tr&&tr.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'}); }
+function keUndo(){ if(!KE.undo.length){ toast('되돌릴 것이 없어요'); return; } KE.rows=JSON.parse(KE.undo.pop()); KE.edit=null; kseDraw(); keGo(Math.min(KE.cur.r,KE.rows.length-1),KE.cur.c); }
+/* 붙여넣기: 엑셀에서 복사한 줄(탭으로 나뉜 칸)을 지금 고른 칸부터 채움. 모자라는 줄은 새로 만듦 */
+function keTsv(t){ return String(t||'').replace(/\r/g,'').replace(/\n+$/,'').split('\n').map(l=>l.split('\t')); }
+function kePasteGrid(G,r0,c0){ if(!G.length||(G.length===1&&G[0].length===1&&G[0][0]==='')) return 0; keSnap(); let ch=0;
+ G.forEach((row,i)=>{ let x=KE.rows[r0+i]; if(!x){ x={id:uid(),ses:'',name:'',unit:0,by:'cls',per:1,link:'',isNew:true}; KE.rows.push(x); }
+  if(x.del) return; row.forEach((v,j)=>{ const col=KE_COLS[c0+j]; if(!col||(col.k==='per'&&x.cq)) return; if(keSet(x,col.k,v)) ch++; }); });
+ kseDraw(); keGo(r0,c0); return G.length; }
+function kePasteEv(e){ if(KE.edit) return; const t=e.clipboardData&&e.clipboardData.getData('text/plain'); if(t==null) return; e.preventDefault(); const k=kePasteGrid(keTsv(t),KE.cur.r,KE.cur.c); if(k) toast(`${k}줄을 붙여 넣었어요`); }
+function kePasteDlg(){ openDlg('엑셀에서 붙여넣기',`<p class="dlg-sub">엑셀에서 구성품 줄을 복사해 아래 칸에 붙여 넣으세요. 칸 순서: ${KE_COLS.map(c=>c.l).join(' · ')}</p>
+  <div class="fld"><label for="kpT">복사한 내용</label><textarea id="kpT" rows="8" spellcheck="false" placeholder="1-2&#9;에그타르트&#9;120000&#9;학급당&#9;1&#9;https://…"></textarea></div>
+  <fieldset class="fld kp-at"><legend>넣을 곳</legend><label><input type="radio" name="kpAt" value="end" checked> 표 끝에 새 줄로</label><label><input type="radio" name="kpAt" value="cur"> 지금 고른 칸부터 덮어쓰기</label></fieldset><p class="dlg-err" id="dErr" role="alert"></p>`,
+  `<button type="button" class="btn" id="dCancel">취소</button><button type="button" class="btn p" id="dOk">넣기</button>`);
+ setTimeout(()=>$('#kpT').focus(),50);
+ $('#dOk').onclick=()=>{ const G=keTsv($('#kpT').value).filter(r=>r.some(v=>v.trim())); if(!G.length){ $('#dErr').textContent='붙여 넣을 내용이 없어요.'; return; }
+  const end=$('input[name=kpAt]:checked').value==='end'; closeDlg(); const k=kePasteGrid(G,end?KE.rows.length:KE.cur.r,end?0:KE.cur.c); toast(`${k}줄을 넣었어요 · 저장을 눌러야 반영돼요`); };
+}
+function keClose(){ KE=null; kxDraw(); }
+function keSave(btn){ if(KE.edit) keCommit(); btn.disabled=true; btn.innerHTML=`<span class="kse-spin" aria-hidden="true"></span>저장 중…`;
+ setTimeout(()=>{ const cc=DB.kitComp[KE.p] ||= {note:'',items:[]}, old=Object.fromEntries(cc.items.map(it=>[it.id,it])), gone=[];
+  const keep=KE.rows.filter(x=>!x.del&&x.name.trim());
+  cc.items=keep.map(x=>{ const it=old[x.id]||{id:x.id}; Object.assign(it,{ses:x.ses||'공용',name:x.name.trim(),unit:x.unit,per:x.per}); if(x.by==='stu') it.by='stu'; else delete it.by; if(x.link) it.link=x.link; else delete it.link; return it; });
+  Object.keys(old).forEach(id=>{ if(!cc.items.find(it=>it.id===id)) gone.push(id); });
+  DB.kit.forEach(k=>{ if(k.q) gone.forEach(id=>delete k.q[id]); if(k.prog===KE.p) k.cost=kitCost(k); });
+  const d=keDirty(); KE=null; save(`구성품을 저장했어요 · 바뀐 곳 ${d}`); kxDraw(); kxTop(); kxDeckRender&&kxDeckRender(); },260); }
 
 /* ───────── 학교 엽서: 열면 뒤집히고 우표가 찍힘, 끌어서 던지면 그 방향으로 날아가 칸으로 돌아감 ───────── */
 const pmDate=()=>{ const d=new Date(); return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`; };
