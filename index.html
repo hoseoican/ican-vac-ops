@@ -4153,6 +4153,9 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 .mg-ls li::before{content:"";position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--c)}
 .mg-ls span{font-size:13.5px;color:var(--mute);font-weight:700}.mg-ls b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mg-ls small{grid-column:2;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-p.td.mg{width:min(560px,calc(100vw - 24px));height:min(86vh,880px)}.nt-p.td.mg .mg-hd b{font-size:19px}.nt-p.td.mg .mg-hd small{font-size:14.5px}
+.nt-p.td.mg .mg-b{font-size:16.5px;padding:13px 17px;max-width:88%}.nt-p.td.mg .mg-ls li,.nt-p.td.mg .mg-ls span{font-size:15px}.nt-p.td.mg .mg-ls small{font-size:14px}
+.nt-p.td.mg .mg-act{font-size:14.5px}.nt-p.td.mg .mg-qr{flex-wrap:wrap;overflow:visible}.nt-p.td.mg .mg-qr button{height:40px;padding:0 16px;font-size:14.5px}
 .mg-more{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
 .mg-acts{margin-top:8px}
 .mg-act{display:flex;justify-content:center;padding:9px 12px;border-radius:12px;background:#fff;color:var(--ink);font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:0 1px 2px rgba(21,32,43,.06)}
@@ -7886,11 +7889,22 @@ function mgGreet(){ const h=new Date().getHours(); return h<11?'좋은 아침이
 function mgPays(days){ const F=xcFeed(), out=[]; const d=new Date(TODAY); for(let i=0;i<days;i++){ const k=ymd(d); (F[k]||[]).filter(x=>(x.t==='pay'||x.t==='ip')&&!x.done).forEach(x=>out.push({...x,k})); d.setDate(d.getDate()+1); } return out; }
 const mgList=L=>`<ul class="mg-ls">${L.map(x=>`<li style="--c:${x.c}"><span class="num">${esc(x.tm||'')}</span><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}</li>`).join('')}</ul>`;
 const mgBtn=(go,l)=>`<a class="mg-act" href="#${go}">${l}</a>`;
+/* 현황 센터에서 온 것: 「[현황]」 일정(이 사업 + 센터 공통)과 지출일 · 법인카드 결제일 */
+function mgHub(days){ const from=ymd(TODAY), d=new Date(TODAY); d.setDate(d.getDate()+days-1); const to=ymd(d), out=[];
+ (DB.events||[]).filter(e=>e.hub&&e.date<=to&&(e.end||e.date)>=from).forEach(e=>out.push({k:e.date<from?from:e.date,c:'#8E1B3A',t:String(e.title||'').replace(/^\[현황\]\s*/,''),s:[e.t1?e.t1+(e.t2?'~'+e.t2:''):'',e.place||''].filter(Boolean).join(' · ')}));
+ const cur=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
+ for(let m=0;m<3;m++){ const y=cur.getFullYear(), mo=cur.getMonth()+m, last=new Date(y,mo+1,0).getDate();
+  (typeof pdOfMonth==='function'?pdOfMonth(y,mo):[]).forEach(dd=>{ const k=ymd(new Date(y,mo,dd)); if(k>=from&&k<=to) out.push({k,c:'#2E9E62',t:'지출일',s:'현황 센터가 정한 날'}); });
+  if(+DB.cardDay){ const k=ymd(new Date(y,mo,Math.min(+DB.cardDay>=32?last:+DB.cardDay,last))); if(k>=from&&k<=to) out.push({k,c:'#3B6FD8',t:'법인카드 결제일',s:'현황 센터가 정한 날'}); } }
+ return out.sort((a,b)=>a.k.localeCompare(b.k)).map(x=>({...x,tm:`${+x.k.slice(5,7)}.${+x.k.slice(8)} ${WDN[new Date(x.k+'T00:00:00').getDay()]}`})); }
 function mgScript(){
  const me=($('#meName')||{}).textContent||'', t=TODAY, ds=ymd(t), L=tdItems(ds), late=L.filter(x=>x.late), todo=L.filter(x=>!x.late), out=[];
  out.push({h:`${esc(me)}님, ${mgGreet()}! 오늘은 ${t.getMonth()+1}월 ${t.getDate()}일 ${WDN[t.getDay()]}요일이에요.`});
  if(todo.length) out.push({h:`오늘 챙길 일이 <b>${todo.length}가지</b> 있어요.`+mgList(todo.slice(0,6))+(todo.length>6?`<p class="mg-more">외 ${todo.length-6}건</p>`:''),a:mgBtn('task','업무 보기')});
  else out.push({h:'오늘은 잡힌 일정이 없어요. 여유 있는 하루네요.'});
+ { const H=mgHub(7), today=H.filter(x=>x.k===ds);
+  if(today.length) out.push({h:`오늘 사업 현황 센터 일정이 있어요: <b>${today.map(x=>esc(x.t)).join(', ')}</b>`,a:mgBtn('cal','달력 보기'),warn:1});
+  if(H.length) out.push({h:`사업 현황 센터에서 온 이번 주 일정이 <b>${H.length}건</b> 있어요. 지출일과 공통 행사도 함께 보여 드려요.`+mgList(H.slice(0,6))+(H.length>6?`<p class="mg-more">외 ${H.length-6}건</p>`:''),a:mgBtn('cal','달력 보기')}); }
  if(late.length) out.push({h:`마감이 지난 업무가 <b>${late.length}건</b> 있어요. 오늘 정리해 볼까요?`+mgList(late.slice(0,3)),a:mgBtn('task','업무로 가기'),warn:1});
  ntItems().filter(x=>!['업무','직원'].includes(x.kind)).forEach(x=>{
   const num=(String(x.t).match(/\d+/)||[''])[0];
@@ -7899,10 +7913,11 @@ function mgScript(){
  const P=mgPays(7); if(P.length){ const tot=P.reduce((s,x)=>s+(+x.amt||0),0); out.push({h:`이번 주 지급 예정이 <b>${P.length}건 · ${n(tot)}원</b> 있어요.`+mgList(P.slice(0,4).map(x=>({c:x.c,tm:`${+x.k.slice(5,7)}.${+x.k.slice(8)}`,t:x.title,s:`${n(x.amt)}원`}))),a:mgBtn('vouch','달력 보기')}); }
  out.push({h:'더 궁금한 게 있으면 아래에서 골라 주세요.'});
  return out; }
-const MG_Q=[['week','이번 주 일정'],['pay','지급 예정'],['bud','남은 예산'],['add','할 일 추가']];
+const MG_Q=[['week','이번 주 일정'],['hub','현황 센터 일정'],['pay','지급 예정'],['bud','남은 예산'],['add','할 일 추가']];
 function mgReply(k){
  if(k==='week'){ const d=new Date(TODAY), rows=[]; for(let i=0;i<7;i++){ const ds=ymd(d), L=tdItems(ds); if(L.length) rows.push({c:'#11548C',tm:`${d.getMonth()+1}.${d.getDate()} ${WDN[d.getDay()]}`,t:L.slice(0,2).map(x=>x.t).join(', ')+(L.length>2?` 외 ${L.length-2}`:''),s:`${L.length}건`}); d.setDate(d.getDate()+1); }
   return rows.length?{h:`앞으로 7일 동안 일정이 있는 날은 <b>${rows.length}일</b>이에요.`+mgList(rows),a:mgBtn('cal','수업 일정')}:{h:'앞으로 7일 동안은 잡힌 일정이 없어요.'}; }
+ if(k==='hub'){ const H=mgHub(30); return H.length?{h:`앞으로 30일 동안 사업 현황 센터에서 온 일정은 <b>${H.length}건</b>이에요. 센터 공통 행사, 이 사업 일정, 지출일 · 결제일이에요.`+mgList(H.slice(0,10))+(H.length>10?`<p class="mg-more">외 ${H.length-10}건</p>`:''),a:mgBtn('cal','달력 보기')}:{h:'앞으로 30일 동안 사업 현황 센터에서 온 일정은 없어요.'}; }
  if(k==='pay'){ const P=mgPays(30); if(!P.length) return {h:'앞으로 30일 안에 지급할 건이 없어요.'}; const tot=P.reduce((s,x)=>s+(+x.amt||0),0);
   return {h:`30일 안에 지급할 건이 <b>${P.length}건 · ${n(tot)}원</b>이에요.`+mgList(P.slice(0,6).map(x=>({c:x.c,tm:`${+x.k.slice(5,7)}.${+x.k.slice(8)}`,t:x.title,s:`${n(x.amt)}원`}))),a:mgBtn('vouch','달력 보기')}; }
  if(k==='bud'){ const T=bgTotals(), A=T.amt||1; return {h:`남은 예산은 <b>${n(T.left)}원</b>이에요. 지금까지 ${n(T.done)}원 썼고(집행률 ${(T.done/A*100).toFixed(1)}%), 지출 예정이 ${n(T.plan)}원 있어요.`,a:mgBtn('budget','예산 현황')}; }
