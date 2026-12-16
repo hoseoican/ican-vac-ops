@@ -2698,6 +2698,8 @@ body.pgm-on .opc-wrap{z-index:360}
 .st-ys{display:flex;flex-direction:column;gap:8px;max-height:232px;overflow-y:auto}
 .st-yc{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.st-yc b{flex:none;width:56px;font-size:14px}.st-yc .st-ch{justify-content:flex-start}
 .st-none{margin:0;padding:14px;border:1px dashed var(--line2);border-radius:12px;color:var(--mute);font-size:13px}
+.st-tm{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.st-tm>b{font-size:13.5px}.st-tm>span{font-size:12px;color:var(--mute);margin-bottom:4px}
+.st-tmr{display:flex;align-items:center;gap:8px}.st-tmr em{font-style:normal;font-weight:700;font-size:13.5px;width:70px}.st-tmr .st-in{width:84px;height:32px}.st-tmr small{color:var(--mute);font-size:12px}
 .st-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}.st-sum span{padding:3px 10px;border-radius:99px;background:var(--card2);color:var(--text);font-weight:600}
 @media (max-width:800px){.st-tp{grid-template-columns:1fr}.st-yl{height:auto;display:flex;overflow-x:auto}.st-yl button{width:auto;flex:none}}
 .st-add{display:flex;gap:8px;margin:4px 0 6px}.st-add .st-in{flex:1}.st-rm.arm,.btn.arm{background:#D14A37!important;border-color:#D14A37!important;color:#fff!important}.st-t b .who-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
@@ -4597,11 +4599,13 @@ const tN=t=>{ if(t==='all') return '전체 프로그램'; if(/^\d+$/.test(t)){ c
 /* 고른 운영 시기 [{y, s:[이름]}] — 설정에서 정함. 정한 적 없으면 지금 있는 시기(DB.terms)로 */
 function periodsOf(){ const P=(DB.cfg||{}).periods; if(Array.isArray(P)&&P.length) return P; const M={}; Object.keys(DB.terms||{}).forEach(k=>{ const [y,t]=k.split('-'); (M[y]=M[y]||[]).push(tN(t)); }); return Object.keys(M).sort().map(y=>({y:+y,s:M[y]})); }
 /* 월별 화면 운영 시기 탭: 겨울방학 1~2월 · 1학기 3~6월 · 여름방학 7~8월 · 2학기 9~12월 (설정 > 사업 기본에서 고른 시기만) */
-const TERM_MON={'겨울방학':[1,2],'1학기':[3,6],'여름방학':[7,8],'2학기':[9,12]};
+const TERM_MON0={'겨울방학':[1,2],'1학기':[3,6],'여름방학':[7,8],'2학기':[9,12]};
+const termMon=()=>({...TERM_MON0,...(((DB.cfg||{}).termMon)||{})});   /* 설정 > 사업 기본에서 바꿈. 시작 달 > 끝 달이면 해를 넘김(예: 겨울방학 12~2 = 전년 12월 ~ 그해 2월) */
+const termMs=(y,t,ms)=>{ const [a,b]=termMon()[t]||[1,12]; return ms.filter(m=>{ const Y=+m.slice(0,4), M=+m.slice(5); return a<=b?(Y===y&&M>=a&&M<=b):((Y===y-1&&M>=a)||(Y===y&&M<=b)); }); };
 let PER='';
-const perTabs=ms=>periodsOf().flatMap(p=>p.s.map(t=>{ const R=TERM_MON[t]||[1,12]; return {k:`${p.y}|${t}`,label:`${p.y} ${t}`,ms:ms.filter(m=>+m.slice(0,4)===p.y&&+m.slice(5)>=R[0]&&+m.slice(5)<=R[1])}; })).filter(t=>t.ms.length).sort((a,b)=>a.ms[0].localeCompare(b.ms[0]));
+const perTabs=ms=>periodsOf().flatMap(p=>p.s.map(t=>({k:`${p.y}|${t}`,label:`${p.y} ${t}`,ms:termMs(p.y,t,ms)}))).filter(t=>t.ms.length).sort((a,b)=>a.ms[0].localeCompare(b.ms[0]));
 const perMs=ms=>{ const t=perTabs(ms).find(x=>x.k===PER); if(!t) PER=''; return t?t.ms:ms; };
-const perBar=ms=>{ const T=perTabs(ms); if(T.length<2&&!PER) return ''; return `<div class="seg slide per-seg" role="tablist" aria-label="운영 시기"><i class="seg-th" aria-hidden="true"></i>${[{k:'',label:'전체',ms},...T].map(t=>`<button type="button" role="tab" class="seg-b" data-per="${esc(t.k)}" aria-selected="${PER===t.k}">${esc(t.label)}<span class="num">${t.ms.length}</span></button>`).join('')}</div>`; };
+const perBar=(ms,cnt=L=>L.length)=>{ const T=perTabs(ms); if(!T.length) return '';   /* cnt: 탭 옆 숫자(기본 = 달 수) */ return `<div class="seg slide per-seg" role="tablist" aria-label="운영 시기"><i class="seg-th" aria-hidden="true"></i>${[{k:'',label:'전체',ms},...T].map(t=>`<button type="button" role="tab" class="seg-b" data-per="${esc(t.k)}" aria-selected="${PER===t.k}">${esc(t.label)}<span class="num">${cnt(t.ms)}</span></button>`).join('')}</div>`; };
 function perWire(el,go){ const sg=$('.per-seg',el); if(!sg) return; segThumb(sg); $$('[data-per]',sg).forEach(b=>b.onclick=()=>{ if(PER===b.dataset.per) return; PER=b.dataset.per; $$('[data-per]',sg).forEach(x=>x.setAttribute('aria-selected',String(x===b))); segThumb(sg); setTimeout(go,180); }); }
 const yearTerms=y=>{ const p=periodsOf().find(x=>x.y===y); return p?[...p.s].sort((a,b)=>TERM_STD.indexOf(a)-TERM_STD.indexOf(b)).map(tCode):[]; };
 const RURAL=BIZ.key==='rural'; if(!RURAL) document.body.classList.add('nr');   /* 소외지역형에만 있는 기능(소외지역 비율 · 소외지역 활동)은 다른 사업에서 숨김 */
@@ -8761,7 +8765,7 @@ function hsPaint(el,anim,bare){
  if(!H){ el.innerHTML=`<div class="ac hs">${HS.err&&!HS.busy?hsSetup():`<section class="card hs-load"><div class="hs-skl"></div><div class="hs-skl s"></div><div class="hs-skl"></div></section>`}</div>`;
   hsLoginWire(el); return; }
  const C=hsCalc(H); if(HS.scope===null||(HS.scope&&!C.M[HS.scope])){ const cm=C.today.slice(0,7); HS.scope=C.M[cm]?cm:(C.ms.filter(m=>m<=cm).pop()||''); }
- const msV=perMs(C.ms); if(PER&&HS.scope&&!msV.includes(HS.scope)) HS.scope=msV[0]||'';   /* 운영 시기 탭: 그 시기 달만 */
+ const msAllH=[...new Set([...bMonthsList(),...C.ms])].sort(); perMs(msAllH); const msV=PER?C.ms.filter(m=>(perTabs(msAllH).find(t=>t.k===PER)||{ms:C.ms}).ms.includes(m)):C.ms; if(PER&&HS.scope&&!msV.includes(HS.scope)) HS.scope=msV[0]||'';   /* 운영 시기 탭: 그 시기 달만 */
  const sc=HS.scope, S=hsScope(C,sc), idx=C.ms.indexOf(sc), pv=idx>0?hsScope(C,C.ms[idx-1]):null;
  const cumD=sc?C.M[sc].cumD:C.done, hist=H.hist||[], hL=hist[hist.length-1], h7=hist[Math.max(0,hist.length-8)];
  const dl=(a,b,u)=>{ if(b==null) return ''; const d=a-b; return d?`<span class="hs-dl2 ${d>0?'hu':'hdn'}">${d>0?'+':''}${n(d)}${u}</span><em>전월</em>`:`<span class="hs-dl2">0</span><em>전월</em>`; };
@@ -8770,7 +8774,7 @@ function hsPaint(el,anim,bare){
  <section class="card hs-hd"><div class="hs-tt"><span class="hs-sea">${esc(H.season&&H.season.name||'')}</span><b>${esc(H.biz||BIZ.name)}</b>${hsSyncPill(H)}</div><div class="hs-mode" role="group" aria-label="보기">${[['dash','현황'],['raw','운영 관리 강사']].map(([k,l])=>`<button type="button" data-md="${k}" aria-pressed="${(HS.mode||'dash')===k}">${l}</button>`).join('')}</div>
   ${hL?`<div class="hs-acc" data-ti="${hsTip(`<b>운영 관리에 등록된 학급</b><span>${esc(hist[0].d.slice(5).replace('-','.'))} ~ ${esc(hL.d.slice(5).replace('-','.'))} · 날마다 쌓인 값</span><span>학교 <b class="num">${hL.sch}</b> · 학급 <b class="num">${hL.cls}</b> · 학생 <b class="num">${n(hL.stu)}</b></span>`)}"><span><small>등록 학급</small><b class="num">${hL.cls}</b>${h7&&hL.cls-h7.cls?`<em class="num">+${hL.cls-h7.cls} · 7일</em>`:''}</span>${hsSpark(hist)}</div>`:''}
   <span class="sp"></span>${LIVE?(HS.err==='NO_LOGIN'?`<button class="btn sm" type="button" id="hsIn">${ic('link')}운영 관리 로그인</button>`:`<button class="btn sm" type="button" id="hsRe" ${HS.busy?'disabled':''}>${ic('swap')}새로 고침</button><button class="btn sm hs-out" type="button" id="hsOut">연결 해제</button>`):''}<button class="btn xl sm" type="button" id="hsXl">${ic('dl')}엑셀</button></section>
- ${HS.mode==='raw'?hsRawHtml():`${perBar(C.ms)}<div class="hs-tabs" role="group" aria-label="월 선택"><span class="hs-ind" aria-hidden="true"></span>${['',...msV].map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===sc}">${m?hsML(m):'전체'}${m&&m.slice(5)==='01'?`<small class="num">${m.slice(2,4)}</small>`:''}</button>`).join('')}</div>
+ ${HS.mode==='raw'?hsRawHtml():`${perBar(msAllH,L=>L.filter(m=>C.ms.includes(m)).length)}<div class="hs-tabs" role="group" aria-label="월 선택"><span class="hs-ind" aria-hidden="true"></span>${['',...msV].map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===sc}">${m?hsML(m):'전체'}${m&&m.slice(5)==='01'?`<small class="num">${m.slice(2,4)}</small>`:''}</button>`).join('')}</div>
  <div class="hs-k">
   <article class="card hs-kc"><span class="hs-ki">${ic('home')}</span><small>운영 학교</small><b class="num">${S.sch}<i>개교</i></b><p>${sc?`<em>전체</em><span class="num">${new Set(C.live.map(r=>r.school)).size}개교</span>`:`<em>지역</em><span class="num">${S.region.length}곳</span>`}</p></article>
   <article class="card hs-kc"><span class="hs-ki">${ic('list')}</span><small>운영 학급</small><b class="num">${S.cls}<i>학급</i></b><p>${S.noInst?`<span class="hs-warn" data-ti="${hsTip(`<b>강사 미배치</b>${S.rows.filter(r=>!r.inst).slice(0,8).map(r=>`<span>${esc(r.school)} · ${esc(r.prog)}</span>`).join('')}`)}">강사 미배치 <b class="num">${S.noInst}</b></span>`:pv?dl(S.cls,pv.cls,''):`<em>취소 제외</em><span class="num">${C.cancel}건</span>`}</p></article>
@@ -8852,7 +8856,7 @@ function hsPick(el,m){
 }
 function hsWire(el,C,first){
  $$('.hs-tabs button',el).forEach(b=>b.onclick=()=>hsPick(el,b.dataset.m));
- perWire(el,()=>{ const v=perMs(hsCalc(HS.data).ms); HS.scope=PER?(v[0]||''):''; hsPaint(el,false); });
+ perWire(el,()=>{ HS.scope=PER?null:''; if(PER){ const C2=hsCalc(HS.data), A=[...new Set([...bMonthsList(),...C2.ms])].sort(), T=perTabs(A).find(t=>t.k===PER); HS.scope=(T?C2.ms.filter(m=>T.ms.includes(m)):[])[0]||''; } hsPaint(el,false); });
  $$('#hsBars .hs-col, #hsCum .hs-pt, #hsCls .hs-pt, #hsStu .hs-pt',el).forEach(g=>g.onclick=()=>hsPick(el,g.dataset.m));
  const pill=el.querySelector('#hsBars .hs-pill'); if(pill&&!HS.scope) pill.style.opacity='0';
  const q=el.querySelector('#hsQ'); if(q) q.oninput=()=>{ HS.q=q.value; el.querySelector('#hsTb').innerHTML=hsTable(C,HS.scope,hsScope(C,HS.scope)); };
@@ -9789,13 +9793,13 @@ function periodsSet(P){ DB.cfg=DB.cfg||{}; DB.cfg.periods=P.filter(x=>x.s.length
  DB.cfg.periods.forEach(p=>p.s.forEach(nm=>{ const k=`${p.y}-${tCode(nm)}`; if(!DB.terms[k]) DB.terms[k]=lastK?[...DB.terms[lastK]]:[]; })); }
 const SET={tab:'biz',d:null};
 const SET_TABS=[['사업',[['biz','사업 기본'],['goal','예산 · 목표']]],['운영',[['rec','운영 조건'],['pay','지출 · 서류']]],['시스템',[['nt','알림'],['ui','화면'],['link','연결'],['staff','담당자']]]];
-function setNow(){ const c=cfg(), rc=(DB.rpt&&DB.rpt.cfg)||{}; return {biz:bizNm(),staff:[...staffList()],periods:periodsOf().map(x=>({y:x.y,s:[...x.s]})),start:DB.bplan.start||'',end:DB.bplan.end||'',kitFollow:KIT_OPS&&!(+DB.kitBudget),kitBudget:+DB.kitBudget||0,
+function setNow(){ const c=cfg(), rc=(DB.rpt&&DB.rpt.cfg)||{}; return {biz:bizNm(),staff:[...staffList()],termMon:JSON.parse(JSON.stringify(termMon())),periods:periodsOf().map(x=>({y:x.y,s:[...x.s]})),start:DB.bplan.start||'',end:DB.bplan.end||'',kitFollow:KIT_OPS&&!(+DB.kitBudget),kitBudget:+DB.kitBudget||0,
  goals:JSON.parse(JSON.stringify(c.goals)),rec:{...c.rec,grades:[...c.rec.grades]},nt:{...c.nt},payDays:(DB.payDays||[]).join(', '),cardDay:+DB.cardDay||'',ui:{...UI}}; }
 const setDirty=()=>{ if(!SET.d) return 0; const a=setNow(); return Object.keys(a).filter(k=>JSON.stringify(a[k])!==JSON.stringify(SET.d[k])).length; };
 function setApply(d){ DB.rpt=DB.rpt||{}; DB.rpt.cfg=DB.rpt.cfg||{}; DB.rpt.cfg.biz=String(d.biz||'').trim()||BIZ_NM0; DB.cfg=DB.cfg||{}; DB.cfg.name=DB.rpt.cfg.biz===BIZ_NM0?'':DB.rpt.cfg.biz; DB.cfg.staff=[...d.staff];
  if(/^\d{4}-\d{2}$/.test(d.start)&&/^\d{4}-\d{2}$/.test(d.end)&&d.start<=d.end){ DB.bplan.start=d.start; DB.bplan.end=d.end; }
  DB.kitBudget=d.kitFollow?0:(+d.kitBudget||0);
- DB.cfg={...(DB.cfg||{}),goals:d.goals,rec:d.rec,nt:d.nt}; periodsSet(d.periods.map(x=>({y:x.y,s:[...x.s]}))); bizPaint();
+ DB.cfg={...(DB.cfg||{}),goals:d.goals,rec:d.rec,nt:d.nt}; DB.cfg.termMon=JSON.parse(JSON.stringify(d.termMon)); periodsSet(d.periods.map(x=>({y:x.y,s:[...x.s]}))); bizPaint();
  if(!payLocked()){ DB.payDays=[...new Set(String(d.payDays).split(/[^\d]+/).map(Number).filter(x=>x>=1&&x<=31))].sort((a,b)=>a-b); DB.cardDay=Math.min(31,Math.max(0,+d.cardDay||0)); }
  Object.assign(UI,d.ui); store.set(UI_KEY,UI); uiApply(); if(KINDV()) F.kind=UI.kind||'전체'; }
 const sw=(f,on,label)=>`<label class="st-sw"><input type="checkbox" data-f="${f}" ${on?'checked':''} aria-label="${esc(label)}"><i></i></label>`;
@@ -9810,6 +9814,8 @@ function setBody(){ const d=SET.d, R=d.rec;
   <div class="st-r st-col"><div class="st-t"><b>운영 시기</b><span>연도를 여러 개 고르고, 연도마다 학기 · 방학을 골라요. 프로그램 화면의 연도 · 학기 칸이 이대로 바뀌어요. 빼도 그 시기 자료는 지우지 않아요</span></div>
   <div class="st-tp"><div class="st-yl" id="stYl" role="group" aria-label="연도">${(()=>{ const now=new Date().getFullYear(), sel=d.periods.map(x=>x.y), Y=[...new Set([...Array.from({length:7},(_,i)=>now-2+i),...sel])].sort((a,b)=>a-b); return Y.map(y=>`<button type="button" data-py="${y}" aria-pressed="${sel.includes(y)}">${y}년<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join(''); })()}</div>
   <div class="st-ys">${d.periods.map(p=>`<div class="st-yc"><b>${p.y}년</b>${chips('pp.'+p.y,TERM_STD.map(t=>[t,t]),p.s,true,p.y+'년 운영 시기')}</div>`).join('')||'<p class="st-none">왼쪽에서 연도를 골라 주세요</p>'}</div></div>
+  <div class="st-tm"><b>시기별 달</b><span>월별 화면의 시기 탭이 이 달로 나뉘어요. 시작 달이 끝 달보다 크면 해를 넘겨요</span>
+   ${TERM_STD.map(t=>{ const [a,b]=d.termMon[t]; const sel=(k,v)=>`<select class="st-in s" data-tm="${t}|${k}" aria-label="${t} ${k?'끝':'시작'} 달">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${v===i+1?'selected':''}>${i+1}월</option>`).join('')}</select>`; return `<div class="st-tmr"><em>${t}</em>${sel(0,a)}<span>~</span>${sel(1,b)}<small>${a<=b?`${b-a+1}달`:`${12-a+1+b}달 · 해 넘김`}</small></div>`; }).join('')}</div>
   <div class="st-sum">고른 운영 시기 ${d.periods.flatMap(p=>[...p.s].sort((a,b)=>TERM_STD.indexOf(a)-TERM_STD.indexOf(b)).map(t=>`<span>${p.y} ${esc(t)}</span>`)).join('')||'<em>없음</em>'}</div></div>`;
  case 'goal': { const Q=setQuarters();
   return `<h3>예산 · 목표</h3><p class="st-d">분기마다 누적 목표를 적으면 지금 실적과 나란히 보여요.</p>
@@ -9862,6 +9868,7 @@ function setWire(w){ const d=SET.d;
   else if(multi){ const cur=f.split('.').reduce((x,k)=>x[k],d); const nx=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v].sort((a,c)=>a-c); if(!nx.length) return toast('하나는 골라야 해요'); setPath(d,f,nx); }
   else setPath(d,f,v); setPaint(false); b.animate&&w.querySelector(`.st-ch[data-f="${f}"] [data-v="${CSS.escape(raw)}"]`)?.animate([{transform:'scale(.94)'},{transform:'none'}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)'}); }); });
  $$('[data-g]',w).forEach(i=>i.oninput=()=>{ const [q,k]=i.dataset.g.split('|'), v=i.value.replace(/[^\d.]/g,''); d.goals[q]=d.goals[q]||{}; if(v==='') delete d.goals[q][k]; else d.goals[q][k]=+v; if(!Object.keys(d.goals[q]).length) delete d.goals[q]; setBar(); });
+ $$('[data-tm]',w).forEach(x=>x.onchange=()=>{ const [t,k]=x.dataset.tm.split('|'); d.termMon[t]=[...d.termMon[t]]; d.termMon[t][+k]=+x.value; setPaint(false); });
  $$('[data-py]',w).forEach(b=>b.onclick=()=>{ const y=+b.dataset.py, i=d.periods.findIndex(x=>x.y===y); if(i>=0){ if(d.periods.length===1) return toast('연도는 하나 이상 있어야 해요'); d.periods.splice(i,1); } else { const last=d.periods[d.periods.length-1]; d.periods.push({y,s:last?[...last.s]:['1학기','2학기']}); d.periods.sort((a,c)=>a.y-c.y); } const st=$('#stYl').scrollTop; setPaint(false); const yl=$('#stYl'); if(yl) yl.scrollTop=st; });
  { const yl=$('#stYl',w), on=yl&&yl.querySelector('[aria-pressed="true"]'); if(on&&!yl.dataset.sc){ yl.scrollTop=on.offsetTop-yl.offsetTop-44; } }
  const pq=$('#stPq',w); if(pq) pq.onclick=()=>{ pqRuleDlg(); };
@@ -10085,7 +10092,9 @@ const FORTUNES=[
  '오늘 하루가 좋아하는 노래처럼 가볍게 흘러가길.'
 ];
 const dayNo=()=>{ const d=new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); };
-const fcMsg=()=>FORTUNES[(dayNo()*7+3)%FORTUNES.length];
+const fcMsg=(name)=>{ const K='ivac-ops-fc', seen=(store.get(K)||{})[name]||[], keep=Math.min(FORTUNES.length-1,Math.floor(FORTUNES.length/2));
+ const pool=FORTUNES.map((_,i)=>i).filter(i=>!seen.includes(i)), i=pool[Math.floor(Math.random()*pool.length)]??Math.floor(Math.random()*FORTUNES.length);
+ try{ const all=store.get(K)||{}; all[name]=[i,...seen].slice(0,keep); store.set(K,all); }catch(e){} return FORTUNES[i]; };   /* 로그인할 때마다 다른 문구: 사람마다 최근에 본 절반은 건너뜀 */
 const fcLucky=name=>{ let h=dayNo(); for(const ch of String(name)) h=(h*31+ch.charCodeAt(0))%2147483647; const s=new Set(); while(s.size<3){ h=(h*1103515245+12345)%2147483647; s.add(1+h%45); } return [...s].sort((a,b)=>a-b); };
 const fcHello=()=>{ const h=new Date().getHours(); return h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'오늘도 수고 많았어요'; };
 const COOKIE_SVG=`<svg viewBox="0 0 320 240" aria-hidden="true" class="fc-svg">
@@ -10098,7 +10107,7 @@ const COOKIE_SVG=`<svg viewBox="0 0 320 240" aria-hidden="true" class="fc-svg">
  <g class="fc-tab"><path d="M178 150l92 22-8 36-92-22z" fill="#fff" stroke="#7A4A1E" stroke-width="4" stroke-linejoin="round"/><path d="M188 164l60 14M184 178l48 11" stroke="#C9CED6" stroke-width="3" stroke-linecap="round"/></g>
 </svg>`;
 function fortuneShow(name){
- if($('#fcW')) return; const msg=fcMsg(), lucky=fcLucky(name), d=new Date(), WD='일월화수목금토';
+ if($('#fcW')) return; const msg=fcMsg(name), lucky=fcLucky(name), d=new Date(), WD='일월화수목금토';
  const wk=WX.real||WX.kind, wx=wk&&WX.live?`${WX_LOC.name} ${WX_LABEL[wk]} ${WX.t}°`:'';
  const w=document.createElement('div'); w.className='fc-wrap'; w.id='fcW'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','fcHi');
  w.innerHTML=`<div class="fc-dim"></div>
