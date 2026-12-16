@@ -6995,10 +6995,19 @@ function hubSummary(){ const grpOf=k=>{ const x=secOf(k); return x.g===x.s?x.s:`
   exp:Object.values(G).map(g=>({date:g.date,cat:g.cat,sub:'',desc:`운영센터 ${+g.date.slice(5,7)}월 ${g.status==='done'?'집행':'예정'} ${g.n}건`,amount:g.amount,status:g.status})),
   /* 일정: 행사 + 팀 일정(누가 연차·출장인지만. 사유·메모는 보내지 않음), 석 달 전부터 */
   sched:(()=>{ const from=ymd(new Date(Date.now()-90*864e5)), ok=x=>x&&x.date&&(x.end||x.date)>=from;
-   return [...(DB.events||[]).filter(ok).map(e=>({id:'ev'+(e.id||e.title),kind:'행사',title:e.title||e.name||'행사',date:e.date,end:e.end&&e.end>e.date?e.end:'',time:e.t1||'',place:e.place||''})),
+   return [...(DB.events||[]).filter(e=>ok(e)&&!e.hub).map(e=>({id:'ev'+(e.id||e.title),kind:'행사',title:e.title||e.name||'행사',date:e.date,end:e.end&&e.end>e.date?e.end:'',time:e.t1||'',place:e.place||''})),
     ...(DB.staff||[]).filter(ok).map(x=>({id:'st'+x.id,kind:'팀 일정',title:`${x.who||''} ${x.kind||''}`.trim(),date:x.date,end:x.end&&x.end>x.date?x.end:'',time:'',place:''}))].slice(0,400); })(),
   kpi:[{name:'운영 학급',done:S.cls,unit:'학급',memo:'신청 기준'},{name:'운영 기관',done:S.orgs,unit:'곳',memo:'학교·센터·마을학교'},{name:'총 차시',done:S.ses,unit:'차시',memo:`학급당 평균 ${S.cls?(S.ses/S.cls).toFixed(1):0}차시`},{name:'참여 인원',done:S.ppl,unit:'명',memo:`학급당 평균 ${S.cls?Math.round(S.ppl/S.cls):0}명`}] }; }
 let HUB_T=0;
+/* 현황 센터 일정(이 사업 + 센터 공통)을 받아 행사로 보여 줌. 읽기 전용(hub:true), 현황 센터로 다시 보내지 않음 */
+function hubSchedApply(list){ if(!Array.isArray(list)) return; const mine=(DB.events||[]).filter(e=>!e.hub);
+ const H=list.map(x=>({id:'H'+x.id,hub:true,title:`[현황] ${x.title||''}`,date:x.date,end:x.end&&x.end>x.date?x.end:'',t1:(String(x.time||'').match(/^(\d{1,2}:\d{2})/)||[])[1]||'',t2:(String(x.time||'').match(/~\s*(\d{1,2}:\d{2})/)||[])[1]||'',place:x.place||'',org:'',memo:[x.pj?`사업: ${x.pj}`:'',x.who?`참석자: ${x.who}`:'',x.memo||''].filter(Boolean).join('\n')}));
+ const sig=a=>JSON.stringify(a.map(e=>[e.id,e.title,e.date,e.end,e.t1,e.t2,e.place,e.memo]));
+ if(sig((DB.events||[]).filter(e=>e.hub))===sig(H)) return; DB.events=[...mine,...H]; try{ store.set(KEY,DB); }catch(e){} if(typeof refresh==='function'){ try{ refresh(); }catch(e){} } }
+/* 열어 둔 동안 5분마다 현황 센터 일정 · 지출일을 받아 옴(보내지는 않음) */
+async function hubPull(){ const L=DB.hubLink; if(!HUB_API||!L||!L.key||document.hidden) return;
+ try{ const r=await fetch(HUB_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'hubSched',key:L.key})}); const j=await r.json(); if(j&&j.ok){ if(j.data.pay) hubPayApply(j.data.pay); hubSchedApply(j.data.sched); } }catch(e){} }
+setInterval(hubPull,5*60*1000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) hubPull(); });
 /* 현황 센터에서 정한 지출일·법인카드 결제일을 받아 씀 (연결돼 있으면 여기서는 고치지 않음) */
 function hubPayApply(pay){ const days=(pay.days||[]).map(Number).filter(d=>d>=1&&d<=32).sort((a,b)=>a-b), card=+pay.card||0;
  const same=JSON.stringify(days)===JSON.stringify(DB.payDays||[])&&card===(+DB.cardDay||0); DB.payDays=days; DB.cardDay=card; DB.payFrom={at:(DB.hubLink||{}).at||''};
@@ -7008,7 +7017,7 @@ setTimeout(()=>{ try{ if(DB.hubLink&&DB.hubLink.key&&liveToken()) hubSend(true);
 async function hubSend(quiet){ const L=DB.hubLink; if(!HUB_API||!L||!L.key) return false;
  let who=''; try{ who=sessionStorage.getItem('ivac-ops-user')||''; }catch(e){}
  const sum=hubSummary(); try{ const r=await fetch(HUB_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'syncIn',key:L.key,by:who,data:sum})}); const j=await r.json();
-  if(j&&j.ok){ const at=new Date(); L.at=`${at.getFullYear()}-${String(at.getMonth()+1).padStart(2,'0')}-${String(at.getDate()).padStart(2,'0')} ${at.toTimeString().slice(0,5)}`; L.pj=(j.data||{}).project||L.pj||''; L.n={b:sum.budget.length,e:sum.exp.length,s:sum.sched.length}; const pay=(j.data||{}).pay; if(pay) hubPayApply(pay); store.set(KEY,DB); if(!quiet) toast(`사업 현황 센터(${L.pj||'연결된 사업'})로 보냈어요 · 비목 ${L.n.b}개 · 일정 ${L.n.s}건`); const c=$('#bdHub'); if(c) c.dataset.at=L.at; return true; }
+  if(j&&j.ok){ const at=new Date(); L.at=`${at.getFullYear()}-${String(at.getMonth()+1).padStart(2,'0')}-${String(at.getDate()).padStart(2,'0')} ${at.toTimeString().slice(0,5)}`; L.pj=(j.data||{}).project||L.pj||''; L.n={b:sum.budget.length,e:sum.exp.length,s:sum.sched.length}; const pay=(j.data||{}).pay; if(pay) hubPayApply(pay); hubSchedApply((j.data||{}).sched); store.set(KEY,DB); if(!quiet) toast(`사업 현황 센터(${L.pj||'연결된 사업'})로 보냈어요 · 비목 ${L.n.b}개 · 일정 ${L.n.s}건`); const c=$('#bdHub'); if(c) c.dataset.at=L.at; return true; }
   if(!quiet) toast(j&&j.error==='BAD_KEY'?'연결 코드가 맞지 않아요. 사업 현황 센터에서 코드를 다시 확인해 주세요':'보내지 못했어요'+(j&&j.error?` (${j.error})`:'')); }
  catch(e){ if(!quiet) toast('사업 현황 센터에 연결하지 못했어요'); } return false; }
 function hubAuto(){ if(!DB.hubLink||!DB.hubLink.key) return; clearTimeout(HUB_T); HUB_T=setTimeout(()=>hubSend(true),2500); }
@@ -10092,6 +10101,7 @@ function staffDialog(e,date){
  if(!isNew) $('#dDel').onclick=confirmBtn($('#dDel'),()=>{ DB.staff=DB.staff.filter(x=>x!==e); save('직원 일정을 삭제했어요'); closeDlg(); refresh(); });
 }
 function evDialog(e,date){
+ if(e&&e.hub){ toast('사업 현황 센터에서 보낸 일정이에요. 고칠 때는 사업 현황 센터에서 고쳐 주세요'); return; }
  const isNew=!e; e=e||{id:Math.max(0,...DB.events.map(x=>+x.id||0))+1,date:date||'',end:'',title:'',org:(typeof CALSCH!=='undefined'&&CALSCH!=='전체')?CALSCH:'',place:'',memo:''};
  const orgs=[...new Set(DB.ops.map(o=>o.org))].sort();
  openDlg(isNew?'행사 등록':'행사 수정',`<div class="fld"><label for="e-title">행사명</label><input id="e-title" value="${esc(e.title)}" autocomplete="off" placeholder="예: 강사 연수…"></div>
