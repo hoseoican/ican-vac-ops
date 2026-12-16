@@ -1685,8 +1685,14 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 .kx-lg{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}.kx-lg.dn{background:var(--data)}.kx-lg.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--data) 30%,#fff) 0 3px,color-mix(in srgb,var(--data) 14%,#fff) 3px 6px)}
 .kb-h{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:13px;font-weight:700}.kb-h #kbSum{color:var(--data)}.kb-all{display:flex;align-items:center;gap:6px;cursor:pointer}
 .kb-l{display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow-y:auto;padding-right:2px}
-.kb-r{display:grid;grid-template-columns:auto minmax(0,1fr) 150px;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:background .15s,border-color .15s}.kb-r.on{background:color-mix(in srgb,var(--data) 8%,#fff);border-color:color-mix(in srgb,var(--data) 40%,#fff)}
-.kb-r input[type=checkbox]{width:18px;height:18px;accent-color:var(--data)}.kb-n b{display:block;font-size:14px}.kb-n small{font-size:13px;color:var(--mute)}.kb-a{height:34px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;text-align:right;font:inherit;font-size:14px}.kb-a:disabled{background:var(--card2);color:var(--mute2)}
+.kb-r{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(120px,190px) 140px;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:background .15s,border-color .15s}.kb-r.kb-hd{border:0;padding:0 10px;cursor:default;font-size:12.5px;font-weight:800;color:var(--mute)}
+.kb-v,.kb-a{min-width:0}
+.kb-v:disabled,.kb-a:disabled{opacity:.5}
+@media (max-width:620px){.kb-r{grid-template-columns:auto minmax(0,1fr)}.kb-r .kb-v,.kb-r .kb-a{grid-column:2}.kb-r.kb-hd{display:none}}
+.kb-r.on{background:color-mix(in srgb,var(--data) 8%,#fff);border-color:color-mix(in srgb,var(--data) 40%,#fff)}
+.kb-r input[type=checkbox]{width:18px;height:18px;accent-color:var(--data)}.kb-n b{display:block;font-size:14px}.kb-n small{font-size:13px;color:var(--mute)}.kb-a{height:34px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;text-align:right;font:inherit;font-size:14px}
+.kb-v{height:34px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;font:inherit;font-size:14px;background:#fff}
+.kb-v:focus-visible,.kb-a:focus-visible{outline:none;border-color:var(--data);box-shadow:0 0 0 3px color-mix(in srgb,var(--data) 20%,transparent)}.kb-a:disabled{background:var(--card2);color:var(--mute2)}
 .ke-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-4px 0 12px}.ke-sum:empty{display:none}.ke-sum span{padding:9px 12px;border-radius:12px;background:var(--card2)}.ke-sum span.on{background:color-mix(in srgb,var(--data) 11%,#fff)}.ke-sum small{display:block;font-size:12.5px;font-weight:700;color:var(--mute)}.ke-sum b{font-size:15px}
 .kx-el{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.kx-elh{font-size:13.5px;font-weight:800;color:var(--mute);margin-bottom:4px}
 .kx-er{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'d a' 't a';column-gap:10px;row-gap:1px;align-items:center;width:100%;padding:9px 8px;border-radius:10px;font-size:13.5px;cursor:pointer}.kx-er:hover{background:var(--card2)}.kx-er:focus-visible{outline:2px solid var(--data);outline-offset:-2px}
@@ -6624,21 +6630,25 @@ function kitExpDlg(x){ const isNew=!x; x=x||{id:uid(),date:ymd(TODAY),amt:'',des
 /* 여러 프로그램 지출을 한 번에: 고른 프로그램마다 지출 한 건(금액은 남은 금액, 고칠 수 있음), 날짜 · 거래처는 같이 */
 function kitExpBulk(){ const P=kitProgs().filter(q=>q.cost>0).map(q=>({...q,left:Math.max(0,q.cost-kitExpOf(q.p))})).filter(q=>q.left>0);
  if(!P.length) return toast('지출할 남은 교구비가 없어요');
- openDlg('교구비 지출 한 번에 등록',`<p class="dlg-sub">고른 프로그램마다 지출이 한 건씩 등록돼요. 금액은 남은 금액이 들어가고 고칠 수 있어요.</p>
-  <div class="grid2"><div class="fld"><label for="kb-d">지출 날짜</label><input id="kb-d" type="date" value="${ymd(TODAY)}"></div><div class="fld"><label for="kb-p">거래처</label><input id="kb-p" placeholder="업체 이름" autocomplete="off"></div></div>
+ openDlg('교구비 지출 한 번에 등록',`<p class="dlg-sub">고른 프로그램마다 지출이 한 건씩 등록돼요. 금액은 남은 금액이 들어가고 고칠 수 있어요. 거래처는 줄마다 따로 적을 수 있고, 비워 두면 공통 거래처로 들어가요.</p>
+  <div class="grid2"><div class="fld"><label for="kb-d">지출 날짜</label><input id="kb-d" type="date" value="${ymd(TODAY)}"></div><div class="fld"><label for="kb-p">공통 거래처</label><input id="kb-p" list="kbVd" placeholder="줄마다 비워 둔 곳에 들어가요" autocomplete="off"></div></div>
+  <datalist id="kbVd">${[...new Set([...(DB.vendors||[]).map(v=>v.name),...(DB.kitExp||[]).map(x=>x.payee)].filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
   <div class="kb-h"><label class="kb-all"><input type="checkbox" id="kbAll"> 모두 고르기</label><span class="sp"></span><span id="kbSum" class="num"></span></div>
-  <div class="kb-l">${P.map((q,i)=>`<label class="kb-r"><input type="checkbox" data-i="${i}"><span class="kb-n"><b>${esc(q.label)}</b><small class="num">남은 ${n(q.left)}원</small></span><input class="kb-a num" data-a="${i}" inputmode="numeric" value="${n(q.left)}" aria-label="${esc(q.label)} 지출 금액" disabled></label>`).join('')}</div><p class="dlg-err" id="dErr" role="alert"></p>`,
+  <div class="kb-r kb-hd" aria-hidden="true"><span></span><span>프로그램</span><span>거래처</span><span>금액(원)</span></div>
+  <div class="kb-l">${P.map((q,i)=>`<label class="kb-r"><input type="checkbox" data-i="${i}"><span class="kb-n"><b>${esc(q.label)}</b><small class="num">남은 ${n(q.left)}원</small></span><input class="kb-v" data-v="${i}" list="kbVd" placeholder="공통 거래처" aria-label="${esc(q.label)} 거래처" autocomplete="off" disabled><input class="kb-a num" data-a="${i}" inputmode="numeric" value="${n(q.left)}" aria-label="${esc(q.label)} 지출 금액" disabled></label>`).join('')}</div><p class="dlg-err" id="dErr" role="alert"></p>`,
   `<button type="button" class="btn" id="dCancel">취소</button><button type="button" class="btn p" id="dOk">지출 등록</button>`);
  const C=$$('.kb-r input[type=checkbox]'), A=$$('.kb-a'), val=i=>+A[i].value.replace(/[^\d]/g,'')||0;
  const upd=()=>{ const on=C.filter(c=>c.checked); $('#kbSum').textContent=on.length?`${on.length}개 · ${n(on.reduce((t,c)=>t+val(+c.dataset.i),0))}원`:''; $('#kbAll').checked=on.length===C.length; $('#dOk').textContent=on.length?`${on.length}건 지출 등록`:'지출 등록'; };
- C.forEach(c=>c.onchange=()=>{ A[+c.dataset.i].disabled=!c.checked; c.closest('.kb-r').classList.toggle('on',c.checked); upd(); });
+ const V=$$('.kb-v'); $('#dlg').classList.add('wide');
+ $('#kb-p').oninput=()=>{ const v=$('#kb-p').value.trim(); V.forEach(x=>x.placeholder=v||'공통 거래처'); };
+ C.forEach(c=>c.onchange=()=>{ A[+c.dataset.i].disabled=!c.checked; V[+c.dataset.i].disabled=!c.checked; c.closest('.kb-r').classList.toggle('on',c.checked); upd(); });
  A.forEach(a=>a.oninput=()=>{ const v=a.value.replace(/[^\d]/g,''); a.value=v?n(+v):''; upd(); });
  $('#kbAll').onchange=e=>{ C.forEach(c=>{ c.checked=e.target.checked; c.onchange(); }); };
  $('#dOk').onclick=()=>{ const on=C.filter(c=>c.checked), d=$('#kb-d').value, py=$('#kb-p').value.trim();
   if(!on.length) return $('#dErr').textContent='지출할 프로그램을 골라 주세요.'; if(!d) return $('#dErr').textContent='지출 날짜를 골라 주세요.';
   if(on.some(c=>!val(+c.dataset.i))) return $('#dErr').textContent='금액이 0원인 프로그램이 있어요.';
   const ok=$('#dOk'); ok.disabled=true; ok.textContent='저장 중…'; DB.kitExp=DB.kitExp||[];
-  on.forEach(c=>{ const q=P[+c.dataset.i]; DB.kitExp.push({id:uid(),prog:q.p,date:d,amt:val(+c.dataset.i),desc:`${q.label} 교구 구입`,payee:py}); });
+  on.forEach(c=>{ const q=P[+c.dataset.i]; DB.kitExp.push({id:uid(),prog:q.p,date:d,amt:val(+c.dataset.i),desc:`${q.label} 교구 구입`,payee:V[+c.dataset.i].value.trim()||py}); });
   kitSync(); save(`교구비 지출 ${on.length}건(${n(on.reduce((t,c)=>t+val(+c.dataset.i),0))}원)을 등록했어요`); closeDlg(); kxTop(); };
  upd(); }
 function kxTop(first){
