@@ -1975,7 +1975,21 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 .fc-paper.pre,.fc-go.pre{visibility:hidden}
 /* ───────── 프로그램 엽서 덱 ───────── */
 .kx-deckw{grid-column:1/-1;position:relative;margin:-4px 0 -6px}
-.kx-pick{grid-column:1/-1;display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 -2px}.kx-pl{font-size:13px;font-weight:800;color:var(--mute)}.kx-sel{min-width:min(420px,70vw);height:40px;font-weight:700}.kx-pn{font-size:12.5px;font-weight:800;color:var(--mute2);min-width:44px}
+.kpk{grid-column:1/-1;min-width:0;margin:6px 0 -2px}
+.kpk-h{display:flex;align-items:center;gap:12px;margin:0 4px 8px;font-size:13px}.kpk-h>b{flex:none;white-space:nowrap;font-weight:800;color:var(--mute)}
+.kpk-lg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:11.5px;font-weight:700;color:var(--mute)}.kpk-lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.kpk-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--fc)}
+.kpk-n{flex:none;margin-left:auto;font-size:12.5px;font-weight:800;color:var(--mute2)}
+.kpk-s{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 10px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.kpk-c{all:unset;box-sizing:border-box;flex:none;scroll-snap-align:center;display:flex;flex-direction:column;gap:1px;min-width:132px;max-width:190px;padding:9px 12px 8px 14px;border-radius:12px;background:color-mix(in srgb,var(--fc) 10%,#fff);border:1px solid color-mix(in srgb,var(--fc) 24%,#fff);position:relative;cursor:pointer;transition:background .15s,transform .15s var(--ease-out),box-shadow .2s}
+.kpk-c::before{content:"";position:absolute;left:5px;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--fc)}
+.kpk-c.g0{margin-left:10px}.kpk-c.g0:first-child{margin-left:0}
+.kpk-c b{font-size:13px;font-weight:800;color:color-mix(in srgb,var(--fc) 60%,#000);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpk-c small{font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--fc) 45%,#555)}
+.kpk-c.zero{opacity:.6}
+.kpk-c:hover{background:color-mix(in srgb,var(--fc) 18%,#fff)}.kpk-c:active{transform:scale(.97)}
+.kpk-c[aria-selected="true"]{background:var(--fc);border-color:var(--fc);box-shadow:0 6px 16px color-mix(in srgb,var(--fc) 35%,transparent);opacity:1}.kpk-c[aria-selected="true"]::before{background:#fff}
+.kpk-c[aria-selected="true"] b,.kpk-c[aria-selected="true"] small{color:#fff}
+.kpk-c:focus-visible{outline:2px solid var(--fc);outline-offset:2px}
 .kd{position:relative;height:300px;perspective:1500px;perspective-origin:50% 40%;outline:none;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:24px;background:radial-gradient(60% 80% at 50% 55%,rgba(255,255,255,.9),transparent 70%)}
 .kd.grab{cursor:grabbing}
 .kd:focus-visible{outline:2px solid var(--data);outline-offset:2px}
@@ -6499,12 +6513,12 @@ VIEWS.kit=(el)=>{
  el.innerHTML=`<div class="kx">
   <section class="card kx-bud" id="kxBud" aria-labelledby="kxBudT"></section>
   <section class="card kx-top" aria-labelledby="kxTopT"><div class="card-h"><h2 id="kxTopT">프로그램별 교구비</h2></div><div class="kx-bars" id="kxBars"></div></section>
-  <div class="kx-pick">${kxPickHTML(P)}</div>
+  <div class="kpk">${kxPickHTML(P)}</div>
   <section class="kx-deckw" aria-label="프로그램 고르기"><button type="button" class="kd-nav l" id="kdPrev" aria-label="이전 프로그램">${ic('l')}</button><div class="kd" id="kxDeck" tabindex="0" role="listbox" aria-label="프로그램 엽서, 좌우로 밀어서 고르기"><div class="kd-track" id="kxTrack"></div></div><button type="button" class="kd-nav r" id="kdNext" aria-label="다음 프로그램">${ic('r')}</button><div class="kd-dots" id="kdDots" aria-hidden="true"></div></section>
   <section class="card kx-ws" id="kxWs" aria-labelledby="kxT"></section>
   <section class="card pq" id="pqW" aria-labelledby="pqT"></section></div>`;
  KD.pos=Math.max(0,P.findIndex(x=>x.p===KS.p)); kxTop(true); kxDeckBind(); kxDraw(true); pqDraw(true);
- $('#kxSel').onchange=e=>kxPick(e.target.value,true);
+ kxPickBind();
 };
 let KX_EALL=false;
 /* 교구비 지출 등록 · 수정: 지출 날짜(결과보고 · 월별 현황 달) · 금액 · 내용 · 거래처 */
@@ -6569,11 +6583,14 @@ function kxTop(first){
  kxDeckRender(first); kitSync(); mnSync();
 }
 /* 프로그램 바로 고르기: 카드를 넘기지 않고 목록에서 고름(분야 순서로 묶음, 교구비 · 학교 수 같이) */
-function kxPickHTML(P){ const grp=FIELD_ORDER.filter(f=>P.some(x=>x.field===f)), etc=P.filter(x=>!FIELD_ORDER.includes(x.field));
- const opt=x=>`<option value="${esc(x.p)}" ${x.p===KS.p?'selected':''}>${esc(x.label)} · ${x.cost?`${man(x.cost)}원`:'교구 없음'} · 학교 ${x.rows.length}곳</option>`;
- return `<label class="kx-pl" for="kxSel">프로그램 바로 고르기</label><select class="sel kx-sel" id="kxSel">${grp.map(f=>`<optgroup label="${esc(f)}">${P.filter(x=>x.field===f).map(opt).join('')}</optgroup>`).join('')}${etc.length?`<optgroup label="기타">${etc.map(opt).join('')}</optgroup>`:''}</select><span class="kx-pn num">${P.findIndex(x=>x.p===KS.p)+1} / ${P.length}</span>`; }
+function kxPickHTML(P){ const ord=[...FIELD_ORDER.filter(f=>P.some(x=>x.field===f)),...[...new Set(P.map(x=>x.field))].filter(f=>!FIELD_ORDER.includes(f))];
+ return `<div class="kpk-h"><b>프로그램 바로 고르기</b><span class="kpk-lg">${ord.map(f=>`<span><i style="--fc:${FIELD_LINE[f]||'#8A99A3'}"></i>${esc(f||'기타')}</span>`).join('')}</span><span class="kpk-n num">${P.findIndex(x=>x.p===KS.p)+1} / ${P.length}</span></div>
+  <div class="kpk-s" id="kpkS" role="listbox" aria-label="프로그램">${ord.map(f=>P.filter(x=>x.field===f).map((x,k)=>`<button type="button" role="option" class="kpk-c ${k?'':'g0'} ${x.cost?'':'zero'}" data-pp="${esc(x.p)}" aria-selected="${x.p===KS.p}" style="--fc:${FIELD_LINE[f]||'#8A99A3'}" title="${esc(f||'기타')} · ${esc(x.label)}"><b>${esc(x.label)}</b><small class="num">${x.cost?`${man(x.cost)}원`:'교구 없음'} · ${x.rows.length}곳</small></button>`).join('')).join('')}</div>`; }
+function kxPickBind(){ const ps=$('#kpkS'); if(!ps) return; $$('[data-pp]',ps).forEach(b=>b.onclick=()=>kxPick(b.dataset.pp,true));
+ ps.onwheel=e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ ps.scrollLeft+=e.deltaY; e.preventDefault(); } };   /* 마우스 휠로 가로 스크롤 */
+ const on=$('[aria-selected="true"]',ps); if(on) ps.scrollLeft=on.offsetLeft-ps.clientWidth/2+on.offsetWidth/2; }
 function kxPick(p,moveDeck){ if(p===KS.p) return; const P=kitProgs(), z=P.findIndex(x=>x.p===p); KS.p=p;
- { const sl=$('#kxSel'); if(sl) sl.value=p; const pn=$('.kx-pn'); if(pn) pn.textContent=`${z+1} / ${P.length}`; }
+ { const pn=$('.kpk-n'); if(pn) pn.textContent=`${z+1} / ${P.length}`; const ps=$('#kpkS'); if(ps){ $$('[data-pp]',ps).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pp===p))); const on=$('[aria-selected="true"]',ps); if(on) ps.scrollTo({left:on.offsetLeft-ps.clientWidth/2+on.offsetWidth/2,behavior:UI.calm?'auto':'smooth'}); } }
  $$('#kxBars .kx-bar').forEach(b=>{ const on=b.dataset.p===p; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
  $$('#kxTrack .kd-c').forEach(c=>{ const on=c.dataset.p===p; c.classList.toggle('on',on); c.setAttribute('aria-selected',String(on)); });
  if(moveDeck&&z>=0) kxDeckGo(z,null);
