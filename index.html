@@ -2688,11 +2688,12 @@ body.pgm-on .opc-wrap{z-index:360}
 .st-bar{position:sticky;bottom:12px;display:flex;align-items:center;gap:8px;margin-top:16px;padding:10px 12px 10px 16px;border-radius:14px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 10px 28px rgba(21,32,43,.22)}
 .per-seg{display:flex;width:max-content;max-width:100%;overflow-x:auto;margin:0 0 14px}.per-seg .seg-b .num{font-size:11.5px;color:var(--mute2);font-weight:700}.per-seg .seg-b[aria-selected="true"] .num{color:inherit;opacity:.7}
 .ip-top .per-seg{margin:0 0 10px}
-.sn{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start;padding:4px}
+.sn{display:grid;grid-template-columns:400px minmax(0,1fr);gap:14px;align-items:start;padding:4px}
 .sn-l{position:sticky;top:12px;max-height:calc(100vh - 140px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .sn-g+.sn-g{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-.sn-gh{display:flex;align-items:center;gap:7px;padding:6px 8px 4px;font-size:12px;font-weight:800;color:var(--mute)}.sn-gh i{width:8px;height:8px;border-radius:50%;background:var(--rc)}.sn-gh span{margin-left:auto;font-weight:700;color:var(--mute2)}
-.sn-i{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.sn-gh{display:flex;align-items:center;gap:8px;padding:4px 6px 8px;font-size:12px;font-weight:700;color:var(--mute)}.sn-gh b{color:var(--text)}.sn-lg{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mute2)}.sn-lg .sn-d+.sn-d{margin-left:6px}
+.sn-c2{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}
+.sn-i{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;min-width:0;padding:8px 9px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
 .sn-i:hover{background:var(--card2)}.sn-i[aria-current="true"]{background:color-mix(in srgb,var(--data) 11%,#fff);color:var(--data);font-weight:800}
 .sn-i:focus-visible{outline:2px solid var(--data);outline-offset:-2px}
 .sn-i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sn-i small{font-size:11.5px;color:var(--mute2);font-weight:700}
@@ -2700,6 +2701,7 @@ body.pgm-on .opc-wrap{z-index:360}
 .sn-p{border:1px solid var(--line);border-radius:16px;background:var(--card);min-height:320px;overflow:hidden}
 .sn-sch{width:auto!important;max-width:none!important;height:auto;border-radius:0;box-shadow:none}.sn-sch #schX{display:none}.sn-sch .sch-b{overflow:visible;max-height:none}
 .ol-card.is-names{padding:10px}
+@media (max-width:1100px){.sn{grid-template-columns:330px minmax(0,1fr)}}
 @media (max-width:760px){.sn{grid-template-columns:1fr}.sn-p{display:none}.sn-l{position:static;max-height:none}}
 .st-r.st-col{flex-direction:column;align-items:stretch;gap:12px}
 .st-tp{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
@@ -9665,13 +9667,11 @@ function schCardsBind(box){ $$('.scd',box).forEach((c,i)=>{ c.onclick=()=>schShe
 /* 학교 이름 보기: 왼쪽 학교 이름만(지역별), 누르면 오른쪽에 요약. 프로그램 줄 · 「학교 자세히」는 학교 카드와 같은 학교 창(schSheet)을 엶 */
 let SN_SEL='';
 function schNamesHTML(L){ if(!L.length) return '<p class="empty" style="padding:30px">조건에 맞는 신청이 없어요</p>';
- const by={}; L.forEach(o=>{ const r=regionOf(o.city); ((by[r]=by[r]||{})[o.org]=by[r][o.org]||[]).push(o); });
- const rs=Object.keys(by).sort((a,b)=>Object.values(by[b]).flat().length-Object.values(by[a]).flat().length);
- const orgs=rs.flatMap(r=>Object.keys(by[r]).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true})));
+ const by={}; L.forEach(o=>{ (by[o.org]=by[o.org]||[]).push(o); });
+ const orgs=Object.keys(by).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));   /* 지역과 상관없이 가나다 순 */
  if(!orgs.includes(SN_SEL)) SN_SEL=orgs[0];
- return `<div class="sn"><nav class="sn-l" aria-label="학교">${rs.map(r=>{ const S=by[r], all=Object.values(S).flat();
-   return `<div class="sn-g" style="--rc:${regionColor(all[0].city)}"><div class="sn-gh"><i></i>${esc(SHORT(r))}<span class="num">${Object.keys(S).length}곳</span></div>${Object.keys(S).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true})).map(org=>{ const os=S[org], un=os.filter(o=>!isAsg(o)).length;
-    return `<button type="button" class="sn-i" data-org="${esc(org)}" aria-current="${org===SN_SEL}"><i class="sn-d ${un?'un':''}" title="${un?`미배정 ${un}학급`:'모두 배정'}"></i><span>${esc(org)}</span><small class="num">${os.length}학급</small></button>`; }).join('')}</div>`; }).join('')}</nav>
+ return `<div class="sn"><nav class="sn-l" aria-label="학교 ${orgs.length}곳"><div class="sn-gh"><span>학교 <b class="num">${orgs.length}</b>곳 · 가나다 순 · 숫자는 학급</span><span class="sn-lg"><i class="sn-d"></i>모두 배정<i class="sn-d un"></i>미배정 있음</span></div><div class="sn-c2">${orgs.map(org=>{ const os=by[org], un=os.filter(o=>!isAsg(o)).length;
+   return `<button type="button" class="sn-i" data-org="${esc(org)}" aria-current="${org===SN_SEL}" title="${esc(org)}${un?` · 미배정 ${un}학급`:''}"><i class="sn-d ${un?'un':''}"></i><span>${esc(org)}</span><small class="num">${os.length}</small></button>`; }).join('')}</div></nav>
   <section class="sn-p" id="snP" aria-live="polite">${SN_PANE}</section></div>`; }
 const SN_PANE='<div class="sch-p sn-sch" id="snSch"><header class="sch-h"></header><div class="sch-b"><p class="sch-tip">카드를 누르면 자세한 내용을 보고 강사를 배정할 수 있어요</p><div class="spc-grid"></div></div></div>';
 function schNamesBind(box,L){ const P=$('#snP',box); if(!P) return;
@@ -9679,7 +9679,7 @@ function schNamesBind(box,L){ const P=$('#snP',box); if(!P) return;
  const pick=(org,btn)=>{ SN_SEL=org; $$('.sn-i',box).forEach(x=>x.setAttribute('aria-current',String(x===btn)));
   if(matchMedia('(max-width:760px)').matches) return schSheet(org,null,btn);   /* 좁은 화면은 바로 학교 창 */
   wire(); P.firstElementChild&&P.firstElementChild.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'}); P.scrollTop=0; };
- const I=$$('.sn-i',box); I.forEach((b,ix)=>{ b.onclick=()=>pick(b.dataset.org,b); b.onkeydown=e=>{ if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const nb=I[ix+(e.key==='ArrowDown'?1:-1)]; if(nb){ nb.focus(); pick(nb.dataset.org,nb); } } }; });
+ const I=$$('.sn-i',box); I.forEach((b,ix)=>{ b.onclick=()=>pick(b.dataset.org,b); b.onkeydown=e=>{ const st={ArrowDown:2,ArrowUp:-2,ArrowRight:1,ArrowLeft:-1}[e.key]; if(!st) return; e.preventDefault(); const nb=I[ix+st]; if(nb){ nb.focus(); pick(nb.dataset.org,nb); } };   /* 두 줄: 위아래는 2칸씩 */ });
  wire(); const on=$('.sn-i[aria-current="true"]',box); if(on) on.scrollIntoView({block:'nearest'}); }
 let SCH={org:null,key:null};
 function schGroups(org){ const os=DB.ops.filter(o=>o.org===org).sort((a,b)=>String(a.start||'9').localeCompare(String(b.start||'9'))||String(a.t1).localeCompare(String(b.t1))||(a.cls||0)-(b.cls||0)||a.no-b.no);
