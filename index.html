@@ -1975,21 +1975,24 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 .fc-paper.pre,.fc-go.pre{visibility:hidden}
 /* ───────── 프로그램 엽서 덱 ───────── */
 .kx-deckw{grid-column:1/-1;position:relative;margin:-4px 0 -6px}
-.kpk{grid-column:1/-1;min-width:0;margin:6px 0 -2px}
-.kpk-h{display:flex;align-items:center;gap:12px;margin:0 4px 8px;font-size:13px}.kpk-h>b{flex:none;white-space:nowrap;font-weight:800;color:var(--mute)}
-.kpk-lg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:11.5px;font-weight:700;color:var(--mute)}.kpk-lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.kpk-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--fc)}
-.kpk-n{flex:none;margin-left:auto;font-size:12.5px;font-weight:800;color:var(--mute2)}
-.kpk-s{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 10px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
-.kpk-c{all:unset;box-sizing:border-box;flex:none;scroll-snap-align:center;display:flex;flex-direction:column;gap:1px;min-width:132px;max-width:190px;padding:9px 12px 8px 14px;border-radius:12px;background:color-mix(in srgb,var(--fc) 10%,#fff);border:1px solid color-mix(in srgb,var(--fc) 24%,#fff);position:relative;cursor:pointer;transition:background .15s,transform .15s var(--ease-out),box-shadow .2s}
-.kpk-c::before{content:"";position:absolute;left:5px;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--fc)}
-.kpk-c.g0{margin-left:10px}.kpk-c.g0:first-child{margin-left:0}
-.kpk-c b{font-size:13px;font-weight:800;color:color-mix(in srgb,var(--fc) 60%,#000);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kpk-c small{font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--fc) 45%,#555)}
-.kpk-c.zero{opacity:.6}
-.kpk-c:hover{background:color-mix(in srgb,var(--fc) 18%,#fff)}.kpk-c:active{transform:scale(.97)}
-.kpk-c[aria-selected="true"]{background:var(--fc);border-color:var(--fc);box-shadow:0 6px 16px color-mix(in srgb,var(--fc) 35%,transparent);opacity:1}.kpk-c[aria-selected="true"]::before{background:#fff}
-.kpk-c[aria-selected="true"] b,.kpk-c[aria-selected="true"] small{color:#fff}
-.kpk-c:focus-visible{outline:2px solid var(--fc);outline-offset:2px}
+.kpk{grid-column:1/-1;min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 -2px}
+.kpk-l{font-size:13px;font-weight:800;color:var(--mute);white-space:nowrap}.kpk-n{font-size:12.5px;font-weight:800;color:var(--mute2);white-space:nowrap}
+.kpk-dd{position:relative;width:min(460px,70vw)}
+.kpk-b{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:9px;width:100%;height:44px;padding:0 12px 0 14px;border:1px solid color-mix(in srgb,var(--fc) 40%,#fff);border-radius:12px;background:color-mix(in srgb,var(--fc) 9%,#fff);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.kpk-b:hover{border-color:var(--fc)}.kpk-b:focus-visible,.kpk-b[aria-expanded="true"]{outline:none;border-color:var(--fc);box-shadow:0 0 0 3px color-mix(in srgb,var(--fc) 22%,transparent)}
+.kpk-b>i,.kpk-o>i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--fc)}
+.kpk-bf{flex:none;font-size:11.5px;font-weight:800;color:color-mix(in srgb,var(--fc) 70%,#000);padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--fc) 16%,#fff)}
+.kpk-b b{flex:1;min-width:0;font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kpk-b small{flex:none;font-size:12px;font-weight:700;color:var(--mute)}
+.kpk-b svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2.2;transition:transform .2s var(--ease-out)}.kpk-b[aria-expanded="true"] svg{transform:rotate(180deg)}
+.kpk-m{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);max-height:min(420px,60vh);overflow-y:auto;overscroll-behavior:contain;padding:6px;border:1px solid var(--line2);border-radius:14px;background:#fff;box-shadow:0 18px 40px rgba(21,32,43,.18);transform-origin:50% 0}
+.kpk-g{position:sticky;top:-6px;z-index:1;display:flex;align-items:center;gap:6px;margin:6px 0 2px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--fc) 14%,#fff);font-size:12px;font-weight:800;color:color-mix(in srgb,var(--fc) 65%,#000)}.kpk-g:first-child{margin-top:0}
+.kpk-g::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--fc)}
+.kpk-o{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px 8px 12px;border-radius:10px;border-left:3px solid color-mix(in srgb,var(--fc) 55%,#fff);margin:2px 0;cursor:pointer;transition:background .12s}
+.kpk-o b{flex:1;min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kpk-o small{flex:none;font-size:12px;color:var(--mute);font-weight:600}
+.kpk-o:hover,.kpk-o:focus-visible{outline:none;background:color-mix(in srgb,var(--fc) 10%,#fff)}
+.kpk-o[aria-selected="true"]{background:var(--fc);border-left-color:var(--fc)}.kpk-o[aria-selected="true"] b,.kpk-o[aria-selected="true"] small{color:#fff}.kpk-o[aria-selected="true"]>i{background:#fff}
+.kpk-o.zero{opacity:.55}
+@media (max-width:700px){.kpk{flex-wrap:wrap}.kpk-dd{width:100%}}
 .kd{position:relative;height:300px;perspective:1500px;perspective-origin:50% 40%;outline:none;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:24px;background:radial-gradient(60% 80% at 50% 55%,rgba(255,255,255,.9),transparent 70%)}
 .kd.grab{cursor:grabbing}
 .kd:focus-visible{outline:2px solid var(--data);outline-offset:2px}
@@ -6583,14 +6586,22 @@ function kxTop(first){
  kxDeckRender(first); kitSync(); mnSync();
 }
 /* 프로그램 바로 고르기: 카드를 넘기지 않고 목록에서 고름(분야 순서로 묶음, 교구비 · 학교 수 같이) */
-function kxPickHTML(P){ const ord=[...FIELD_ORDER.filter(f=>P.some(x=>x.field===f)),...[...new Set(P.map(x=>x.field))].filter(f=>!FIELD_ORDER.includes(f))];
- return `<div class="kpk-h"><b>프로그램 바로 고르기</b><span class="kpk-lg">${ord.map(f=>`<span><i style="--fc:${FIELD_LINE[f]||'#8A99A3'}"></i>${esc(f||'기타')}</span>`).join('')}</span><span class="kpk-n num">${P.findIndex(x=>x.p===KS.p)+1} / ${P.length}</span></div>
-  <div class="kpk-s" id="kpkS" role="listbox" aria-label="프로그램">${ord.map(f=>P.filter(x=>x.field===f).map((x,k)=>`<button type="button" role="option" class="kpk-c ${k?'':'g0'} ${x.cost?'':'zero'}" data-pp="${esc(x.p)}" aria-selected="${x.p===KS.p}" style="--fc:${FIELD_LINE[f]||'#8A99A3'}" title="${esc(f||'기타')} · ${esc(x.label)}"><b>${esc(x.label)}</b><small class="num">${x.cost?`${man(x.cost)}원`:'교구 없음'} · ${x.rows.length}곳</small></button>`).join('')).join('')}</div>`; }
-function kxPickBind(){ const ps=$('#kpkS'); if(!ps) return; $$('[data-pp]',ps).forEach(b=>b.onclick=()=>kxPick(b.dataset.pp,true));
- ps.onwheel=e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ ps.scrollLeft+=e.deltaY; e.preventDefault(); } };   /* 마우스 휠로 가로 스크롤 */
- const on=$('[aria-selected="true"]',ps); if(on) ps.scrollLeft=on.offsetLeft-ps.clientWidth/2+on.offsetWidth/2; }
+/* 프로그램 바로 고르기: 드롭다운(펼친 목록 안을 분야 색으로 구분, 분야 순서로 묶음). 브라우저 기본 select는 안쪽 색을 못 넣어 직접 그림 */
+function kxPickHTML(P){ const ord=[...FIELD_ORDER.filter(f=>P.some(x=>x.field===f)),...[...new Set(P.map(x=>x.field))].filter(f=>!FIELD_ORDER.includes(f))], cur=P.find(x=>x.p===KS.p)||P[0]||{}, fc=f=>FIELD_LINE[f]||'#8A99A3';
+ const item=x=>`<button type="button" role="option" class="kpk-o ${x.cost?'':'zero'}" data-pp="${esc(x.p)}" aria-selected="${x.p===KS.p}" style="--fc:${fc(x.field)}"><i></i><b>${esc(x.label)}</b><small class="num">${x.cost?`${man(x.cost)}원`:'교구 없음'} · ${x.rows.length}곳</small></button>`;
+ return `<span class="kpk-l" id="kpkL">프로그램 바로 고르기</span>
+  <div class="kpk-dd"><button type="button" class="kpk-b" id="kpkB" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="kpkL kpkB" style="--fc:${fc(cur.field)}"><i></i><span class="kpk-bf">${esc(cur.field||'')}</span><b>${esc(cur.label||'')}</b><small class="num">${cur.cost?`${man(cur.cost)}원`:'교구 없음'} · ${(cur.rows||[]).length}곳</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="kpk-m" id="kpkM" role="listbox" aria-labelledby="kpkL" hidden>${ord.map(f=>`<div class="kpk-g" style="--fc:${fc(f)}"><span>${esc(f||'기타')}</span></div>${P.filter(x=>x.field===f).map(item).join('')}`).join('')}</div></div>
+  <span class="kpk-n num">${P.findIndex(x=>x.p===KS.p)+1} / ${P.length}</span>`; }
+function kxPickBind(){ const B=$('#kpkB'), M=$('#kpkM'); if(!B) return; const O=$$('[data-pp]',M);
+ const close=f=>{ M.hidden=true; B.setAttribute('aria-expanded','false'); document.removeEventListener('pointerdown',out,true); if(f) B.focus(); };
+ const out=e=>{ if(!e.target.closest('.kpk-dd')) close(); };
+ const open=()=>{ M.hidden=false; B.setAttribute('aria-expanded','true'); const on=$('[aria-selected="true"]',M)||O[0]; if(on){ M.scrollTop=on.offsetTop-M.clientHeight/2+on.offsetHeight/2; on.focus(); } M.animate([{opacity:0,transform:'translateY(-4px) scale(.98)'},{opacity:1,transform:'none'}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)'}); document.addEventListener('pointerdown',out,true); };
+ B.onclick=()=>M.hidden?open():close(); B.onkeydown=e=>{ if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } };
+ O.forEach((o,i)=>{ o.onclick=()=>{ close(true); kxPick(o.dataset.pp,true); };
+  o.onkeydown=e=>{ const st={ArrowDown:1,ArrowUp:-1}[e.key]; if(st){ e.preventDefault(); (O[i+st]||o).focus(); } else if(e.key==='Escape'){ e.preventDefault(); close(true); } else if(e.key==='Home'){ e.preventDefault(); O[0].focus(); } else if(e.key==='End'){ e.preventDefault(); O[O.length-1].focus(); } }; }); }
 function kxPick(p,moveDeck){ if(p===KS.p) return; const P=kitProgs(), z=P.findIndex(x=>x.p===p); KS.p=p;
- { const pn=$('.kpk-n'); if(pn) pn.textContent=`${z+1} / ${P.length}`; const ps=$('#kpkS'); if(ps){ $$('[data-pp]',ps).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pp===p))); const on=$('[aria-selected="true"]',ps); if(on) ps.scrollTo({left:on.offsetLeft-ps.clientWidth/2+on.offsetWidth/2,behavior:UI.calm?'auto':'smooth'}); } }
+ { const w=$('.kpk'); if(w){ w.innerHTML=kxPickHTML(P); kxPickBind(); } }
  $$('#kxBars .kx-bar').forEach(b=>{ const on=b.dataset.p===p; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
  $$('#kxTrack .kd-c').forEach(c=>{ const on=c.dataset.p===p; c.classList.toggle('on',on); c.setAttribute('aria-selected',String(on)); });
  if(moveDeck&&z>=0) kxDeckGo(z,null);
