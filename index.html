@@ -2697,14 +2697,8 @@ body.pgm-on .opc-wrap{z-index:360}
 .sn-i:focus-visible{outline:2px solid var(--data);outline-offset:-2px}
 .sn-i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sn-i small{font-size:11.5px;color:var(--mute2);font-weight:700}
 .sn-d{width:7px;height:7px;border-radius:50%;flex:none;background:#3FA66B}.sn-d.un{background:#E8A33D}
-.sn-p{padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--card);min-height:320px}
-.sn-h{padding-left:12px;border-left:4px solid var(--rc)}.sn-rg{font-size:12px;font-weight:700;color:var(--mute)}.sn-h h3{margin:2px 0 2px;font-size:20px}.sn-h p{margin:0;font-size:13px;color:var(--mute)}
-.sn-k{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.sn-k span{padding:9px 14px;border-radius:12px;background:var(--card2);font-size:12.5px;color:var(--mute);font-weight:600}.sn-k b{display:block;font-size:19px;color:var(--text)}.sn-k .ok b{color:#127A56}.sn-k .bad b{color:#B4462F}
-.sn-rows{display:flex;flex-direction:column}
-.sn-r{all:unset;box-sizing:border-box;display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:11px 8px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px;transition:background .15s}
-.sn-r:hover{background:var(--card2)}.sn-r:focus-visible{outline:2px solid var(--data);outline-offset:-2px}.sn-r>i{width:8px;height:8px;border-radius:50%;background:var(--fc)}
-.sn-pg{min-width:0}.sn-pg b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sn-pg em{font-style:normal;font-size:12px;color:var(--mute)}.sn-m{font-size:12.5px;color:var(--mute);white-space:nowrap}
-.sn-f{display:flex;justify-content:flex-end;margin-top:14px}
+.sn-p{border:1px solid var(--line);border-radius:16px;background:var(--card);min-height:320px;overflow:hidden}
+.sn-sch{width:auto!important;max-width:none!important;height:auto;border-radius:0;box-shadow:none}.sn-sch #schX{display:none}.sn-sch .sch-b{overflow:visible;max-height:none}
 .ol-card.is-names{padding:10px}
 @media (max-width:760px){.sn{grid-template-columns:1fr}.sn-p{display:none}.sn-l{position:static;max-height:none}}
 .st-r.st-col{flex-direction:column;align-items:stretch;gap:12px}
@@ -9678,19 +9672,13 @@ function schNamesHTML(L){ if(!L.length) return '<p class="empty" style="padding:
  return `<div class="sn"><nav class="sn-l" aria-label="학교">${rs.map(r=>{ const S=by[r], all=Object.values(S).flat();
    return `<div class="sn-g" style="--rc:${regionColor(all[0].city)}"><div class="sn-gh"><i></i>${esc(SHORT(r))}<span class="num">${Object.keys(S).length}곳</span></div>${Object.keys(S).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true})).map(org=>{ const os=S[org], un=os.filter(o=>!isAsg(o)).length;
     return `<button type="button" class="sn-i" data-org="${esc(org)}" aria-current="${org===SN_SEL}"><i class="sn-d ${un?'un':''}" title="${un?`미배정 ${un}학급`:'모두 배정'}"></i><span>${esc(org)}</span><small class="num">${os.length}학급</small></button>`; }).join('')}</div>`; }).join('')}</nav>
-  <section class="sn-p" id="snP" aria-live="polite">${schNamePane(SN_SEL,L)}</section></div>`; }
-function schNamePane(org,L){ const os=L.filter(o=>o.org===org); if(!os.length) return ''; const i=schInfo(org,os), o0=os[0];
- const m=new Map(); os.forEach(o=>{ const k=opKey(o); if(!m.has(k)) m.set(k,{key:k,hub:o.hub?(DB.hub||[]).find(h=>h.id===o.hub):null,ops:[]}); m.get(k).ops.push(o); });
- const G=[...m.values()].sort((a,b)=>grpRank(a)-grpRank(b));
- return `<header class="sn-h" style="--rc:${regionColor(o0.city)}"><span class="sn-rg">${esc(SHORT(regionOf(o0.city)))}${o0.city?` · ${esc(o0.city)}`:''}</span><h3>${esc(org)}</h3><p class="num">${i.s?`${md(i.s)} – ${md(i.e)}`:'기간 협의'}${o0.contact?` · 담당 ${esc(o0.contact)}`:''}</p></header>
-  <div class="sn-k"><span><b class="num">${G.length}</b>프로그램</span><span><b class="num">${os.length}</b>학급</span><span class="${i.asg===os.length?'ok':'bad'}"><b class="num">${i.asg}/${os.length}</b>강사 배정</span>${i.apps.length?`<span><b class="num">${i.apps.length}</b>지원${i.nw?` · 새 ${i.nw}`:''}</span>`:''}</div>
-  <div class="sn-rows">${G.map(g=>{ const o=g.ops[0], st=grpState(g); return `<button type="button" class="sn-r" data-k="${esc(g.key)}" style="--fc:${FIELD_LINE[o.field]||'#8A99A3'}"><i></i><span class="sn-pg"><b>${esc(o.prog)}</b><em>${esc(o.field||'기타')}</em></span><span class="sn-m num">${g.ops.length}학급 · ${o.start?`${md(o.start)} – ${md(o.end)}`:'기간 협의'}</span><span class="spc-st ${st.cls}">${st.txt}</span></button>`; }).join('')}</div>
-  <div class="sn-f"><button type="button" class="btn p" id="snOpen">학교 자세히 · 강사 배정</button></div>`; }
+  <section class="sn-p" id="snP" aria-live="polite">${SN_PANE}</section></div>`; }
+const SN_PANE='<div class="sch-p sn-sch" id="snSch"><header class="sch-h"></header><div class="sch-b"><p class="sch-tip">카드를 누르면 자세한 내용을 보고 강사를 배정할 수 있어요</p><div class="spc-grid"></div></div></div>';
 function schNamesBind(box,L){ const P=$('#snP',box); if(!P) return;
- const wire=()=>{ $$('.sn-r',P).forEach(r=>r.onclick=()=>schSheet(SN_SEL,r.dataset.k,r)); const b=$('#snOpen',P); if(b) b.onclick=()=>schSheet(SN_SEL,null,b); };
+ const wire=()=>{ if(matchMedia('(max-width:760px)').matches) return; SCH={org:SN_SEL,key:null,inline:true}; schPaint(true); };
  const pick=(org,btn)=>{ SN_SEL=org; $$('.sn-i',box).forEach(x=>x.setAttribute('aria-current',String(x===btn)));
   if(matchMedia('(max-width:760px)').matches) return schSheet(org,null,btn);   /* 좁은 화면은 바로 학교 창 */
-  P.innerHTML=schNamePane(org,L); wire(); P.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'}); };
+  wire(); P.firstElementChild&&P.firstElementChild.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'}); P.scrollTop=0; };
  const I=$$('.sn-i',box); I.forEach((b,ix)=>{ b.onclick=()=>pick(b.dataset.org,b); b.onkeydown=e=>{ if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const nb=I[ix+(e.key==='ArrowDown'?1:-1)]; if(nb){ nb.focus(); pick(nb.dataset.org,nb); } } }; });
  wire(); const on=$('.sn-i[aria-current="true"]',box); if(on) on.scrollIntoView({block:'nearest'}); }
 let SCH={org:null,key:null};
@@ -9707,22 +9695,23 @@ function schManualHTML(g,noHead){ const o=g.ops[0]; return `${noHead?'':`<div cl
 function schSheet(org,key,from){ let w=$('#schSh');
  if(!w){ document.body.insertAdjacentHTML('beforeend',`<div id="schSh" class="mts" hidden><div class="mts-dim"></div><aside class="mts-p sch-p" role="dialog" aria-modal="true" aria-labelledby="schT"><header class="sch-h" id="schH"></header><div class="sch-b"><p class="sch-tip">카드를 누르면 자세한 내용을 보고 강사를 배정할 수 있어요</p><div class="spc-grid" id="schG"></div></div></aside></div>`); w=$('#schSh');
   $('.mts-dim',w).onclick=schClose; document.addEventListener('keydown',e=>{ const ww=$('#schSh'); if(e.key==='Escape'&&ww&&!ww.hidden&&!$('#opcW')&&!$('#pgm')&&!$('#dlg')?.open){ e.stopPropagation(); e.preventDefault(); schClose(); } },true); }
- SCH={org,key:null,from}; w.hidden=false; document.body.classList.add('mts-on'); schPaint(true);
+ SCH={org,key:null,from,inline:false}; w.hidden=false; document.body.classList.add('mts-on'); schPaint(true);
  const p=$('.mts-p',w); p.animate([{transform:'translateX(104%)'},{transform:'none'}],{...springEase(250,26),fill:'backwards'}); $('.mts-dim',w).animate([{opacity:0},{opacity:1}],{duration:220});
  $$('.spc',w).forEach((b,i)=>b.animate([{opacity:0,transform:'translateY(16px) scale(.96)'},{opacity:1,transform:'none'}],{...springEase(270,21),delay:140+i*40,fill:'backwards'}));
  setTimeout(()=>{ $('#schX')?.focus(); if(key){ const c=$(`.spc[data-k="${CSS.escape(key)}"]`); if(c) pgmOpen(key,c); } },key?420:80); }
 const WK6=['월','화','수','목','금','토'];
 function grpRank(g){ const st=grpState(g).cls; return st==='new'?0:(!g.ops.every(isAsg)&&g.hub&&appsOf(g.hub.id).length)?1:!g.ops.every(isAsg)?2:3; }
-function schPaint(first){ const w=$('#schSh'); if(!w||w.hidden) return; const {os,G}=schGroups(SCH.org); if(!G.length){ schClose(); return; }
+function schPaint(first){ const inl=SCH.inline&&$('#snSch'), w=inl||$('#schSh'); if(!w||(!inl&&w.hidden)) return; const {os,G}=schGroups(SCH.org); if(!G.length){ if(!inl) schClose(); return; }   /* inl = 운영현황 학교 이름 보기 오른쪽 칸에 같은 학교 창을 그림 */
+ const HE=$('.sch-h',w), GE=$('.spc-grid',w);
  const i=schInfo(SCH.org,os), h0=i.h0, o0=os[0]||{}, rc=regionColor(o0.city), tel=o0.tel||h0.schoolTel||'', mob=o0.mobile||h0.mobile||'', em=o0.email||h0.email||'';
  w.style.setProperty('--rc',rc);
- $('#schH').innerHTML=`<div class="sch-ht"><span class="sch-rg">${esc(SHORT(regionOf(o0.city)))} · ${esc(o0.city||'')}</span>${h0.type&&h0.type!=='학교'?`<span class="sch-ty">${esc(h0.type)}</span>`:''}${h0.rural?'<span class="sch-ru">도서벽지</span>':''}<button type="button" class="mts-x" id="schX" aria-label="닫기">${ic('x')}</button></div>
+ HE.innerHTML=`<div class="sch-ht"><span class="sch-rg">${esc(SHORT(regionOf(o0.city)))} · ${esc(o0.city||'')}</span>${h0.type&&h0.type!=='학교'?`<span class="sch-ty">${esc(h0.type)}</span>`:''}${h0.rural?'<span class="sch-ru">도서벽지</span>':''}<button type="button" class="mts-x" id="schX" aria-label="닫기">${ic('x')}</button></div>
   <h2 id="schT">${esc(SCH.org)}</h2>${h0.addr?`<p class="sch-ad">${esc(h0.addr)}</p>`:''}
   <div class="sch-kpi"><span><b class="num">${G.length}</b>프로그램</span><span><b class="num">${os.length}</b>학급</span><span class="ok"><b class="num">${i.asg}</b>배정</span><span class="${os.length-i.asg?'bad':''}"><b class="num">${os.length-i.asg}</b>미배정</span>${i.apps.length?`<span><b class="num">${i.apps.length}</b>지원</span>`:''}</div>
   <div class="sch-ct"><b>학교 담당</b>${esc(o0.contact||'')}${tel?` <a href="tel:${esc(tel)}">${esc(tel)}</a>`:''}${mob?` <a href="tel:${esc(mob)}">${esc(mob)}</a>`:''}${em?` <a href="mailto:${esc(em)}">${esc(em)}</a>`:''}${!tel&&!mob&&!em&&!o0.contact?'<span class="mute">등록된 연락처가 없어요</span>':''}</div>`;
- $('#schX').onclick=schClose;
+ { const sx=$('#schX',w); if(sx) sx.onclick=schClose; }
  const GG=[...G].sort((a,b)=>grpRank(a)-grpRank(b));
- $('#schG').innerHTML=GG.map(g=>{ const o=g.ops[0], st=grpState(g), h=g.hub, days=new Set(h?(h.sched||[]).map(x=>x[0]):String(o.days||'').split(/,\s*/)), tm=h?[...new Set((h.sched||[]).map(x=>`${x[1]}–${x[2]}`))]:[`${o.t1}–${o.t2}`];
+ GE.innerHTML=GG.map(g=>{ const o=g.ops[0], st=grpState(g), h=g.hub, days=new Set(h?(h.sched||[]).map(x=>x[0]):String(o.days||'').split(/,\s*/)), tm=h?[...new Set((h.sched||[]).map(x=>`${x[1]}–${x[2]}`))]:[`${o.t1}–${o.t2}`];
   const asg=g.ops.filter(isAsg).length, names=[...new Set(g.ops.flatMap(x=>{ const N=opInstNames(x); return [...N.main,...N.asst].map(y=>y.name).concat(!N.main.length&&x.inst?[x.inst]:[]); }))], A=h?appsOf(h.id).filter(a=>a.status!=='미선정'):[];
   const s0=o.start||(h&&h.s), e0=o.end||(h&&h.e);
   return `<button type="button" class="spc ${st.cls}" data-k="${esc(g.key)}" style="--fc:${FIELD_LINE[o.field]||'#8A99A3'}">
@@ -9735,7 +9724,7 @@ function schPaint(first){ const w=$('#schSh'); if(!w||w.hidden) return; const {o
     <span class="spc-ins ${asg===g.ops.length?'ok':''}"><em>강사</em>${names.length?names.map(n=>`<b>${esc(n)}</b>`).join(''):'<span class="un">미배정</span>'}<small class="num">${asg}/${g.ops.length}반</small></span>
     ${A.length?`<span class="spc-ap"><em>지원</em><span class="spc-av">${A.slice(0,5).map(a=>`<i class="${a.seen?'':'nw'}" title="${esc(a.name)}">${esc(a.name.slice(0,1))}</i>`).join('')}</span><small>${esc(A.slice(0,2).map(a=>a.name).join(', '))}${A.length>2?` 외 ${A.length-2}명`:''}</small></span>`:''}</span>
    <span class="spc-more">자세히 보기 · 강사 배정<i aria-hidden="true">›</i></span></button>`; }).join('');
- $$('#schG .spc').forEach(c=>c.onclick=()=>pgmOpen(c.dataset.k,c));
+ $$('.spc',GE).forEach(c=>c.onclick=()=>pgmOpen(c.dataset.k,c));
  if($('#pgm')) pgmFill(); }
 /* 프로그램 카드 → 크게 펼쳐 보기 (자세한 내용 + 강사 배정) */
 function pgmOpen(key,from){ $('#pgm')?.remove(); SCH.key=key; const {G}=schGroups(SCH.org), g=G.find(x=>x.key===key); if(!g) return; const o=g.ops[0];
