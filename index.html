@@ -2686,6 +2686,8 @@ body.pgm-on .opc-wrap{z-index:360}
 .st-g .st-in{width:100%;height:32px;text-align:right}
 .st-g td small{display:block;margin-top:3px;font-size:11.5px;color:var(--mute2);text-align:right}.st-g td small.ok{color:#127A56;font-weight:700}.st-g td small.no{color:#B4462F;font-weight:700}
 .st-bar{position:sticky;bottom:12px;display:flex;align-items:center;gap:8px;margin-top:16px;padding:10px 12px 10px 16px;border-radius:14px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 10px 28px rgba(21,32,43,.22)}
+.per-seg{display:flex;width:max-content;max-width:100%;overflow-x:auto;margin:0 0 14px}.per-seg .seg-b .num{font-size:11.5px;color:var(--mute2);font-weight:700}.per-seg .seg-b[aria-selected="true"] .num{color:inherit;opacity:.7}
+.ip-top .per-seg{margin:0 0 10px}
 .st-r.st-col{flex-direction:column;align-items:stretch;gap:12px}
 .st-tp{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
 .st-yl{height:232px;overflow-y:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;padding:6px;border:1px solid var(--line2);border-radius:14px;background:var(--card)}
@@ -4594,6 +4596,13 @@ const tCode=nm=>{ const B=BIZ.terms&&BIZ.terms.length?BIZ.terms:['1학기','2학
 const tN=t=>{ if(t==='all') return '전체 프로그램'; if(/^\d+$/.test(t)){ const B=BIZ.terms&&BIZ.terms.length?BIZ.terms:['1학기','2학기']; return B[+t-1]||t+'학기'; } return Object.keys(TERM_FIX).find(k=>TERM_FIX[k]===t)||t; };
 /* 고른 운영 시기 [{y, s:[이름]}] — 설정에서 정함. 정한 적 없으면 지금 있는 시기(DB.terms)로 */
 function periodsOf(){ const P=(DB.cfg||{}).periods; if(Array.isArray(P)&&P.length) return P; const M={}; Object.keys(DB.terms||{}).forEach(k=>{ const [y,t]=k.split('-'); (M[y]=M[y]||[]).push(tN(t)); }); return Object.keys(M).sort().map(y=>({y:+y,s:M[y]})); }
+/* 월별 화면 운영 시기 탭: 겨울방학 1~2월 · 1학기 3~6월 · 여름방학 7~8월 · 2학기 9~12월 (설정 > 사업 기본에서 고른 시기만) */
+const TERM_MON={'겨울방학':[1,2],'1학기':[3,6],'여름방학':[7,8],'2학기':[9,12]};
+let PER='';
+const perTabs=ms=>periodsOf().flatMap(p=>p.s.map(t=>{ const R=TERM_MON[t]||[1,12]; return {k:`${p.y}|${t}`,label:`${p.y} ${t}`,ms:ms.filter(m=>+m.slice(0,4)===p.y&&+m.slice(5)>=R[0]&&+m.slice(5)<=R[1])}; })).filter(t=>t.ms.length).sort((a,b)=>a.ms[0].localeCompare(b.ms[0]));
+const perMs=ms=>{ const t=perTabs(ms).find(x=>x.k===PER); if(!t) PER=''; return t?t.ms:ms; };
+const perBar=ms=>{ const T=perTabs(ms); if(T.length<2&&!PER) return ''; return `<div class="seg slide per-seg" role="tablist" aria-label="운영 시기"><i class="seg-th" aria-hidden="true"></i>${[{k:'',label:'전체',ms},...T].map(t=>`<button type="button" role="tab" class="seg-b" data-per="${esc(t.k)}" aria-selected="${PER===t.k}">${esc(t.label)}<span class="num">${t.ms.length}</span></button>`).join('')}</div>`; };
+function perWire(el,go){ const sg=$('.per-seg',el); if(!sg) return; segThumb(sg); $$('[data-per]',sg).forEach(b=>b.onclick=()=>{ if(PER===b.dataset.per) return; PER=b.dataset.per; $$('[data-per]',sg).forEach(x=>x.setAttribute('aria-selected',String(x===b))); segThumb(sg); setTimeout(go,180); }); }
 const yearTerms=y=>{ const p=periodsOf().find(x=>x.y===y); return p?[...p.s].sort((a,b)=>TERM_STD.indexOf(a)-TERM_STD.indexOf(b)).map(tCode):[]; };
 const RURAL=BIZ.key==='rural'; if(!RURAL) document.body.classList.add('nr');   /* 소외지역형에만 있는 기능(소외지역 비율 · 소외지역 활동)은 다른 사업에서 숨김 */
 const LIVE=!!CONFIG.API_URL;   /* config.js에 서버 주소가 있으면 실제 운영(구글 시트 연동), 없으면 미리보기 */
@@ -4666,7 +4675,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const NF=new Intl.NumberFormat('ko-KR'); const n=v=>NF.format(Math.round(+v||0));
 const won=v=>n(v)+'원';
 /* 내 화면 설정(이 기기에만): kind = 현황 요약 첫 구분, money = 큰 금액 단위(auto/won), calm = 움직임 줄이기 */
-const UI_KEY='ivac-ops-ui', UI=Object.assign({kind:'전체',money:'auto',calm:false},store.get(UI_KEY)||{});
+const UI_KEY='ivac-ops-ui', UI=Object.assign({kind:'전체',money:'auto',calm:false,fs:'100'},store.get(UI_KEY)||{});
 const man=v=>{ v=+v||0; if(UI.money==='won') return n(v); return v>=100000000?(v/100000000).toFixed(2).replace(/\.?0+$/,'')+'억':v>=10000?n(Math.round(v/10000))+'만':n(v); };
 const pad=x=>String(x).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -8222,12 +8231,13 @@ function piiDlg(o){
   catch(e){ msg.textContent=piNet(hsErrTxt(e.message||String(e))); sub.disabled=false; sub.lastChild.textContent=o.go; pw.value=''; pw.focus(); } }; }
 VIEWS.report=(el)=>{
  ipAutoFill(); ipaySync(); kitSync(); mnSync(); bMigrate();
- const ms=bMonthsList(), now=ymd(TODAY).slice(0,7); if(!RP.m||!ms.includes(RP.m)) RP.m=[...ms].reverse().find(k=>k<now&&rpRows(k).length)||ms.find(k=>rpRows(k).length)||ms[0];
+ const msAll=bMonthsList(), ms=perMs(msAll), now=ymd(TODAY).slice(0,7); if(!RP.m||!ms.includes(RP.m)) RP.m=[...ms].reverse().find(k=>k<now&&rpRows(k).length)||ms.find(k=>rpRows(k).length)||ms[0];
  el.innerHTML=`<div class="ac rp">
-  <section class="card ip-top"><div class="ip-ms" role="tablist" aria-label="보고 월">${ms.map(k=>`<button type="button" role="tab" class="ip-m" data-k="${k}" aria-selected="${k===RP.m}"><small>${k.slice(2,4)}년</small><b>${+k.slice(5)}월</b><em class="num">${(()=>{ const t=rpNeed(k).reduce((s,x)=>s+x.amt,0); return t?man(t)+'원':'—'; })()}</em><i></i></button>`).join('')}</div></section>
+  <section class="card ip-top">${perBar(msAll)}<div class="ip-ms" role="tablist" aria-label="보고 월">${ms.map(k=>`<button type="button" role="tab" class="ip-m" data-k="${k}" aria-selected="${k===RP.m}"><small>${k.slice(2,4)}년</small><b>${+k.slice(5)}월</b><em class="num">${(()=>{ const t=rpNeed(k).reduce((s,x)=>s+x.amt,0); return t?man(t)+'원':'—'; })()}</em><i></i></button>`).join('')}</div></section>
   <div id="rpBody"></div></div>`;
  $$('.ip-m',el).forEach(b=>b.onclick=()=>{ RP.m=b.dataset.k; $$('.ip-m',el).forEach(x=>x.setAttribute('aria-selected',String(x===b))); rpDraw(true); });
  $('.ip-m[aria-selected="true"]',el)?.scrollIntoView({inline:'center',block:'nearest'});
+ perWire(el,()=>{ RP.m=''; refresh(); });
  rpDraw(true);
 };
 /* 화면에 보이는 값 = 보고서에 옮겨 적을 값. 입력은 다른 화면에서 하고 여기는 모아서 보여 주기만 */
@@ -8381,15 +8391,16 @@ const pcHills=P=>{ const rnd=(a=>()=>(a=(a*9301+49297)%233280)/233280)(P.n.charC
 let CL_OPEN='';
 VIEWS.close=(el)=>{
  ipAutoFill(); ipaySync(); kitSync(); mnSync(); if(bMigrate()) save();
- const ms=bMonthsList().filter(k=>k>='2027-01'), closedN=ms.filter(isClosed).length;
+ const msAll=bMonthsList().filter(k=>k>='2027-01'), ms=perMs(msAll), closedN=ms.filter(isClosed).length;
  el.innerHTML=`<div class="ac">
   <section class="card mc-top"><div class="mc-tl"><h2>정산보고</h2><p class="mc-d">${BIZ.instPay===false?'비목별 집행 총괄, 세부 집행내역, 예산 변경 이력, 월별 집행 현황을 시트 4개짜리':'비목별 집행 총괄, 세부 집행내역, 강사비 지급명세, 예산 변경 이력, 월별 집행 현황을 시트 5개짜리'} 엑셀 한 파일로 만들어요.</p></div><span class="sp"></span>
    <label class="mc-asof">기준일 <input id="mcAsof" value="${dFmt(new Date())}" class="num"></label><button class="btn xl" type="button" id="mcXl">${ic('dl')}정산보고 엑셀</button></section>
-  <section class="card"><div class="card-h"><h2>월별 현황</h2><span class="cx-cnt num">${closedN} / ${ms.length}달 마감</span><span class="sp"></span><span class="bc-hint">엽서를 누르면 그달 자세한 값이 나와요</span></div>
+  <section class="card"><div class="card-h"><h2>월별 현황</h2><span class="cx-cnt num">${closedN} / ${ms.length}달 마감</span><span class="sp"></span><span class="bc-hint">엽서를 누르면 그달 자세한 값이 나와요</span></div>${perBar(msAll)}
    <div class="pt-g">${ms.map((k,i)=>{ const d=mcData(k), P=PC_SEASON(k), rot=[-1.6,1.1,-.7,1.7,-1.2,.6][i%6]; return `<button type="button" class="pt ${d.closed?'cl':''} ${d.fut?'fut':''} ${!d.closed&&!d.fut&&d.iss&&d.s.n?'iss':''}" data-k="${k}" style="--pa:${P.a};--pb:${P.b};--pk:${P.c};--rot:${rot}deg" aria-label="${ymLabel(k)} 자세히 보기">
      <span class="pt-art">${pcHills(P)}<span class="pt-m"><small>${k.slice(0,4)} · ${P.n}</small><b>${+k.slice(5)}월</b></span>${pcStamp(k,P)}</span>
      <span class="pt-foot"><span class="pt-amt num">${d.s.done?n(d.s.done)+'<small>원</small>':'<em>—</em>'}${d.s.plan?`<small class="pt-pl">쓸 예정 ${man(d.s.plan)}원</small>`:''}</span><span class="pt-st">${d.closed?`${ic('lock')}마감`:d.fut?'진행 전':!d.s.n?'지출 없음':d.iss?`확인 ${d.iss}`:'마감 가능'}</span></span></button>`; }).join('')}</div></section></div>`;
  $$('.pt',el).forEach((t,i)=>{ t.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'none'}],{duration:520,delay:Math.min(i,14)*35,easing:springEase(220,20).easing,fill:'backwards'}); t.onclick=()=>pcOpen(t.dataset.k,t); });
+ perWire(el,refresh);
  datePick($('#mcAsof')); $('#mcXl').onclick=e=>settleXlsx(e.currentTarget,$('#mcAsof').value.trim());
  if(CL_OPEN){ const k=CL_OPEN, t=$(`.pt[data-k="${k}"]`,el); CL_OPEN=''; if(t) setTimeout(()=>{ t.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>pcOpen(k,t),420); },380); }
 };
@@ -8730,7 +8741,7 @@ function hsFromOps(){ const O=mtOn()?DB.ops.filter(o=>o.match):DB.ops, ds=O.flat
  const rg=c=>{ const g=c&&GEO.regions.find(r=>r.name===c||r.name.startsWith(c)||(c.length>1&&r.name.includes(c))); return g?`${g.prov} ${g.name}`:(c||'미정'); };
  const rows=O.map(o=>{ const D=(o.dates||[]).slice().sort(), I=(o.main||[]).map(instById).filter(Boolean), A=(o.asst||[]).map(instById).filter(Boolean);
   return {id:'o'+o.no,school:o.org,region:rg(o.city),prog:String(o.prog||'').replace(/^\s*\[[^\]]*\]\s*/,''),field:o.field||'',status:isAsg(o)?'final':'recruit',grade:o.grade?`${String(o.grade).replace(/학년$/,'')}학년`:'',perDay:D.length?Math.max(1,Math.round((+o.ses||D.length)/D.length)):1,n:+o.n||0,exp:+o.n||0,fin:false,days:D,wd:[...new Set(D.map(d=>dt(d).getDay()))],ts:tm(o.t1),te:tm(o.t2),inst:I.map(x=>x.name).join(', ')||o.inst||'',asst:A.map(x=>x.name).join(', ')}; });
- const d=new Date(); return {src:'sheet',at:`${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`,biz:BIZ.name,season:{k:`${y}-${sem[0]}`,name:`${y} ${sem}`},rows}; }
+ const d=new Date(); return {src:'sheet',at:`${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`,biz:bizNm(),season:(()=>{ const m0=rows.flatMap(r=>r.days).sort()[0]||ymd(d), T=perTabs([m0.slice(0,7)])[0]; return T?{k:T.k,name:T.label}:{k:`${y}-${sem[0]}`,name:`${y} ${sem}`}; })(),rows}; }   /* 시즌 이름 = 첫 수업 달이 든 운영 시기(설정) */
 VIEWS.hsync=(el)=>{
  const H=hsFromOps(); if(H.rows.length) hsHistPush(H); else H.hist=[]; HS.data=H;
  clearInterval(HS.timer);
@@ -8750,6 +8761,7 @@ function hsPaint(el,anim,bare){
  if(!H){ el.innerHTML=`<div class="ac hs">${HS.err&&!HS.busy?hsSetup():`<section class="card hs-load"><div class="hs-skl"></div><div class="hs-skl s"></div><div class="hs-skl"></div></section>`}</div>`;
   hsLoginWire(el); return; }
  const C=hsCalc(H); if(HS.scope===null||(HS.scope&&!C.M[HS.scope])){ const cm=C.today.slice(0,7); HS.scope=C.M[cm]?cm:(C.ms.filter(m=>m<=cm).pop()||''); }
+ const msV=perMs(C.ms); if(PER&&HS.scope&&!msV.includes(HS.scope)) HS.scope=msV[0]||'';   /* 운영 시기 탭: 그 시기 달만 */
  const sc=HS.scope, S=hsScope(C,sc), idx=C.ms.indexOf(sc), pv=idx>0?hsScope(C,C.ms[idx-1]):null;
  const cumD=sc?C.M[sc].cumD:C.done, hist=H.hist||[], hL=hist[hist.length-1], h7=hist[Math.max(0,hist.length-8)];
  const dl=(a,b,u)=>{ if(b==null) return ''; const d=a-b; return d?`<span class="hs-dl2 ${d>0?'hu':'hdn'}">${d>0?'+':''}${n(d)}${u}</span><em>전월</em>`:`<span class="hs-dl2">0</span><em>전월</em>`; };
@@ -8758,7 +8770,7 @@ function hsPaint(el,anim,bare){
  <section class="card hs-hd"><div class="hs-tt"><span class="hs-sea">${esc(H.season&&H.season.name||'')}</span><b>${esc(H.biz||BIZ.name)}</b>${hsSyncPill(H)}</div><div class="hs-mode" role="group" aria-label="보기">${[['dash','현황'],['raw','운영 관리 강사']].map(([k,l])=>`<button type="button" data-md="${k}" aria-pressed="${(HS.mode||'dash')===k}">${l}</button>`).join('')}</div>
   ${hL?`<div class="hs-acc" data-ti="${hsTip(`<b>운영 관리에 등록된 학급</b><span>${esc(hist[0].d.slice(5).replace('-','.'))} ~ ${esc(hL.d.slice(5).replace('-','.'))} · 날마다 쌓인 값</span><span>학교 <b class="num">${hL.sch}</b> · 학급 <b class="num">${hL.cls}</b> · 학생 <b class="num">${n(hL.stu)}</b></span>`)}"><span><small>등록 학급</small><b class="num">${hL.cls}</b>${h7&&hL.cls-h7.cls?`<em class="num">+${hL.cls-h7.cls} · 7일</em>`:''}</span>${hsSpark(hist)}</div>`:''}
   <span class="sp"></span>${LIVE?(HS.err==='NO_LOGIN'?`<button class="btn sm" type="button" id="hsIn">${ic('link')}운영 관리 로그인</button>`:`<button class="btn sm" type="button" id="hsRe" ${HS.busy?'disabled':''}>${ic('swap')}새로 고침</button><button class="btn sm hs-out" type="button" id="hsOut">연결 해제</button>`):''}<button class="btn xl sm" type="button" id="hsXl">${ic('dl')}엑셀</button></section>
- ${HS.mode==='raw'?hsRawHtml():`<div class="hs-tabs" role="group" aria-label="월 선택"><span class="hs-ind" aria-hidden="true"></span>${['',...C.ms].map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===sc}">${m?hsML(m):'전체'}${m&&m.slice(5)==='01'?`<small class="num">${m.slice(2,4)}</small>`:''}</button>`).join('')}</div>
+ ${HS.mode==='raw'?hsRawHtml():`${perBar(C.ms)}<div class="hs-tabs" role="group" aria-label="월 선택"><span class="hs-ind" aria-hidden="true"></span>${['',...msV].map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===sc}">${m?hsML(m):'전체'}${m&&m.slice(5)==='01'?`<small class="num">${m.slice(2,4)}</small>`:''}</button>`).join('')}</div>
  <div class="hs-k">
   <article class="card hs-kc"><span class="hs-ki">${ic('home')}</span><small>운영 학교</small><b class="num">${S.sch}<i>개교</i></b><p>${sc?`<em>전체</em><span class="num">${new Set(C.live.map(r=>r.school)).size}개교</span>`:`<em>지역</em><span class="num">${S.region.length}곳</span>`}</p></article>
   <article class="card hs-kc"><span class="hs-ki">${ic('list')}</span><small>운영 학급</small><b class="num">${S.cls}<i>학급</i></b><p>${S.noInst?`<span class="hs-warn" data-ti="${hsTip(`<b>강사 미배치</b>${S.rows.filter(r=>!r.inst).slice(0,8).map(r=>`<span>${esc(r.school)} · ${esc(r.prog)}</span>`).join('')}`)}">강사 미배치 <b class="num">${S.noInst}</b></span>`:pv?dl(S.cls,pv.cls,''):`<em>취소 제외</em><span class="num">${C.cancel}건</span>`}</p></article>
@@ -8840,6 +8852,7 @@ function hsPick(el,m){
 }
 function hsWire(el,C,first){
  $$('.hs-tabs button',el).forEach(b=>b.onclick=()=>hsPick(el,b.dataset.m));
+ perWire(el,()=>{ const v=perMs(hsCalc(HS.data).ms); HS.scope=PER?(v[0]||''):''; hsPaint(el,false); });
  $$('#hsBars .hs-col, #hsCum .hs-pt, #hsCls .hs-pt, #hsStu .hs-pt',el).forEach(g=>g.onclick=()=>hsPick(el,g.dataset.m));
  const pill=el.querySelector('#hsBars .hs-pill'); if(pill&&!HS.scope) pill.style.opacity='0';
  const q=el.querySelector('#hsQ'); if(q) q.oninput=()=>{ HS.q=q.value; el.querySelector('#hsTb').innerHTML=hsTable(C,HS.scope,hsScope(C,HS.scope)); };
@@ -9762,7 +9775,7 @@ function recIss(o,R=cfg().rec){ if(!R.on) return []; const G=gradeList(o.grade),
  if(G.length){ if(G.some(x=>!R.grades.includes(x))) out.push('대상 외 학년'); const low=G.filter(x=>x<=2).length/G.length*100; if(low>R.low) out.push('1~2학년 비율'); }
  if(R.min&&(+o.n||0)&&(+o.n||0)<R.min) out.push('인원 부족'); return out; }
 const recIssAll=(R)=>DB.ops.filter(o=>recIss(o,R).length);
-function uiApply(){ document.body.classList.toggle('calm',!!UI.calm); }
+function uiApply(){ document.body.classList.toggle('calm',!!UI.calm); document.documentElement.style.zoom=UI.fs&&UI.fs!=='100'?(+UI.fs/100):'';   /* 글자 크기: 화면 전체를 같은 비율로 키움(배치가 흐트러지지 않게) */ }
 uiApply();
 if(!Element.prototype._anim0){ Element.prototype._anim0=Element.prototype.animate; Element.prototype.animate=function(k,o){ if(UI.calm&&o&&typeof o==='object') o={...o,duration:0,delay:0}; else if(UI.calm&&typeof o==='number') o=0; return this._anim0(k,o); }; }
 /* 분기: 사업 기간 달을 분기로 묶음 */
@@ -9823,6 +9836,7 @@ function setBody(){ const d=SET.d, R=d.rec;
   ${row('강사 서류 접수','새로 접수된 강사 서류가 있으면',sw('nt.docs',d.nt.docs,'강사 서류 알림'))}`;
  case 'ui': return `<h3>화면</h3><p class="st-d">나만 보는 설정이에요. 이 기기에만 저장돼요.</p>
   ${KINDV()?row('현황 요약 첫 화면','처음 열 때 고를 구분',chips('ui.kind',['전체',...kindList()].map(k=>[k,k]),d.ui.kind,false,'현황 요약 첫 구분')):''}
+  ${row('글자 크기','화면 전체 글자와 칸을 같은 비율로 키워요',chips('ui.fs',[['100','기본'],['110','크게'],['120','더 크게'],['130','아주 크게']],d.ui.fs,false,'글자 크기'))}
   ${row('큰 금액 표시','카드 · 엽서의 큰 금액',chips('ui.money',[['auto','만 · 억 단위'],['won','원 단위 전부']],d.ui.money,false,'큰 금액 표시'))}
   ${row('움직임 줄이기','카드 넘김 · 게이지 애니메이션을 줄여요',sw('ui.calm',d.ui.calm,'움직임 줄이기'))}`;
  case 'link': { const H=DB.hubLink||{}, st=(ok,t)=>`<span class="st-st ${ok?'ok':''}">${t}</span>`;
