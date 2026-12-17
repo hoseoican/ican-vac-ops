@@ -2696,6 +2696,65 @@ body.mts-on .opc-wrap{z-index:320}
 .pgm-x svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2}
 .pgm-x:focus-visible{outline:2px solid var(--fc);outline-offset:2px}
 .pgm-b{overflow:auto;padding:18px 26px 26px;overscroll-behavior:contain;min-height:0;font-size:15px}
+.pgm-face .spc-f{color:color-mix(in srgb,var(--fc) 45%,#000)}   /* 머리 위 분야 글자 명도 대비 */
+.pgm-meta{font-size:13px;font-weight:700;color:color-mix(in srgb,var(--fc) 45%,#2A3640);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pgm-face .spc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pgm-face .spc-top .sp{flex:1}
+.pgm-per{position:relative;display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:10px;color:color-mix(in srgb,var(--fc) 50%,#15202B)}
+.pgm-per b{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.pgm-per>span{font-size:24px;opacity:.6}
+.pgm-per em{font-style:normal;font-size:15px;font-weight:700;margin-left:6px;color:#3E4C57}
+.pgm-pr{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:14px;font-weight:700;color:#3E4C57}
+.pgm-prb{flex:1 1 180px;height:8px;border-radius:999px;background:color-mix(in srgb,var(--fc) 18%,#fff);overflow:hidden}
+.pgm-prb i{display:block;height:100%;border-radius:999px;background:var(--fc)}
+.pgm-next{padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.75)}
+.pgm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;margin:0 0 10px}
+.pgm-grid dt{font-size:13.5px;font-weight:700;color:var(--mute)}
+.pgm-grid dd{margin:3px 0 0;font-size:16.5px;font-weight:600}
+.pgm-grid dd b{font-size:19px;font-weight:700}
+.pgm-who{margin:0 0 4px;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:14.5px;color:var(--ink2,#3E4C57)}
+.pgm-who b{margin-right:6px;color:var(--text)}
+.pgm-who a{color:#1f6fb2;text-decoration:none}
+.pgm-who a:hover{text-decoration:underline}
+.pgm-sec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.pgm-sh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pgm-sh h3{margin:0;font-size:19px;font-weight:800}
+.pgm-sh .sp{flex:1}
+.pgm-hint{font-size:13.5px;color:var(--mute);font-weight:600}
+.pgm-cl-l{display:grid;gap:10px}
+.pgm-cl{display:grid;gap:10px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line);border-left:4px solid color-mix(in srgb,var(--fc) 70%,#fff)}
+.pgm-cl.ok{border-left-color:var(--fc)}
+.pgm-cl-h{display:grid;grid-template-columns:auto minmax(150px,auto) minmax(0,1fr) auto;align-items:center;gap:14px}
+.pgm-cn{font-size:15px;font-weight:800;min-width:38px}
+.pgm-cd b{display:block;font-size:16px;font-weight:700}
+.pgm-cd small{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.pgm-ci{min-width:0}
+.pgm-noi{font-style:normal;font-size:13.5px;font-weight:700;color:#B4532A}
+.pgm-sent{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--mute);cursor:pointer;white-space:nowrap}
+.pgm-sent:has(input:checked) .pgm-stx{color:#1D6B3A}
+.pgm-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.pgm-d{position:relative;display:grid;justify-items:center;gap:1px;padding:15px 4px 6px;border-radius:11px;background:color-mix(in srgb,var(--fc) 10%,#fff);border:1px solid color-mix(in srgb,var(--fc) 28%,#fff)}
+.pgm-d small{position:absolute;left:7px;top:3px;font-size:11.5px;line-height:1.2;color:var(--mute)}
+.pgm-d b{font-size:15px;font-weight:700}
+.pgm-d em{font-style:normal;font-size:12.5px;color:var(--mute)}
+.pgm-d.past{background:var(--card2);border-color:transparent;opacity:.6}
+.pgm-d.next{background:color-mix(in srgb,var(--fc) 58%,#000);border-color:transparent;color:#fff}
+.pgm-d.next em,.pgm-d.next small{color:inherit;opacity:.85}
+.pgm-d.mv{border-style:dashed}
+.pgm-req{padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);margin-bottom:8px;font-size:14.5px}
+.pgm-req b{display:block;font-size:13.5px;color:var(--mute);margin-bottom:3px}
+.pgm-req p{margin:0}
+.pgm-nt{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pgm-nt li{display:flex;align-items:baseline;gap:8px;padding:9px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:14.5px}
+.pgm-nt li i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--nc);transform:translateY(-1px)}
+.pgm-nc{flex:none;font-size:13px;font-weight:800;color:var(--nc)}
+.pgm-nt em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--mute)}
+.pgm-none{margin:0;padding:12px 14px;border-radius:12px;border:1px dashed var(--line2);color:var(--mute);font-size:14.5px}
+.pgm-b .pgm-sec+.mt-ah,.pgm-b .pgm-sec+.pk{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.pgm-ft{flex:none;display:flex;align-items:center;gap:8px;padding:12px 26px;border-top:1px solid var(--line);background:#fff}
+.pgm-ft .sp{flex:1}
+@media (max-width:760px){.pgm-cl-h{grid-template-columns:auto minmax(0,1fr);gap:8px 12px}.pgm-ci,.pgm-sent{grid-column:1/-1}.pgm-per b{font-size:28px}.pgm-ft{padding:10px 16px}}
+
 body.pgm-on .opc-wrap{z-index:360}
 .pgm-b .mt-info{padding-top:4px}
 .pgm-b .mt-info dt{font-size:14px}.pgm-b .mt-info dd{font-size:15.5px}
@@ -3464,7 +3523,7 @@ dialog.wide{width:min(1040px,calc(100vw - 32px))}
 .ip-none{margin:0;font-size:13.5px;color:var(--mute)}.ip-none a{color:var(--data)}
 .or-ins,.opc-ins{position:relative;z-index:2;display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}
 .or-ins em,.opc-ins em{font-style:normal;font-size:12px;font-weight:800;color:var(--mute);margin-left:2px}
-.ins-b{height:22px;padding:0 8px;border:0;border-radius:999px;background:color-mix(in srgb,var(--fc) 12%,#fff);color:var(--fc);font-size:13px;font-weight:800;cursor:pointer;transition:background .15s,transform .15s}
+.ins-b{height:22px;padding:0 8px;border:0;border-radius:999px;background:color-mix(in srgb,var(--fc) 12%,#fff);color:color-mix(in srgb,var(--fc) 62%,#000);font-size:13px;font-weight:800;cursor:pointer;transition:background .15s,transform .15s}
 .ins-b.asst{background:#fff;box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--fc) 45%,#fff)}
 .ins-b:hover{background:color-mix(in srgb,var(--fc) 22%,#fff);transform:translateY(-1px)}
 .opc-ins .ins-b{height:30px;padding:0 12px;font-size:13.5px}
@@ -9930,7 +9989,7 @@ function pkRows(ctx,q){ const area=String(ctx.area||''), L=(DB.insts||[]).filter
    ${cl?'<span class="pk-cl">일정 겹침</span>':''}<span class="sp"></span>
    ${on?`<span class="pk-on">${esc(on)}</span>`:`<button type="button" class="btn sm p" data-pk="${x.id}" data-as="주강사">주강사</button><button type="button" class="btn sm" data-pk="${x.id}" data-as="보조강사">보조</button>`}</div>`; }).join(''); }
 function pkBind(d,ctx){ const q=$('#pkQ',d), l=$('#pkL',d); if(!q||!l) return;
- const draw=()=>{ l.innerHTML=pkRows(ctx,q.value.trim()); $$('[data-pk]',l).forEach(b=>b.onclick=()=>{ const x=instById(b.dataset.pk); if(!x) return; if(ctx.clash&&ctx.clash(x)&&!confirm(`${x.name} 선생님은 다른 배정과 일정이 겹쳐요. 그래도 배정할까요?`)) return; ctx.pick(x,b.dataset.as); }); };
+ const draw=()=>{ l.innerHTML=pkRows(ctx,q.value.trim()); if(l.querySelector('[role=listitem]')) l.setAttribute('role','list'); else l.removeAttribute('role');   /* 빈 안내 글일 때는 목록 역할 없음 */ $$('[data-pk]',l).forEach(b=>b.onclick=()=>{ const x=instById(b.dataset.pk); if(!x) return; if(ctx.clash&&ctx.clash(x)&&!confirm(`${x.name} 선생님은 다른 배정과 일정이 겹쳐요. 그래도 배정할까요?`)) return; ctx.pick(x,b.dataset.as); }); };
  q.oninput=draw; draw(); }
 /* 늘봄허브 학급: 지원 기록(mapps)에 '직접 배정'으로 넣어 기존 배정 흐름(hubSyncOps)을 그대로 씀 */
 function pkHubCtx(h,done){ const W=()=>appsOf(h.id).filter(a=>a.status==='배정');
@@ -9959,8 +10018,8 @@ function mtDetail(d,h,opt={}){ const anim=opt.anim, done=opt.onChange||refresh, 
     <div class="mt-act">${a.status==='배정'?`<button type="button" class="btn sm" data-undo="${a.id}">배정 취소</button>`:`<button type="button" class="btn sm p" data-win="${a.id}" data-as="주강사">주강사 배정</button><button type="button" class="btn sm" data-win="${a.id}" data-as="보조강사">보조 배정</button>${a.status!=='미선정'&&!a.direct?`<button type="button" class="btn sm ghost" data-lose="${a.id}">미선정</button>`:''}`}</div></article>`; };
   d.innerHTML=`${opt.noHead?'':`<div class="mt-dh" style="--fc:${FIELD_LINE[h.field]||'#8A99A3'}"><div><span class="mt-fd">${esc(h.field)} · ${esc(h.sub||'')}</span><h2>${inS?esc(h.prog):`${esc(h.school)} <small>${esc(h.prog)}</small>`}</h2>
     <p class="mt-meta">${inS?'':`${esc(h.type||'')} · ${esc(h.area)} ${h.rural?'<b class="mt-rural">도서벽지</b>':''} · `}늘봄허브 ${esc(h.hub)} · 신청 ${esc(h.at)}${h.optype?` · ${esc(h.optype)}`:''}</p></div><span class="mt-st ${postState(h)}">${ST_L[postState(h)]}</span></div>`}
-   <div class="mt-info"><dl><div><dt>운영 일정</dt><dd>${(h.sched||[]).map(([w,a,b])=>`<span class="mt-sl">${w} ${a}~${b}</span>`).join('')||'협의'}</dd></div><div><dt>기간</dt><dd>${h.s?`${md(h.s)} – ${md(h.e)}`:'기간 협의'}</dd></div><div><dt>학급 · 인원</dt><dd>${h.ncls}학급 · 학급당 ${h.n}명 · ${h.ses}차시</dd></div><div><dt>장소</dt><dd>${esc(h.place||'—')}</dd></div>${inS?'':`<div><dt>학교 담당</dt><dd>${esc(h.schoolTel||'')}${h.mobile?` / ${esc(h.mobile)}`:''}${h.email?` · ${esc(h.email)}`:''}</dd></div>`}</dl>
-    ${h.reqRaw?`<div class="mt-req"><b>학교 요청사항</b><p>${esc(h.reqRaw).replace(/\n/g,'<br>')}</p></div>`:'<div class="mt-req none"><b>학교 요청사항</b><p>적힌 요청사항이 없어요</p></div>'}</div>
+   ${opt.noInfo?'':`<div class="mt-info"><dl><div><dt>운영 일정</dt><dd>${(h.sched||[]).map(([w,a,b])=>`<span class="mt-sl">${w} ${a}~${b}</span>`).join('')||'협의'}</dd></div><div><dt>기간</dt><dd>${h.s?`${md(h.s)} – ${md(h.e)}`:'기간 협의'}</dd></div><div><dt>학급 · 인원</dt><dd>${h.ncls}학급 · 학급당 ${h.n}명 · ${h.ses}차시</dd></div><div><dt>장소</dt><dd>${esc(h.place||'—')}</dd></div>${inS?'':`<div><dt>학교 담당</dt><dd>${esc(h.schoolTel||'')}${h.mobile?` / ${esc(h.mobile)}`:''}${h.email?` · ${esc(h.email)}`:''}</dd></div>`}</dl>
+    ${h.reqRaw?`<div class="mt-req"><b>학교 요청사항</b><p>${esc(h.reqRaw).replace(/\n/g,'<br>')}</p></div>`:'<div class="mt-req none"><b>학교 요청사항</b><p>적힌 요청사항이 없어요</p></div>'}</div>`}
    ${opt.extra||''}
    <div class="mt-ah"><h3>지원한 강사 <span class="num">${A.filter(a=>!a.direct).length}</span></h3>${A.length>1?'<span class="mt-hint">적합도 높은 순</span>':''}<span class="sp"></span>${A.some(a=>a.status==='배정')&&A.some(a=>a.status==='신청')?'<button type="button" class="btn sm" id="mtRest">나머지 미선정 처리</button>':''}</div>
    ${R.length?`<div class="mt-cmp">${R.map(card).join('')}</div>`:'<div class="mt-none"><b>아직 지원한 강사가 없어요</b><span>강사 지원센터 수업 신청에 올라가 있어요. 지원이 들어오면 알림이 와요.</span></div>'}
@@ -10016,13 +10075,32 @@ let SCH={org:null,key:null};
 function schGroups(org){ const os=DB.ops.filter(o=>o.org===org).sort((a,b)=>String(a.start||'9').localeCompare(String(b.start||'9'))||String(a.t1).localeCompare(String(b.t1))||(a.cls||0)-(b.cls||0)||a.no-b.no);
  const m=new Map(); os.forEach(o=>{ const k=opKey(o); if(!m.has(k)) m.set(k,{key:k,hub:o.hub?(DB.hub||[]).find(h=>h.id===o.hub):null,ops:[]}); m.get(k).ops.push(o); }); return {os,G:[...m.values()]}; }
 function grpState(g){ if(g.hub){ const st=postState(g.hub), A=appsOf(g.hub.id); return {cls:st,txt:st==='new'?`새 지원 ${A.filter(a=>!a.seen).length}`:st==='has'?`지원 ${A.length}`:ST_L[st]}; } return g.ops.every(isAsg)?{cls:'done',txt:'배정 완료'}:{cls:'none',txt:'직접 배정'}; }
-function schClassesHTML(ops){ return `<div class="sch-cls"><div class="mt-ah"><h3>학급 <span class="num">${ops.length}</span></h3></div><div class="sch-cl-l">${ops.map((o,i)=>`<div class="sch-cl ${isAsg(o)?'ok':''}"><b class="sch-cn">${ops.length>1?`${i+1}반`:'학급'}</b><span class="sch-cd num">${o.start?`${md(o.start)} – ${md(o.end)}`:'기간 협의'}<small>${(o.dates||[]).length}회 · ${esc(o.t1)}–${esc(o.t2)}</small></span><span class="sch-ci">${instChipsView(o,'or-ins',true)}</span><label class="sch-sent"><span class="tg"><input type="checkbox" data-sent="${o.no}" ${o.sent?'checked':''} aria-label="${ops.length>1?i+1+'반 ':''}공문 발송 완료"><span></span></span>공문</label><button type="button" class="btn sm" data-opc="${o.no}">학급 상세</button></div>`).join('')}</div></div>`; }
-function schClassesBind(d){ $$('[data-sent]',d).forEach(c=>c.onchange=()=>{ DB.ops.find(o=>o.no==c.dataset.sent).sent=c.checked; save(c.checked?'발송 완료 처리했어요':'발송 완료를 취소했어요'); drawNav(); });
- $$('[data-opc]',d).forEach(b=>b.onclick=()=>opCardOpen(+b.dataset.opc,b)); }
-function schManualHTML(g,noHead){ const o=g.ops[0]; return `${noHead?'':`<div class="mt-dh" style="--fc:${FIELD_LINE[o.field]||'#8A99A3'}"><div><span class="mt-fd">${esc(o.field||'기타')}</span><h2>${esc(o.prog)}</h2><p class="mt-meta">운영센터에서 직접 등록 · 신청 ${esc(o.applied||'—')}</p></div><span class="mt-st ${grpState(g).cls}">${grpState(g).txt}</span></div>`}
-  <div class="mt-info"><dl><div><dt>운영 일정</dt><dd>${String(o.days||'').split(/,\s*/).filter(Boolean).map(w=>`<span class="mt-sl">${esc(w)} ${esc(o.t1)}~${esc(o.t2)}</span>`).join('')||'협의'}</dd></div><div><dt>기간</dt><dd>${o.start?`${md(o.start)} – ${md(o.end)}`:'기간 협의'}</dd></div><div><dt>학급 · 인원</dt><dd>${g.ops.length}학급 · 학급당 ${o.n}명 · ${o.ses}차시</dd></div><div><dt>학년</dt><dd>${esc(o.grade||'미정')}</dd></div></dl>
-   ${(o.notes||[]).length?`<div class="mt-req"><b>수업 신청 참고사항</b><p>${o.notes.map(n=>esc(n.text)).join('<br>')}</p></div>`:'<div class="mt-req none"><b>수업 신청 참고사항</b><p>적힌 참고사항이 없어요</p></div>'}</div>
-  ${schClassesHTML(g.ops)}${pkHTML()}`; }
+/* ───────── 학교 프로그램 창: 학급 상세까지 한 화면에 (겹치는 정보는 한 번만) ─────────
+   위: 분야 · 상태 · 학교 · 프로그램 · 기간 · 요일 시간 · 진행 / 정보: 학급 · 인원 · 학년 · 차시 · 신청 일시 · 학교 담당자
+   학급: 학급마다 기간 · 회차 · 강사 · 공문 + 수업 일자 / 참고사항 / (늘봄허브) 지원한 강사 / 강사 직접 배정 / 아래: 달력 · 신청 수정 */
+function pgmSum(ops){ const today=asOf(), S=ops.map(o=>o.start).filter(Boolean).sort(), E=ops.map(o=>o.end).filter(Boolean).sort(), all=ops.flatMap(o=>o.dates||[]);
+ const same=ops.every(o=>o.days===ops[0].days&&o.t1===ops[0].t1&&o.t2===ops[0].t2);
+ return {s:S[0],e:E[E.length-1],tot:all.length,dn:all.filter(d=>d<today).length,next:all.filter(d=>d>=today).sort()[0],when:same?`${esc(ops[0].days||'요일 협의')} · ${esc(ops[0].t1)}–${esc(ops[0].t2)}`:'요일 · 시간은 학급마다 달라요'}; }
+function pgmFaceHTML(g){ const o=g.ops[0], h=g.hub, st=grpState(g), m=pgmSum(g.ops), nos=g.ops.map(x=>x.no);
+ const where=KINDV()?esc(kindOf(o)||''):(o.city?`${esc(SHORT(regionOf(o.city)))} · ${esc(o.city)}`:'');
+ return `<span class="spc-blob" aria-hidden="true"></span><button type="button" class="pgm-x" id="pgmX" aria-label="닫기">${ic('x')}</button>
+  <div class="spc-top"><span class="spc-f">${esc(o.field||'기타')}${h&&h.sub&&h.sub!==o.field?` · ${esc(h.sub)}`:''}</span><span class="spc-st ${st.cls}">${st.txt}</span><span class="sp"></span><span class="pgm-meta">${where?where+' · ':''}<span class="num">연번 ${nos[0]}${nos.length>1?` 외 ${nos.length-1}`:''}</span> · ${h?`늘봄허브 ${esc(h.hub)}`:'운영센터에서 직접 등록'}</span></div>
+  <p class="pgm-sch">${esc(SCH.org)}</p><h2 id="pgmT">${esc(o.prog)}</h2>
+  <div class="pgm-per">${m.s?`<b class="num">${md(m.s)}</b><span>–</span><b class="num">${md(m.e)}</b>`:'<b>기간 협의</b>'}<em>${m.when}</em></div>
+  <div class="pgm-pr"><span class="pgm-prb" aria-hidden="true"><i style="width:${m.tot?m.dn/m.tot*100:0}%"></i></span><span class="num">${m.dn} / ${m.tot}회 진행</span>${m.next?`<span class="pgm-next">다음 수업 <b class="num">${md(m.next)}(${WDN[dt(m.next).getDay()]})</b></span>`:m.tot?'<span class="pgm-next">모든 회차를 마쳤어요</span>':'<span class="pgm-next">수업 일자 미정</span>'}</div>`; }
+function pgmInfoHTML(g){ const o=g.ops[0], h=g.hub, c={contact:o.contact,tel:o.tel||(h&&h.schoolTel),mobile:o.mobile||(h&&h.mobile),email:o.email||(h&&h.email)}, has=c.contact||c.tel||c.mobile||c.email;
+ return `<dl class="pgm-grid"><div><dt>학급 · 인원</dt><dd><b class="num">${g.ops.length}</b>학급 · 학급당 <b class="num">${o.n}</b>명</dd></div><div><dt>학년</dt><dd>${esc(String(o.grade||'미정').replace(/\s/g,'').replace(/,/g,' · '))}</dd></div><div><dt>차시</dt><dd><b class="num">${o.ses}</b>차시</dd></div><div><dt>신청 일시</dt><dd class="num">${esc((h&&h.at)||o.applied||'-')}</dd></div>${h&&h.place?`<div><dt>장소</dt><dd>${esc(h.place)}</dd></div>`:''}</dl>
+  <p class="pgm-who"><b>학교 담당자</b> ${has?`${esc(c.contact||'-')}${c.tel?` · <a href="tel:${esc(c.tel)}">${esc(c.tel)}</a>`:''}${c.mobile?` / <a href="tel:${esc(c.mobile)}">${esc(c.mobile)}</a>`:''}${c.email?` · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}`:'<span class="mute">아직 적지 않았어요 · 신청 수정에서 적어요</span>'}</p>`; }
+function pgmClassesHTML(ops){ const today=asOf(), N=ops.length;
+ return `<section class="pgm-sec" aria-labelledby="pgmCls"><div class="pgm-sh"><h3 id="pgmCls">학급 <span class="num">${N}</span></h3>${N>1?'<span class="pgm-hint">강사 · 공문 · 수업 일자는 학급마다 따로예요</span>':''}</div><div class="pgm-cl-l">${ops.map((o,i)=>{ const D=o.dates||[], nx=D.find(d=>d>=today);
+  return `<article class="pgm-cl ${isAsg(o)?'ok':''}"><div class="pgm-cl-h"><b class="pgm-cn">${N>1?`${i+1}반`:'학급'}</b><span class="pgm-cd"><b class="num">${o.start?`${md(o.start)} – ${md(o.end)}`:'기간 협의'}</b><small class="num">${D.length}회 · ${esc(o.t1)}–${esc(o.t2)}${N>1?` · 연번 ${o.no}`:''}</small></span><span class="pgm-ci">${instChipsView(o,'or-ins',true)||'<em class="pgm-noi">강사 미배정</em>'}</span><label class="pgm-sent"><span class="tg"><input type="checkbox" data-sent="${o.no}" ${o.sent?'checked':''} aria-label="${N>1?i+1+'반 ':''}공문 발송 완료"><span></span></span><span class="pgm-stx">${o.sent?'공문 보냄':'공문 안 보냄'}</span></label></div>
+   <div class="pgm-days">${D.map((d,k)=>{ const mv=o.moved&&o.moved[d]; return `<span class="pgm-d ${d<today?'past':''} ${d===nx?'next':''} ${mv?'mv':''}" ${mv?`title="원래 ${md(mv)}"`:''}><small class="num">${k+1}</small><b class="num">${md(d)}</b><em>${WDN[dt(d).getDay()]}</em></span>`; }).join('')||'<p class="empty">수업 일자가 없어요</p>'}</div></article>`; }).join('')}</div></section>`; }
+function pgmNotesHTML(g){ const o=g.ops[0], h=g.hub, NT=o.notes||[];
+ return `<section class="pgm-sec"><div class="pgm-sh"><h3>수업 신청 참고사항</h3><span class="sp"></span><button type="button" class="btn sm" id="pgmNote">${ic('edit')}수정</button></div>
+  ${h&&h.reqRaw?`<div class="pgm-req"><b>학교 요청사항(늘봄허브)</b><p>${esc(h.reqRaw).replace(/\n/g,'<br>')}</p></div>`:''}
+  ${NT.length?`<ul class="pgm-nt">${NT.map(n=>`<li style="--nc:${noteColor(n.cat)}"><i></i><span class="pgm-nc">${esc(n.cat||'기타')}</span>${esc(n.text)}<em>${esc(n.src||'학교')}</em></li>`).join('')}</ul>`:(h&&h.reqRaw?'':'<p class="pgm-none">적힌 참고사항이 없어요</p>')}</section>`; }
+function schClassesBind(d){ $$('[data-sent]',d).forEach(c=>c.onchange=()=>{ DB.ops.find(o=>o.no==c.dataset.sent).sent=c.checked; const t=c.closest('.pgm-sent')?.querySelector('.pgm-stx'); if(t) t.textContent=c.checked?'공문 보냄':'공문 안 보냄'; save(c.checked?'발송 완료 처리했어요':'발송 완료를 취소했어요'); drawNav(); }); }
+function pgmJump(fn){ $('#pgm')?.remove(); document.body.classList.remove('pgm-on'); const w=$('#schSh'); if(w&&!w.hidden){ w.hidden=true; document.body.classList.remove('mts-on'); } fn(); }
 function schSheet(org,key,from){ let w=$('#schSh');
  if(!w){ document.body.insertAdjacentHTML('beforeend',`<div id="schSh" class="mts" hidden><div class="mts-dim"></div><aside class="mts-p sch-p" role="dialog" aria-modal="true" aria-labelledby="schT"><header class="sch-h" id="schH"></header><div class="sch-b"><p class="sch-tip">카드를 누르면 자세한 내용을 보고 강사를 배정할 수 있어요</p><div class="spc-grid" id="schG"></div></div></aside></div>`); w=$('#schSh');
   $('.mts-dim',w).onclick=schClose; document.addEventListener('keydown',e=>{ const ww=$('#schSh'); if(e.key==='Escape'&&ww&&!ww.hidden&&!$('#opcW')&&!$('#pgm')&&!$('#dlg')?.open){ e.stopPropagation(); e.preventDefault(); schClose(); } },true); }
@@ -10059,19 +10137,19 @@ function schPaint(first){ const inl=SCH.inline&&$('#snSch'), w=inl||$('#schSh');
  if($('#pgm')) pgmFill(); }
 /* 프로그램 카드 → 크게 펼쳐 보기 (자세한 내용 + 강사 배정) */
 function pgmOpen(key,from){ $('#pgm')?.remove(); SCH.key=key; const {G}=schGroups(SCH.org), g=G.find(x=>x.key===key); if(!g) return; const o=g.ops[0];
- document.body.insertAdjacentHTML('beforeend',`<div id="pgm" class="pgm" role="dialog" aria-modal="true" aria-labelledby="pgmT"><div class="pgm-bg"></div><section class="pgm-c" style="--fc:${FIELD_LINE[o.field]||'#8A99A3'}" tabindex="-1"><header class="pgm-face" id="pgmH"></header><div class="pgm-b mt-d" id="pgmD"></div></section></div>`);
+ document.body.insertAdjacentHTML('beforeend',`<div id="pgm" class="pgm" role="dialog" aria-modal="true" aria-labelledby="pgmT"><div class="pgm-bg"></div><section class="pgm-c" style="--fc:${FIELD_LINE[o.field]||'#8A99A3'}" tabindex="-1"><header class="pgm-face" id="pgmH"></header><div class="pgm-b mt-d" id="pgmD"></div><footer class="pgm-ft"><button type="button" class="btn" id="pgmCal">${ic('cal')}달력에서 보기</button><span class="sp"></span><button type="button" class="btn p" id="pgmEdit">${ic('edit')}신청 수정</button></footer></section></div>`);
  document.body.classList.add('pgm-on'); const w=$('#pgm'), c=$('.pgm-c',w); pgmFill(true);
  const r0=from&&from.getBoundingClientRect(), r1=c.getBoundingClientRect(); c.style.transformOrigin='0 0';
  if(r0) c.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(${r0.width/r1.width},${r0.height/r1.height})`,opacity:.5},{transform:'none',opacity:1}],{...springEase(250,25)});
  $('.pgm-bg',w).animate([{opacity:0},{opacity:1}],{duration:220}); w._from=from; setTimeout(()=>c.focus(),40);
  $('.pgm-bg',w).onclick=pgmClose;
  const key2=e=>{ if(!$('#pgm')){ document.removeEventListener('keydown',key2,true); return; } if(e.key==='Escape'&&!$('#opcW')&&!$('#dlg')?.open){ e.stopPropagation(); e.preventDefault(); pgmClose(); } }; document.addEventListener('keydown',key2,true); }
-function pgmFill(first){ const w=$('#pgm'); if(!w) return; const {G}=schGroups(SCH.org), g=G.find(x=>x.key===SCH.key); if(!g){ pgmClose(); return; } const o=g.ops[0], h=g.hub, st=grpState(g), d=$('#pgmD',w), y=d.scrollTop;
- $('#pgmH',w).innerHTML=`<span class="spc-blob" aria-hidden="true"></span><button type="button" class="pgm-x" id="pgmX" aria-label="닫기">${ic('x')}</button><div class="spc-top"><span class="spc-f">${esc(o.field||'기타')}${h&&h.sub&&h.sub!==o.field?` · ${esc(h.sub)}`:''}</span><span class="spc-st ${st.cls}">${st.txt}</span></div><p class="pgm-sch">${esc(SCH.org)}</p><h2 id="pgmT">${esc(o.prog)}</h2><p>${h?`늘봄허브 ${esc(h.hub)} · 신청 ${esc(h.at)}`:'운영센터에서 직접 등록'}</p>`;
- $('#pgmX',w).onclick=pgmClose;
- const again=()=>{ refresh(); };
- if(h) mtDetail(d,h,{anim:false,inSchool:true,noHead:true,extra:schClassesHTML(g.ops),bind:schClassesBind,onChange:again});
- else { d.innerHTML=schManualHTML(g,true); schClassesBind(d); pkBind(d,pkOpsCtx(g.ops,again)); }
+function pgmFill(first){ const w=$('#pgm'); if(!w) return; const {G}=schGroups(SCH.org), g=G.find(x=>x.key===SCH.key); if(!g){ pgmClose(); return; } const o=g.ops[0], h=g.hub, d=$('#pgmD',w), y=d.scrollTop;
+ $('#pgmH',w).innerHTML=pgmFaceHTML(g); $('#pgmX',w).onclick=pgmClose;
+ const again=()=>{ refresh(); }, blocks=pgmInfoHTML(g)+pgmClassesHTML(g.ops)+pgmNotesHTML(g), bind=x=>{ schClassesBind(x); $('#pgmNote',x).onclick=()=>opDialog(o); };
+ if(h) mtDetail(d,h,{anim:false,inSchool:true,noHead:true,noInfo:true,extra:blocks,bind,onChange:again});
+ else { d.innerHTML=blocks+pkHTML(); bind(d); pkBind(d,pkOpsCtx(g.ops,again)); }
+ $('#pgmCal',w).onclick=()=>pgmJump(()=>goCal(o)); $('#pgmEdit',w).onclick=()=>opDialog(o);
  if(!first) d.scrollTop=y; }
 function pgmClose(){ const w=$('#pgm'); if(!w) return; const c=$('.pgm-c',w), f=w._from&&document.contains(w._from)?w._from:$(`.spc[data-k="${CSS.escape(SCH.key||'')}"]`), r2=f&&f.getBoundingClientRect(), r3=c.getBoundingClientRect();
  const an=c.animate(r2?[{transform:'none',opacity:1},{transform:`translate(${r2.left-r3.left}px,${r2.top-r3.top}px) scale(${r2.width/r3.width},${r2.height/r3.height})`,opacity:0}]:[{opacity:1},{opacity:0}],{duration:240,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
