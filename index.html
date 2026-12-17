@@ -2785,7 +2785,7 @@ body.pgm-on .opc-wrap{z-index:360}
 .sn-l{position:sticky;top:12px;max-height:calc(100vh - 140px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .sn-g+.sn-g{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .sn-gh{display:flex;align-items:center;gap:8px;padding:4px 6px 8px;font-size:13px;font-weight:700;color:var(--mute)}.sn-gh b{color:var(--text)}.sn-lg{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute2)}.sn-lg .sn-d+.sn-d{margin-left:6px}
-.sn-c2{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}
+.sn-c2{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--snr,1),auto);grid-auto-flow:column;gap:2px 4px}   /* 가나다순으로 왼쪽 칸을 위에서 아래로 먼저 채우고 오른쪽 칸으로 */
 .sn-i{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;min-width:0;padding:8px 9px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
 .sn-i:hover{background:var(--card2)}.sn-i[aria-current="true"]{background:color-mix(in srgb,var(--data) 11%,#fff);color:var(--data);font-weight:800}
 .sn-i:focus-visible{outline:2px solid var(--data);outline-offset:-2px}
@@ -10001,7 +10001,7 @@ function schNamesHTML(L){ if(!L.length) return '<p class="empty" style="padding:
  const by={}; L.forEach(o=>{ (by[o.org]=by[o.org]||[]).push(o); });
  const orgs=Object.keys(by).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));   /* 지역과 상관없이 가나다 순 */
  if(!orgs.includes(SN_SEL)) SN_SEL=orgs[0];
- return `<div class="sn"><nav class="sn-l" aria-label="학교 ${orgs.length}곳"><div class="sn-gh"><span>학교 <b class="num">${orgs.length}</b>곳 · 가나다 순 · 숫자는 학급</span><span class="sn-lg"><i class="sn-d"></i>모두 배정<i class="sn-d un"></i>미배정 있음</span></div><div class="sn-c2">${orgs.map(org=>{ const os=by[org], un=os.filter(o=>!isAsg(o)).length;
+ return `<div class="sn"><nav class="sn-l" aria-label="학교 ${orgs.length}곳"><div class="sn-gh"><span>학교 <b class="num">${orgs.length}</b>곳 · 가나다 순 · 숫자는 학급</span><span class="sn-lg"><i class="sn-d"></i>모두 배정<i class="sn-d un"></i>미배정 있음</span></div><div class="sn-c2" style="--snr:${Math.ceil(orgs.length/2)||1}">${orgs.map(org=>{ const os=by[org], un=os.filter(o=>!isAsg(o)).length;
    return `<button type="button" class="sn-i" data-org="${esc(org)}" aria-current="${org===SN_SEL}" title="${esc(org)}${un?` · 미배정 ${un}학급`:''}"><i class="sn-d ${un?'un':''}"></i><span>${esc(org)}</span><small class="num">${os.length}</small></button>`; }).join('')}</div></nav>
   <section class="sn-p" id="snP" aria-live="polite">${SN_PANE}</section></div>`; }
 const SN_PANE='<div class="sch-p sn-sch" id="snSch"><header class="sch-h"></header><div class="sch-b"><p class="sch-tip">카드를 누르면 자세한 내용을 보고 강사를 배정할 수 있어요</p><div class="spc-grid"></div></div></div>';
@@ -10010,7 +10010,7 @@ function schNamesBind(box,L){ const P=$('#snP',box); if(!P) return;
  const pick=(org,btn)=>{ SN_SEL=org; $$('.sn-i',box).forEach(x=>x.setAttribute('aria-current',String(x===btn)));
   if(matchMedia('(max-width:760px)').matches) return schSheet(org,null,btn);   /* 좁은 화면은 바로 학교 창 */
   wire(); P.firstElementChild&&P.firstElementChild.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'}); P.scrollTop=0; };
- const I=$$('.sn-i',box); I.forEach((b,ix)=>{ b.onclick=()=>pick(b.dataset.org,b); b.onkeydown=e=>{ const st={ArrowDown:2,ArrowUp:-2,ArrowRight:1,ArrowLeft:-1}[e.key]; if(!st) return; e.preventDefault(); const nb=I[ix+st]; if(nb){ nb.focus(); pick(nb.dataset.org,nb); } };   /* 두 줄: 위아래는 2칸씩 */ });
+ const I=$$('.sn-i',box); I.forEach((b,ix)=>{ b.onclick=()=>pick(b.dataset.org,b); b.onkeydown=e=>{ const R=Math.ceil(I.length/2), st={ArrowDown:1,ArrowUp:-1,ArrowRight:R,ArrowLeft:-R}[e.key]; if(!st) return; e.preventDefault(); const nb=I[ix+st]; if(nb){ nb.focus(); pick(nb.dataset.org,nb); } };   /* 두 칸(왼쪽부터 세로로 채움): 위아래 1칸, 좌우는 옆 칸 같은 줄 */ });
  wire(); const on=$('.sn-i[aria-current="true"]',box); if(on) on.scrollIntoView({block:'nearest'}); }
 let SCH={org:null,key:null};
 function schGroups(org){ const os=DB.ops.filter(o=>o.org===org).sort((a,b)=>String(a.start||'9').localeCompare(String(b.start||'9'))||String(a.t1).localeCompare(String(b.t1))||(a.cls||0)-(b.cls||0)||a.no-b.no);
