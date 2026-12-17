@@ -7204,9 +7204,9 @@ DB.budget.forEach(b=>{ if(b.bm===undefined){ const it=DB.bplan.items.slice().sor
 const BG={sec:'all',q:'',last:null,io:null};
 const bmOf=id=>DB.bplan.items.find(x=>x.id===id);
 function bmStat(it){ const L=DB.budget.filter(b=>b.bm===it.id), done=L.filter(b=>b.done).reduce((s,b)=>s+(+b.amt||0),0), plan=L.filter(b=>!b.done).reduce((s,b)=>s+(+b.amt||0),0), amt=+it.amt||0;
- return {L,amt,done,plan,used:done+plan,left:amt-done-plan,pct:amt?(done+plan)/amt:0,pd:amt?done/amt:0}; }
+ return {L,amt,done,plan,used:done+plan,left:amt-done,avail:amt-done-plan,pct:amt?(done+plan)/amt:0,pd:amt?done/amt:0}; }   /* 남은 금액 = 편성 − 집행 완료(지출 예정은 빼지 않음) · avail = 예정까지 뺀 쓸 수 있는 금액 */
 function bgTotals(){ const items=DB.bplan.items, amt=items.reduce((s,x)=>s+(+x.amt||0),0), all=DB.budget.reduce((s,b)=>s+(+b.amt||0),0), done=DB.budget.filter(b=>b.done).reduce((s,b)=>s+(+b.amt||0),0);
- const none=DB.budget.filter(b=>!bmOf(b.bm)).reduce((s,b)=>s+(+b.amt||0),0); return {amt,all,done,plan:all-done,left:amt-all,none}; }
+ const none=DB.budget.filter(b=>!bmOf(b.bm)).reduce((s,b)=>s+(+b.amt||0),0); return {amt,all,done,plan:all-done,left:amt-done,avail:amt-all,none}; }
 const bState=p=>p>1?'over':p>=.8?'warn':'ok';
 const bStateL={ok:'여유',warn:'주의',over:'초과'};
 const monthKey=w=>{ const m=String(w||'').match(/(\d{2,4})\D+(\d{1,2})/); if(!m) return ''; const y=m[1].length===2?2000+ +m[1]:+m[1]; return `${y}-${pad(+m[2])}`; };
@@ -7341,7 +7341,7 @@ VIEWS.budget=(el)=>{
   <section class="card bd-strip-c" aria-labelledby="bdST"><div class="card-h"><h2 id="bdST">비목별 편성 비중</h2><span class="sp"></span><div class="bd-leg">${BSEC.map(s=>`<span><i style="background:${s.c}"></i>${s.s}</span>`).join('')}<span><i class="h"></i>남은 예산(집행 완료만 뺌)</span></div></div>
    <div class="bd-strip" id="bdStrip">${items.map((it,i)=>{ const st=bmStat(it), sc=secOf(it.sec), w=T.amt?it.amt/T.amt*100:0; return `<button type="button" class="bd-seg ${1-st.pd>.45?'wet':''}" data-bm="${it.id}" style="--g:${w.toFixed(3)};--c:${sc.c};--f:${Math.max(0,1-st.pd)};--i:${i}" aria-label="${esc(it.name)} 편성 ${n(it.amt)}원, 집행 ${n(st.done)}원, 남은 ${n(it.amt-st.done)}원" title="${esc(it.name)} · 남은 ${n(it.amt-st.done)}원${st.plan?` (쓸 예정 ${n(st.plan)}원)`:''}"><span class="bd-sf"><svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q15 0 30 6T60 6T90 6T120 6V12H0z"/></svg></span>${w>6?`<span class="bd-sn">${esc(it.name)}</span><span class="bd-sv num">${man(it.amt)}</span>`:''}</button>`; }).join('')}</div></section>
   <section class="card bd-burn" aria-labelledby="bdBT"><div class="card-h"><h2 id="bdBT">누적 지출 흐름</h2><div class="seg slide bd-zm" role="tablist" aria-label="눈금"><i class="seg-th" aria-hidden="true"></i><button type="button" role="tab" class="seg-b" data-z="1" aria-selected="${BG.zoom!==false}">지출 확대</button><button type="button" role="tab" class="seg-b" data-z="0" aria-selected="${BG.zoom===false}">편성 기준</button></div><span class="sp"></span><div class="bd-leg"><span><i style="background:var(--ink)"></i>집행 완료</span><span><i class="dash"></i>지출 예정 포함</span><span id="bdLegP"><i class="pace"></i>고르게 쓸 때</span></div></div><div class="bd-fig" id="bdBurn"></div></section>
-  <section class="card bd-secs" aria-labelledby="bdGT"><div class="card-h"><h2 id="bdGT">구분별 남은 예산</h2></div><div id="bdSecs">${BSEC.map((s,i)=>{ const L=items.filter(x=>x.sec===s.k), a=L.reduce((q,x)=>q+x.amt,0), u=L.reduce((q,x)=>q+bmStat(x).used,0), d=L.reduce((q,x)=>q+bmStat(x).done,0); return `<div class="bd-sr" style="--c:${s.c};--i:${i}"><div class="bd-srh"><b>${s.s}</b><span>${s.g!==s.s?esc(s.g):''}</span><span class="sp"></span><em class="num">${n(a-u)}</em><small>/ ${man(a)}</small></div><div class="bd-sb"><i class="pl" style="--w:${a?Math.min(100,u/a*100):0}%"></i><i class="dn" style="--w:${a?Math.min(100,d/a*100):0}%"></i></div></div>`; }).join('')}</div></section>
+  <section class="card bd-secs" aria-labelledby="bdGT"><div class="card-h"><h2 id="bdGT">구분별 남은 예산</h2></div><div id="bdSecs">${BSEC.map((s,i)=>{ const L=items.filter(x=>x.sec===s.k), a=L.reduce((q,x)=>q+x.amt,0), u=L.reduce((q,x)=>q+bmStat(x).used,0), d=L.reduce((q,x)=>q+bmStat(x).done,0); return `<div class="bd-sr" style="--c:${s.c};--i:${i}"><div class="bd-srh"><b>${s.s}</b><span>${s.g!==s.s?esc(s.g):''}</span><span class="sp"></span><em class="num">${n(a-d)}</em><small>/ ${man(a)}</small></div><div class="bd-sb"><i class="pl" style="--w:${a?Math.min(100,u/a*100):0}%"></i><i class="dn" style="--w:${a?Math.min(100,d/a*100):0}%"></i></div></div>`; }).join('')}</div></section>
   <div class="bd-grid" id="bdGrid">${BSEC.map(s=>{ const L=items.filter(x=>x.sec===s.k); if(!L.length) return ''; return `<h3 class="bd-gh" style="--c:${s.c}"><i></i>${s.s}${s.g!==s.s?`<small>${esc(s.g)}</small>`:''}</h3>${L.map(it=>{ const st=bmStat(it), stt=bState(st.pct); return `<article class="bd-card ${stt}" data-bm="${it.id}" style="--c:${s.c}" tabindex="0" role="button" aria-label="${esc(it.name)} 자세히 보기, 남은 ${n(st.left)}원">
     <div class="bd-ch"><span class="bd-ic">${bIcon(it.id,it.sec)}</span><b>${esc(it.name)}</b><span class="bd-st ${stt}"><i></i>${bStateL[stt]}</span></div>
     <div class="bd-body"><div class="bd-left"><small>남은 금액</small><b class="num" data-from="${it.amt}" data-to="${st.left}">${n(st.left)}</b><span class="bd-of2 num">/ ${man(it.amt)}</span></div>
@@ -7354,7 +7354,7 @@ VIEWS.budget=(el)=>{
  odometer($('#bdLeft'),T.left); $('#bdLeft').classList.toggle('neg',T.left<0);
  /* 큰 게이지 */
  const hero=$('.bd-hr'); bAnimGauge(hero,0);
- const pc=$('#bdPct'), t0=performance.now(), P=T.amt?T.left/T.amt*100:0; const f=now=>{ const k=Math.min(1,(now-t0)/1400), e=1-Math.pow(1-k,4); pc.textContent=(P*e).toFixed(P<10?1:0); if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+ const pc=$('#bdPct'), t0=performance.now(), P=T.amt?T.left/T.amt*100:0; const f=now=>{ const k=Math.min(1,(now-t0)/1400), e=1-Math.pow(1-k,4); pc.textContent=(P*e).toFixed(P<10||(P>99&&P<100)?1:0);   /* 99.7%를 100으로 올려 보이지 않게 */ if(k<1) requestAnimationFrame(f); }; requestAnimationFrame(f);
  /* 띠: 순서대로 자라고 물이 차오름 */
  $$('.bd-seg',el).forEach((s,i)=>{ s.animate([{transform:'scaleX(0)',opacity:0},{transform:'none',opacity:1}],{duration:620,delay:i*45,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}); const sf=s.querySelector('.bd-sf'); sf.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:1100,delay:500+i*45,easing:'cubic-bezier(.3,1.3,.5,1)',fill:'backwards'});
   const it=bmOf(s.dataset.bm), st=bmStat(it); chartTip(s,`<b>${esc(it.name)}</b><div><span>편성</span>${n(it.amt)}원</div><div><span>사용</span>${n(st.used)}원 (${(st.pct*100).toFixed(1)}%)</div><div><span>남은 금액</span>${n(st.left)}원</div>`); s.onclick=()=>bmOpen(it.id,s); });
@@ -7384,7 +7384,7 @@ function bRoll(el,from,to,dur){ if(!el) return; const t0=performance.now(); cons
 function bDrop(c,L){ const it=bmOf(L.bm), st=bmStat(it); const chip=document.createElement('span'); chip.className='bd-coin num'; chip.textContent=`−${n(L.amt)}`; c.appendChild(chip);
  chip.animate([{transform:'translate(-50%,10px) scale(.6)',opacity:0},{transform:'translate(-50%,-18px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-70px) scale(1)',opacity:0}],{duration:1500,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).onfinish=()=>chip.remove();
  c.animate([{transform:'none'},{transform:'scale(.97)'},{transform:'scale(1.02)'},{transform:'none'}],{duration:520,easing:'ease-out'});
- const b=c.querySelector('.bd-left b'); bRoll(b,st.left+L.amt,st.left,900);
+ const b=c.querySelector('.bd-left b'); if(L.done) bRoll(b,st.left+L.amt,st.left,900);   /* 지출 예정은 남은 금액이 그대로라 숫자는 안 굴림 */
  const w=c.querySelector('.bd-gw'), L0=2*Math.PI*50, pd0=st.amt?Math.max(0,st.done-(L.done?L.amt:0))/st.amt:0, pu0=st.amt?Math.max(0,st.used-L.amt)/st.amt:0; bAnimGauge(w,0,[Math.min(1,pu0)*L0,Math.min(1,pd0)*L0]); c.querySelector('.bd-bul').animate([{transform:'scaleX(1.03)'},{transform:'none'}],{duration:500,easing:'cubic-bezier(.3,1.5,.5,1)'});
  }
 function bLog(first){ const tb=$('#bdTb'); if(!tb) return; const q=BG.q.trim();
@@ -7511,8 +7511,8 @@ function budDialog(i,bm,when){
  if(!LOCK&&!SHEET&&!MINS) datePick($('#b-pd'));
  { const ph=()=>{ const d=(($('#b-when')._days||[])[0])||'', k=prDate($('#b-m').value,b2k(d)); $('#b-pd').placeholder=k?`비우면 자동: ${k2b(k)}`:'날짜를 고르세요…'; }; $('#b-m').addEventListener('change',ph); $('#b-bm').addEventListener('change',()=>setTimeout(ph,0)); $('#b-when').addEventListener('click',()=>setTimeout(ph,300)); document.addEventListener('pointerup',function f(){ if(!$('#b-pd')){ document.removeEventListener('pointerup',f); return; } setTimeout(ph,0); }); ph(); }
  if(isNew){ const autoM=()=>{ if(!$('#b-m').dataset.touched) $('#b-m').value=isPayBm(bmOf($('#b-bm').value))?'인건비(원천징수)':''; }; $('#b-m').onchange=()=>{ $('#b-m').dataset.touched='1'; }; $('#b-bm').addEventListener('change',autoM); }
- const prev=()=>{ const it=bmOf($('#b-bm').value), box=$('#bPrev'); if(!it){ box.innerHTML=''; return; } const st=bmStat(it), cur=isNew?0:(b.bm===it.id?+b.amt||0:0), after=st.left+cur-(+$('#b-amt').value||0), p=it.amt?(it.amt-after)/it.amt:0;
-  box.innerHTML=`<div class="bd-pv ${bState(p)}"><span>등록하면 <b>${esc(it.name)}</b> 남은 금액</span><b class="num">${n(after)}원</b><span class="bd-pvb"><i style="width:${Math.min(100,Math.max(0,p*100))}%"></i></span></div>`; };
+ const prev=()=>{ const it=bmOf($('#b-bm').value), box=$('#bPrev'); if(!it){ box.innerHTML=''; return; } const st=bmStat(it), cur=isNew?0:(b.bm===it.id?+b.amt||0:0), after=st.avail+cur-(+$('#b-amt').value||0), p=it.amt?(it.amt-after)/it.amt:0;
+  box.innerHTML=`<div class="bd-pv ${bState(p)}"><span>등록하면 <b>${esc(it.name)}</b> 남은 금액(지출 예정 포함)</span><b class="num">${n(after)}원</b><span class="bd-pvb"><i style="width:${Math.min(100,Math.max(0,p*100))}%"></i></span></div>`; };
  mdatePick($('#b-when'),bDays(b));
  const pay=()=>isPayBm(bmOf($('#b-bm').value));
  const PAY_DEF=50000; const mode=()=>{ const p=pay(); $('#bGrid').classList.toggle('pay',p); if(p&&!(+$('#b-unit').value)){ $('#b-unit').value=PAY_DEF; if(!(+$('#b-amt').value)) setTimeout(()=>calc(),0); } $('#b-unitL').textContent=p?'차시당 단가(원)':'단가(원)'; $('#b-cntL').textContent=p?'인원(명)':'횟수'; $('#b-sesW').hidden=!p; fx(); };
@@ -8474,7 +8474,7 @@ VIEWS.bchg=(el)=>{
 const josaRo=w=>{ const c=String(w).replace(/\s*\([^)]*\)\s*$/,'').trim().slice(-1).charCodeAt(0); if(!c||c<0xAC00||c>0xD7A3) return '(으)로'; const jong=(c-0xAC00)%28; return jong===0||jong===8?'로':'으로'; };
 const BC={ty:'전용',f:'',t:'',a:0,r:'',no:'',d:'',bulk:false};
 function bcEasy(items){ const box=$('#bcEasy'); if(!box) return;
- const left=id=>{ const it=bmOf(id); return it?bmStat(it).left:0; };
+ const left=id=>{ const it=bmOf(id); return it?bmStat(it).avail:0; };   /* 전용 · 변경은 지출 예정으로 잡아 둔 돈까지 빼고 */
  const nm=id=>{ const it=bmOf(id); return it?`${it.name}${items.filter(x=>x.name===it.name).length>1?` (${secOf(it.sec).s})`:''}`:''; };
  const opts=(sel,ph)=>`<option value="">${ph}</option>${BSEC.map(sc=>{ const L=items.filter(x=>x.sec===sc.k); return L.length?`<optgroup label="${esc(sc.s)}">${L.map(it=>`<option value="${it.id}" ${it.id===sel?'selected':''}>${esc(nm(it.id))} · 잔액 ${n(bmStat(it).left)}</option>`).join('')}</optgroup>`:''; }).join('')}`;
  const F=`<select id="bzF" class="bz-s f" aria-label="줄일 비목">${opts(BC.f,'줄일 비목 고르기')}</select>`, T=`<select id="bzT" class="bz-s t" aria-label="늘릴 비목">${opts(BC.t,'늘릴 비목 고르기')}</select>`, A=`<span class="bz-a"><input id="bzA" class="num" inputmode="numeric" value="${BC.a?n(BC.a):''}" placeholder="0" aria-label="금액"><em>원</em></span>`;
