@@ -7,7 +7,7 @@
 <title>운영센터 · I CAN 해요 · 방학집중형</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Fredoka:wght@500;600;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
  --ink:#15202B; --ink2:#1F2D3B; --ink3:#2F4152;
@@ -21,7 +21,7 @@
  --sh:0 1px 2px rgba(21,32,43,.04),0 8px 24px rgba(21,32,43,.06);
  --sh2:0 2px 4px rgba(21,32,43,.06),0 18px 40px rgba(21,32,43,.12);
  --ease-out:cubic-bezier(.23,1,.32,1); --ease-io:cubic-bezier(.77,0,.175,1);
- --num:"Fredoka","Noto Sans KR",sans-serif;
+ --num:"Noto Sans KR",system-ui,sans-serif;   /* 글꼴은 하나(Noto Sans KR). 숫자는 tabular-nums로 자리 맞춤 */
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -2026,7 +2026,7 @@ select.kse-in{appearance:auto;-webkit-appearance:auto;cursor:pointer}
 .fc-paper{position:relative;margin-top:-90px;width:min(560px,100%);padding:26px 30px 22px;background:#fff;border-radius:6px;box-shadow:0 24px 50px rgba(21,32,43,.28),0 2px 0 #EEE inset;transform-origin:50% 100%;text-align:center}
 .fc-paper::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,rgba(21,32,43,.06),transparent)}
 .fc-paper small{display:block;font-size:13px;font-weight:800;color:#E07A3F}
-.fc-paper p{margin:10px 0 0;font-family:"Gaegu","Noto Sans KR",sans-serif;font-size:clamp(22px,2.8vw,28px);font-weight:700;line-height:1.45;color:var(--ink);text-wrap:balance;word-break:keep-all}
+.fc-paper p{margin:10px 0 0;font-size:clamp(19px,2.3vw,23px);font-weight:700;line-height:1.45;color:var(--ink);text-wrap:balance;word-break:keep-all}
 .fc-paper p span{display:inline-block}
 .fc-lucky{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding-top:12px;border-top:1.5px dashed #E3E5EE;font-size:13px;font-weight:700;color:var(--mute)}
 .fc-lucky b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#FFF1D6;color:#B5651D;font-size:15px;font-weight:600}
@@ -2069,7 +2069,7 @@ select.kse-in{appearance:auto;-webkit-appearance:auto;cursor:pointer}
 .kd-c strong{margin-top:4px;padding-right:56px;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em;word-break:keep-all;text-shadow:0 1px 8px rgba(0,0,0,.12)}
 .kd-m{margin-top:auto;font-size:13px;font-weight:700;opacity:.92}
 .kd-v{font-size:27px;font-weight:600;line-height:1.1}
-.kd-v em{font-style:normal;font-family:"Noto Sans KR";font-size:13px;font-weight:700;margin-left:3px;opacity:.85}
+.kd-v em{font-style:normal;font-size:13px;font-weight:700;margin-left:3px;opacity:.85}
 .kd-air{position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(135deg,#fff 0 10px,transparent 10px 16px,rgba(21,32,43,.5) 16px 26px,transparent 26px 32px);opacity:.7}
 .kd-c.on{outline:3px solid var(--lime);outline-offset:4px}
 .kd-nav{position:absolute;top:50%;z-index:5;width:46px;height:46px;margin-top:-30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--text);cursor:pointer;box-shadow:0 6px 16px rgba(21,32,43,.10);transition:transform .16s var(--ease-out),background .15s}
@@ -3173,7 +3173,7 @@ i.x{background:#C9D2D8}
 .is-town{padding:16px 18px 18px;margin-bottom:16px}
 .is-tw-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .is-tw-h h2{margin:0;font-size:17px;font-weight:900}
-.is-live{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:7px;background:#E25B3A;color:#fff;font:700 11.5px Fredoka,sans-serif;letter-spacing:.06em}
+.is-live{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:7px;background:#E25B3A;color:#fff;font:700 11.5px var(--num);letter-spacing:.06em}
 .is-live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:isBl 1.4s ease-in-out infinite}
 @keyframes isBl{50%{opacity:.25}}
 .is-tick{font-size:13px;color:var(--mute);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3212,7 +3212,7 @@ i.x{background:#C9D2D8}
 .is-ss{width:92px;font-weight:800}.is-ps{width:170px}.is-ar{width:120px}.is-nt{width:130px}
 .is-fc{display:flex;gap:4px}
 .is-fc i{font-style:normal;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--fc);background:color-mix(in srgb,var(--fc) 12%,#fff)}
-.is-rb{width:34px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:700 13px Fredoka,sans-serif;color:var(--mute);cursor:pointer}
+.is-rb{width:34px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);font:700 13px var(--num);color:var(--mute);cursor:pointer}
 .is-rb[aria-pressed=true]{background:#E6EFF6;border-color:#1F67A3;color:#14558C}
 .is-cr{max-width:220px;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:13px}
 .is-empty{text-align:center;padding:30px;color:var(--mute)}
@@ -3258,7 +3258,7 @@ i.x{background:#C9D2D8}
 .is-rd text{font-size:8.5px;font-weight:700;fill:#A7AFB4}
 .is-rd text.on{fill:var(--fc)}
 .is-tk{display:flex;gap:8px;align-items:center;padding:7px 9px;margin-bottom:6px;border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--fc) 55%,#fff);background:color-mix(in srgb,var(--fc) 6%,#fff)}
-.is-tk i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--fc);color:#fff;font:700 12px Fredoka,sans-serif;font-style:normal;flex:none}
+.is-tk i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--fc);color:#fff;font:700 12px var(--num);font-style:normal;flex:none}
 .is-tk span{font-size:13.5px;font-weight:800;line-height:1.3}
 .is-tk small{display:block;font-size:12px;color:var(--fc);font-weight:700}
 .is-terms{display:inline-block;font:700 11.5px "Noto Sans KR",sans-serif;color:#14558C;background:#E6EFF6;padding:1px 7px;border-radius:6px;vertical-align:middle}
@@ -4609,8 +4609,11 @@ body.nr .rv{display:none!important}
 .rg-pie .pie-c{width:min(300px,100%);aspect-ratio:1}
 .rg-pie .pie-halo{fill:none}
 .rg-pie .pie-s path{stroke:#fff;stroke-width:1.6}
+.pie-hole{fill:var(--card,#fff);pointer-events:none}
+.pie-ct{font-size:15px;font-weight:800;fill:var(--ink);text-anchor:middle;font-variant-numeric:tabular-nums;pointer-events:none}
+.pie-cu{font-size:7.5px;font-weight:700;fill:var(--mute);text-anchor:middle;pointer-events:none}
 .rg-pie .pie-s.up path{filter:drop-shadow(0 3px 5px rgba(14,61,100,.25))}
-.rg-pie .pie-s text.pn{font-size:7.5px;font-weight:800}.rg-pie .pie-s text.pp{font-size:7px;font-weight:700;opacity:.9}
+.rg-pie .pie-s text.pn{font-size:7.5px;font-weight:800}.rg-pie .pie-s text.pp{font-size:8.5px;font-weight:800}
 .pie-l polyline{fill:none;stroke-width:.9;opacity:.75}
 .pie-l .pl-n{font-size:9px;font-weight:800;fill:var(--ink)}
 .pie-l .pl-v{font-size:7.5px;font-weight:600;fill:var(--mute);font-variant-numeric:tabular-nums}
@@ -4866,6 +4869,10 @@ let PM=null, PMt=0;
 const progOf=o=>{ const t=performance.now(); if(!PM||t-PMt>800){ PM=new Map(); CATALOG.forEach(p=>[p.name,p.alias,p.opName,plinkOf(p)].forEach(x=>{ const k=nkey(x); if(k&&!PM.has(k)) PM.set(k,p); })); PMt=t; } const k=nkey(o&&o.prog); return k?PM.get(k)||null:null; };
 const KIND_COL={'학교방문형':['#185FA5','#E6F1FB','#0C447C'],'마을학교형':['#3B6D11','#EAF3DE','#27500A'],'진로탐구형':['#BA7517','#FAEEDA','#633806'],'거점센터형':['#534AB7','#EEEDFE','#3C3489']};
 const kCol=k=>KIND_COL[k]||['#5E6B76','#EEF1F4','#2C3640'];
+/* 원그래프용 연한 색 [채움, 글자] — 진한 원색 대신 한 단계 밝은 톤 */
+const KIND_SOFT={'학교방문형':['#A9CBEF','#0C447C'],'마을학교형':['#B9DA92','#27500A'],'진로탐구형':['#F4CD8C','#633806'],'거점센터형':['#C5C0F2','#3C3489']};
+const PIE_SOFT=[['#9FBBD3','#0B3457'],['#F6CE93','#6B4310'],['#B6CCEB','#1E3F6E'],['#F2B6A6','#7A2E1C'],['#C9DDB0','#33501A'],['#D5C9EC','#45337A'],['#D9DEE3','#36424D']];
+const pieSoft=(k,i,KV)=>KV&&KIND_SOFT[k]?KIND_SOFT[k]:PIE_SOFT[i%PIE_SOFT.length];
 const mw=v=>v?`${man(v)}원`:'0원';
 const kindOf=o=>{ const m=String(o&&o.model||'').replace(/\s/g,''); if(m&&KIND_NOTE[m]) return m; if(m){ const k=kindList().find(x=>x.replace(/\s/g,'')===m||x.startsWith(m)||m.startsWith(x.slice(0,2))); if(k) return k; } return (progOf(o)||{}).kind||'구분 미정'; };   /* 학급의 운영 모델(운영시트 열) → 없으면 계획서 프로그램 구분 */
 const inK=(o,k=F.kind)=>!KINDV()||k==='전체'||kindOf(o)===k;
@@ -5346,9 +5353,9 @@ function drawCharts(L,S){
   const pt=(r,a)=>`${(r*Math.cos(a)).toFixed(2)},${(r*Math.sin(a)).toFixed(2)}`;
   ra.forEach(([k,c],i)=>{ const a1=a0+c/rt*Math.PI*2, mid=(a0+a1)/2, big=a1-a0>Math.PI?1:0, pc=Math.round(c/rt*100);
    const d=ra.length===1?`M0,${-R}A${R},${R} 0 1 1 -0.01,${-R}Z`:`M0,0L${pt(R,a0)}A${R},${R} 0 ${big} 1 ${pt(R,a1)}Z`;
-   g+=`<g class="pie-s" data-i="${i}" style="--dx:${(Math.cos(mid)*6).toFixed(2)}px;--dy:${(Math.sin(mid)*6).toFixed(2)}px;--d:${i*80}ms"><path d="${d}" fill="${KV?kCol(k)[0]:PC[i%PC.length]}"/>${pc>=12?`<text x="${(Math.cos(mid)*R*.6).toFixed(1)}" y="${(Math.sin(mid)*R*.6-1).toFixed(1)}" class="pn">${esc(k.length>5?k.slice(0,5):k)}</text><text x="${(Math.cos(mid)*R*.6).toFixed(1)}" y="${(Math.sin(mid)*R*.6+8).toFixed(1)}" class="pp">${pc}%</text>`:''}</g>`; lab.push({i,k,c,pc,mid,right:Math.cos(mid)>=0,y:Math.sin(mid)*(R+14)}); a0=a1; });
-  $('#regPie').innerHTML=`<circle r="${R+7}" class="pie-halo"/>`+(g?g:`<circle r="${R}" fill="var(--card2)"/>`);
-  $('#regPieLeg').innerHTML=ra.map(([k,c],i)=>`<li data-i="${i}"><i style="background:${KV?kCol(k)[0]:PC[i%PC.length]}"></i><span>${esc(k)}</span><b class="num">${c}</b><em class="num">${Math.round(c/rt*100)}%</em></li>`).join('')||'<li class="empty">운영이 없어요</li>';
+   g+=`<g class="pie-s" data-i="${i}" style="--dx:${(Math.cos(mid)*6).toFixed(2)}px;--dy:${(Math.sin(mid)*6).toFixed(2)}px;--d:${i*80}ms"><path d="${d}" fill="${pieSoft(k,i,KV)[0]}"/>${pc>=8?`<text x="${(Math.cos(mid)*R*.76).toFixed(1)}" y="${(Math.sin(mid)*R*.76+3).toFixed(1)}" class="pp" style="fill:${pieSoft(k,i,KV)[1]}">${pc}%</text>`:''}</g>`; lab.push({i,k,c,pc,mid,right:Math.cos(mid)>=0,y:Math.sin(mid)*(R+14)}); a0=a1; });
+  $('#regPie').innerHTML=(g?g+`<circle r="${R*.52}" class="pie-hole"/><text y="-2" class="pie-ct">${n(rt)}</text><text y="10" class="pie-cu">전체 학급</text>`:`<circle r="${R}" fill="var(--card2)"/>`);   /* 가운데를 비운 도넛 · 가운데에 전체 학급 수 */
+  $('#regPieLeg').innerHTML=ra.map(([k,c],i)=>`<li data-i="${i}"><i style="background:${pieSoft(k,i,KV)[0]}"></i><span>${esc(k)}</span><b class="num">${c}</b><em class="num">${Math.round(c/rt*100)}%</em></li>`).join('')||'<li class="empty">운영이 없어요</li>';
   const on=i=>{ $$('#regPie .pie-s').forEach(x=>x.classList.toggle('up',+x.dataset.i===i)); $$('#regPieLeg li').forEach(x=>x.classList.toggle('on',+x.dataset.i===i)); };
   $$('#regPie .pie-s').forEach(x=>{ const i=+x.dataset.i; chartTip(x,`<b>${esc(ra[i][0])}</b><div><span>학급</span>${ra[i][1]}</div><div><span>비율</span>${Math.round(ra[i][1]/rt*100)}%</div>`); x.addEventListener('mouseenter',()=>on(i)); });
   $$('#regPieLeg li[data-i]').forEach(x=>x.addEventListener('mouseenter',()=>on(+x.dataset.i)));
