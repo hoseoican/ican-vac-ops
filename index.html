@@ -2771,7 +2771,11 @@ html.win-dragging,html.win-dragging *{cursor:grabbing!important;user-select:none
 .pgi-kv a:hover{text-decoration:underline}
 .pgi-b{display:flex;flex-wrap:wrap;gap:6px}
 .pgi-b span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--ink2,#3E4C57)}
-.pgi .btn{justify-self:start}
+.pgi-go{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:calc(100% + 16px);margin:-6px -8px;padding:6px 8px;border-radius:10px;cursor:pointer;transition:background .15s,transform .16s var(--ease-out)}
+.pgi-go:hover{background:color-mix(in srgb,var(--fc) 8%,#fff)}
+.pgi-go:active{transform:scale(.98)}
+.pgi-go:focus-visible{outline:2px solid var(--fc);outline-offset:2px}
+.pgi-go b{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--fc) 35%,transparent);text-underline-offset:3px}
 .pgi-note{margin:0;padding:8px 12px;border-radius:10px;background:#FFF6E5;color:#6B4310;font-size:13.5px;font-weight:600}
 .pk-go{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pk-go span{flex:1 1 220px}
@@ -6000,7 +6004,7 @@ document.addEventListener('pointerup',winUp,true); document.addEventListener('po
 $('#dlg')?.addEventListener('close',()=>{ $('#dlg').style.translate=''; });
 { const np=$('#ntPanel'); if(np) new MutationObserver(()=>{ if(np.hidden) np.style.translate=''; }).observe(np,{attributes:true,attributeFilter:['hidden']}); }
 
-document.addEventListener('keydown',e=>{ const w=$('#opcW'); if(!w||$('#dlg')?.open||$('#fdW')) return;
+document.addEventListener('keydown',e=>{ const w=$('#opcW'); if(!w||$('#dlg')?.open||$('#fdW')||$('.is-cv')) return;
  if(e.key==='Escape'){ e.preventDefault(); opCardClose(); }
  if(e.key==='Tab'){ const f=[...w.querySelectorAll('button,input')].filter(x=>!x.disabled); if(!f.length) return; const a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } });
 addEventListener('hashchange',()=>{ if($('#opcW')) opCardClose(true); if($('#fdW')){ $('#fdW').remove(); document.body.classList.remove('opc-on'); } });
@@ -9797,6 +9801,8 @@ function piBox(x){ if(!PII) return `<div class="is-bx is-pi"><h4>인적사항</h
 function piCells(x){ const P=piiOf(x.name,x.phone); if(!P) return '<td class="pi-no" colspan="5">서류 작성에 없음</td>';
  const sh=!!IS.piShow, rr=fmtRrn(P.rrn), td=(v,m,c)=>`<td class="${c||''}">${v?esc(sh?v:m):'<span class="pi-e">—</span>'}</td>`;
  return td(rr,rr.slice(0,8)+'******','num')+td(P.addr,P.addr,'pi-ad')+td(P.bank,P.bank)+td(P.acct,piMask(P.acct,4),'num')+td(P.holder||(P.acct?x.name:''),P.holder||(P.acct?x.name:'')); }
+/* 나중에 연 창이 늘 맨 앞에: 지금 떠 있는 고정 창들 중 가장 높은 층 바로 위로 */
+function overTop(el){ let z=0; [...document.body.children].forEach(c=>{ if(c===el||c.hidden) return; const cs=getComputedStyle(c); if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden') return; const v=parseInt(cs.zIndex,10); if(v>z&&v<590) z=v; }); if(z>=parseInt(getComputedStyle(el).zIndex,10)) el.style.zIndex=z+1; }
 function isCard(id,from){
  const x=DB.insts.find(y=>y.id===id); if(!x) return; const L=isList(), idx=L.findIndex(y=>y.id===id);
  const yrs=+x.years||0, all=FIELD_ORDER, fs=x.fields||[], asg=[x.f1,x.f2].filter(Boolean);
@@ -9833,7 +9839,7 @@ function isCard(id,from){
   <div class="is-bx is-cr2"><h4>경력 내용</h4><p class="hw">${esc(x.career||'—').replace(/\n/g,'<br>')}</p>${x.note?`<h4 style="margin-top:10px">비고</h4><p class="hw sm">${esc(x.note)}</p>`:''}</div>
   <footer class="is-pf"><span class="num">${esc(x.at?('접수 '+x.at):'')}</span><span class="sp"></span>${L[idx-1]?`<button type="button" class="btn sm" data-to="${L[idx-1].id}">${ic('l')}이전</button>`:''}${L[idx+1]?`<button type="button" class="btn sm" data-to="${L[idx+1].id}">다음${ic('r')}</button>`:''}<span class="is-ro">강사 정보는 운영 관리에서 고쳐요</span></footer>
  </article>`;
- document.body.appendChild(wrap);
+ document.body.appendChild(wrap); overTop(wrap);   /* 학교 프로그램 창 · 학급 상세 창 위로 */
  const pp=$('.is-pp',wrap), bg=$('.is-cv-bg',wrap), fr=from&&from.getBoundingClientRect(), pr=pp.getBoundingClientRect(), sp=springEase(190,18), Z=parseFloat(getComputedStyle(pp).zoom)||1;
  bg.animate([{opacity:0},{opacity:1}],{duration:260});
  if(fr&&from.isConnected){ const dx=(fr.left+fr.width/2-(pr.left+pr.width/2))/Z, dy=(fr.top+fr.height/2-(pr.top+pr.height/2))/Z;
@@ -10143,10 +10149,11 @@ function pgmInstHTML(ops){ const M=new Map(), N=ops.length;
  const L=[...M.values()];
  const card=e=>{ const x=e.x, nm=x?x.name:e.nm, tel=x?x.phone:e.tel, n=x?asgOf(x).n:(DB.ops||[]).filter(o=>!(o.main||[]).length&&o.inst===e.nm).length;
   const fl=x?(x.fields||[]).join(' · '):'', st=x?(x.status||'신청'):'';
-  return `<article class="pgi"><div class="pgi-h"><span class="mt-av">${esc(String(nm||'?').slice(0,1))}</span><b>${esc(nm)}</b><span class="pgi-r ${e.role==='보조강사'?'a':''}">${e.role}</span><span class="sp"></span><span class="pgi-st ${x?(st==='확정'?'ok':''):'warn'}">${x?esc(st):'강사 현황에 없음'}</span></div>
+  const hd=`<span class="mt-av">${esc(String(nm||'?').slice(0,1))}</span><b>${esc(nm)}</b><span class="pgi-r ${e.role==='보조강사'?'a':''}">${e.role}</span><span class="sp"></span><span class="pgi-st ${x?(st==='확정'?'ok':''):'warn'}">${x?esc(st):'강사 현황에 없음'}</span>`;
+  return `<article class="pgi">${x?`<button type="button" class="pgi-h pgi-go" data-inst="${x.id}" aria-label="${esc(nm)} 강사 카드 열기">${hd}</button>`:`<div class="pgi-h">${hd}</div>`}
    <dl class="pgi-kv"><dt>연락처</dt><dd>${tel?`<a href="tel:${esc(tel)}">${esc(tel)}</a>`:'-'}</dd><dt>이메일</dt><dd>${x&&x.email?`<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:'-'}</dd><dt>분야</dt><dd>${esc(fl||'-')}</dd><dt>지역</dt><dd>${esc((x&&x.area)||'-')}</dd></dl>
    <div class="pgi-b">${e.bans.map(b=>`<span>${b}</span>`).join('')}<span>전체 배정 <b class="num">${n}</b>학급</span></div>
-   ${x?`<button type="button" class="btn sm" data-inst="${x.id}">강사 카드 열기</button>`:'<p class="pgi-note">운영시트에만 있는 강사예요. 강사 현황에서 운영 관리와 연결하면 자세한 정보가 채워져요.</p>'}</article>`; };
+   ${x?'':'<p class="pgi-note">운영시트에만 있는 강사예요. 강사 현황에서 운영 관리와 연결하면 자세한 정보가 채워져요.</p>'}</article>`; };
  return `<section class="pgm-sec" aria-labelledby="pgmIns"><div class="pgm-sh"><h3 id="pgmIns">배정된 강사 <span class="num">${L.length}</span></h3><span class="pgm-hint">운영시트 · 강사 현황 기준</span></div>
   ${L.length?`<div class="pgi-l">${L.map(card).join('')}</div>`:'<p class="pgm-none">아직 배정된 강사가 없어요 · 아래 강사 직접 배정에서 고를 수 있어요</p>'}</section>`; }
 function pgmNotesHTML(g){ const o=g.ops[0], h=g.hub, NT=o.notes||[];
@@ -10157,7 +10164,7 @@ function schClassesBind(d){ $$('[data-sent]',d).forEach(c=>c.onchange=()=>{ DB.o
 function pgmJump(fn){ $('#pgm')?.remove(); document.body.classList.remove('pgm-on'); const w=$('#schSh'); if(w&&!w.hidden){ w.hidden=true; document.body.classList.remove('mts-on'); } fn(); }
 function schSheet(org,key,from){ let w=$('#schSh');
  if(!w){ document.body.insertAdjacentHTML('beforeend',`<div id="schSh" class="mts" hidden><div class="mts-dim"></div><aside class="mts-p sch-p" role="dialog" aria-modal="true" aria-labelledby="schT"><header class="sch-h" id="schH"></header><div class="sch-b"><p class="sch-tip">카드를 누르면 자세한 내용을 보고 강사를 배정할 수 있어요</p><div class="spc-grid" id="schG"></div></div></aside></div>`); w=$('#schSh');
-  $('.mts-dim',w).onclick=schClose; document.addEventListener('keydown',e=>{ const ww=$('#schSh'); if(e.key==='Escape'&&ww&&!ww.hidden&&!$('#opcW')&&!$('#pgm')&&!$('#dlg')?.open){ e.stopPropagation(); e.preventDefault(); schClose(); } },true); }
+  $('.mts-dim',w).onclick=schClose; document.addEventListener('keydown',e=>{ const ww=$('#schSh'); if(e.key==='Escape'&&ww&&!ww.hidden&&!$('#opcW')&&!$('#pgm')&&!$('.is-cv')&&!$('#dlg')?.open){ e.stopPropagation(); e.preventDefault(); schClose(); } },true); }
  SCH={org,key:null,from,inline:false}; w.hidden=false; document.body.classList.add('mts-on'); schPaint(true);
  const p=$('.mts-p',w); p.animate([{transform:'translateX(104%)'},{transform:'none'}],{...springEase(250,26),fill:'backwards'}); $('.mts-dim',w).animate([{opacity:0},{opacity:1}],{duration:220});
  $$('.spc',w).forEach((b,i)=>b.animate([{opacity:0,transform:'translateY(16px) scale(.96)'},{opacity:1,transform:'none'}],{...springEase(270,21),delay:140+i*40,fill:'backwards'}));
@@ -10197,7 +10204,7 @@ function pgmOpen(key,from){ $('#pgm')?.remove(); SCH.key=key; const {G}=schGroup
  if(r0) c.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(${r0.width/r1.width},${r0.height/r1.height})`,opacity:.5},{transform:'none',opacity:1}],{...springEase(250,25)});
  $('.pgm-bg',w).animate([{opacity:0},{opacity:1}],{duration:220}); w._from=from; setTimeout(()=>c.focus(),40);
  $('.pgm-bg',w).onclick=pgmClose;
- const key2=e=>{ if(!$('#pgm')){ document.removeEventListener('keydown',key2,true); return; } if(e.key==='Escape'&&!$('#opcW')&&!$('#dlg')?.open){ e.stopPropagation(); e.preventDefault(); pgmClose(); } }; document.addEventListener('keydown',key2,true); }
+ const key2=e=>{ if(!$('#pgm')){ document.removeEventListener('keydown',key2,true); return; } if(e.key==='Escape'&&!$('#opcW')&&!$('.is-cv')&&!$('#dlg')?.open){ e.stopPropagation(); e.preventDefault(); pgmClose(); }   /* 위에 뜬 강사 카드 · 입력 창이 먼저 닫힘 */ }; document.addEventListener('keydown',key2,true); }
 function pgmFill(first){ const w=$('#pgm'); if(!w) return; const {G}=schGroups(SCH.org), g=G.find(x=>x.key===SCH.key); if(!g){ pgmClose(); return; } const o=g.ops[0], h=g.hub, d=$('#pgmD',w), y=d.scrollTop;
  $('#pgmH',w).innerHTML=pgmFaceHTML(g); $('#pgmX',w).onclick=pgmClose;
  const again=()=>{ refresh(); }, blocks=pgmInfoHTML(g)+pgmClassesHTML(g.ops)+pgmInstHTML(g.ops)+pgmNotesHTML(g), bind=x=>{ schClassesBind(x); $('#pgmNote',x).onclick=()=>opDialog(o); };
