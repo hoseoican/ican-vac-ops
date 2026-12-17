@@ -4175,7 +4175,8 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 
 /* 현황 요약 · 전체 예산: 숫자만 */
 .tq{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px;margin-top:4px}
-.tq-i{display:grid;gap:4px;align-content:start;padding:16px 18px;border-radius:16px;background:var(--card2)}
+.tq-i{display:grid;gap:4px;align-content:start;padding:16px 18px;border-radius:16px;background:var(--card2);min-width:0}
+@media (max-width:520px){.tq-i{padding:14px}.tq-i b{font-size:22px}.tq-i.hero b{font-size:27px}}   /* 폰: 큰 금액이 칸 밖으로 나가지 않게 */
 .tq-i small{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:var(--mute)}
 .tq-i small i{width:10px;height:10px;border-radius:3px}.tq-i small i.d{background:var(--data)}.tq-i small i.p{background:repeating-linear-gradient(135deg,var(--data) 0 2px,#BFD6E9 2px 4px)}
 .tq-i b{font-size:28px;font-weight:600;line-height:1.15;color:var(--ink)}.tq-i b i{font-style:normal;font-size:15px;margin-left:3px;color:var(--mute);font-family:"Noto Sans KR",sans-serif;font-weight:700}
@@ -4227,7 +4228,9 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 .mg-qr button{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid #E3DED3;background:#fff;font-size:13.5px;font-weight:700;color:var(--ink2);transition:background .2s}
 .mg-qr button:hover{background:#F3F0EA}.mg-qr button:active{transform:scale(.96)}
 
-.map-pv{margin-right:8px}.map-pv button{min-width:52px}
+.map-pv{margin-right:8px}
+.seg.map-pv{max-width:100%;flex-wrap:wrap}   /* 탭이 칸보다 길면 다음 줄로(폰에서 옆으로 밀리지 않게) */
+.seg.map-pv button{white-space:nowrap}.map-pv button{min-width:52px}
 /* 강사 이력서 카드: 넓은 화면에서는 가로로 펼침 */
 @media (min-width:1200px){
  .is-pp{zoom:1.12;width:min(1440px,calc((100vw - 56px) / 1.12));display:grid;grid-template-columns:320px minmax(0,1.05fr) minmax(0,1fr);column-gap:18px;align-items:start;
