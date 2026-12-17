@@ -2764,6 +2764,7 @@ html.win-dragging,html.win-dragging *{cursor:grabbing!important;user-select:none
 .pgi-st{flex:none;font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--card2);color:var(--mute)}
 .pgi-st.ok{background:#E8F4EC;color:#1D6B3A}
 .pgi-st.warn{background:#FFF3DC;color:#7A4A05}
+.pgi-src{flex:none;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#EEF2F7;color:#3E4C57}
 .pgi-kv{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 10px;margin:0;font-size:14.5px}
 .pgi-kv dt{color:var(--mute);font-weight:700;font-size:13.5px}
 .pgi-kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
@@ -6023,7 +6024,8 @@ function instPickHTML(main,asst,key){ const ok=instOk();
 /* 편집용: 상태 객체 st={main:[],asst:[]}를 고치고 다시 그림 */
 function instPickBind(el,st,redraw){ el.querySelectorAll('[data-add]').forEach(s=>s.onchange=()=>{ if(!s.value) return; st[s.dataset.add]=[...(st[s.dataset.add]||[]),s.value]; redraw(); });
  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const [r,id]=b.dataset.rm.split(':'); st[r]=(st[r]||[]).filter(x=>x!==id); redraw(); }); }
-function instChipsView(o,cls,un){ const N=opInstNames(o); if(!N.main.length&&!N.asst.length) return o.inst&&!INST_NOT_NAME.test(String(o.inst).trim())?`<span class="${cls||'or-ins'}"><em>주</em><span class="ins-b main lg">${esc(o.inst)}</span></span>`:(un?`<span class="${cls||'or-ins'}"><span class="ins-un">강사 미배정</span></span>`:''); const b=(x,r)=>`<button type="button" class="ins-b ${r}" data-inst="${x.id}" style="--fc:${isFC((x.fields||[])[0])}">${esc(x.name)}</button>`;
+function instChipsView(o,cls,un){ const N=opInstNames(o); const G=!N.main.length&&!N.asst.length&&!(o.inst&&!INST_NOT_NAME.test(String(o.inst).trim()))?mgrInstOf(o):null; if(G){ const c=(x,r,t)=>x?`<em>${t}</em>${x.id?`<button type="button" class="ins-b ${r}" data-inst="${x.id}" title="운영 관리에서 배치" style="--fc:${isFC((x.fields||[])[0])}">${esc(x.name)}</button>`:`<span class="ins-b ${r} lg" title="운영 관리에서 배치">${esc(x.name)}</span>`}`:''; return `<span class="${cls||'or-ins'}">${c(G.main,'main','주')}${c(G.asst,'asst','보조')}</span>`; }
+ if(!N.main.length&&!N.asst.length) return o.inst&&!INST_NOT_NAME.test(String(o.inst).trim())?`<span class="${cls||'or-ins'}"><em>주</em><span class="ins-b main lg">${esc(o.inst)}</span></span>`:(un?`<span class="${cls||'or-ins'}"><span class="ins-un">강사 미배정</span></span>`:''); const b=(x,r)=>`<button type="button" class="ins-b ${r}" data-inst="${x.id}" style="--fc:${isFC((x.fields||[])[0])}">${esc(x.name)}</button>`;
  return `<span class="${cls||'or-ins'}">${N.main.length?`<em>주</em>${N.main.map(x=>b(x,'main')).join('')}`:''}${N.asst.length?`<em>보조</em>${N.asst.map(x=>b(x,'asst')).join('')}`:''}</span>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-inst]'); if(!b) return; e.stopPropagation(); e.preventDefault(); isCard(b.dataset.inst,b); },true);
 
@@ -9195,7 +9197,7 @@ function hsFromOps(){ const O=mtOn()?DB.ops.filter(o=>o.match):DB.ops, ds=O.flat
  const tm=t=>{ const m=String(t||'').match(/(\d+):(\d+)/); return m?+m[1]*60+ +m[2]:0; };
  const rg=c=>{ const g=c&&GEO.regions.find(r=>r.name===c||r.name.startsWith(c)||(c.length>1&&r.name.includes(c))); return g?`${g.prov} ${g.name}`:(c||'미정'); };
  const rows=O.map(o=>{ const D=(o.dates||[]).slice().sort(), I=(o.main||[]).map(instById).filter(Boolean), A=(o.asst||[]).map(instById).filter(Boolean);
-  return {id:'o'+o.no,school:o.org,region:rg(o.city),prog:String(o.prog||'').replace(/^\s*\[[^\]]*\]\s*/,''),field:o.field||'',status:isAsg(o)?'final':'recruit',grade:o.grade?`${String(o.grade).replace(/학년$/,'')}학년`:'',perDay:D.length?Math.max(1,Math.round((+o.ses||D.length)/D.length)):1,n:+o.n||0,exp:+o.n||0,fin:false,days:D,wd:[...new Set(D.map(d=>dt(d).getDay()))],ts:tm(o.t1),te:tm(o.t2),inst:I.map(x=>x.name).join(', ')||o.inst||'',asst:A.map(x=>x.name).join(', ')}; });
+  return {id:'o'+o.no,school:o.org,region:rg(o.city),prog:String(o.prog||'').replace(/^\s*\[[^\]]*\]\s*/,''),field:o.field||'',status:isAsg(o)||mgrInstOf(o)?'final':'recruit',grade:o.grade?`${String(o.grade).replace(/학년$/,'')}학년`:'',perDay:D.length?Math.max(1,Math.round((+o.ses||D.length)/D.length)):1,n:+o.n||0,exp:+o.n||0,fin:false,days:D,wd:[...new Set(D.map(d=>dt(d).getDay()))],ts:tm(o.t1),te:tm(o.t2),inst:I.map(x=>x.name).join(', ')||(o.inst&&!INST_NOT_NAME.test(String(o.inst).trim())?o.inst:'')||((mgrInstOf(o)||{}).main||{}).name||'',asst:A.map(x=>x.name).join(', ')||((mgrInstOf(o)||{}).asst||{}).name||''}; });
  const d=new Date(); return {src:'sheet',at:`${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`,biz:bizNm(),season:(()=>{ const m0=rows.flatMap(r=>r.days).sort()[0]||ymd(d), T=perTabs([m0.slice(0,7)])[0]; return T?{k:T.k,name:T.label}:{k:`${y}-${sem[0]}`,name:`${y} ${sem}`}; })(),rows}; }   /* 시즌 이름 = 첫 수업 달이 든 운영 시기(설정) */
 VIEWS.hsync=(el)=>{
  const H=hsFromOps(); if(H.rows.length) hsHistPush(H); else H.hist=[]; HS.data=H;
@@ -9389,7 +9391,19 @@ function hsFullOf(src,season,xr){ const rows=(src.rows||[]).map(r=>hsStrip(r)), 
  const C={}; Object.entries(src.contacts||{}).forEach(([k,v])=>{ if(sch.has(k)) C[k]=hsStrip(v); });
  return {season,rows,contacts:C,instructors:(src.instructors||[]).filter(t=>ids.has(t.id)).map(t=>hsStrip(t)),programs:((src.settings||{}).programs||[]).map(p=>({key:p.key,name:p.name,field:p.field||''}))}; }
 const hsFullGet=()=>{ if(HS.full) return HS.full; try{ HS.full=JSON.parse(sessionStorage.getItem(HS_FK)||'null'); }catch(e){} return HS.full; };
-function hsFullSet(F){ HS.full=F; try{ sessionStorage.setItem(HS_FK,JSON.stringify(F)); }catch(e){} }
+function hsFullSet(F){ HS.full=F; MGR_IX=null; try{ sessionStorage.setItem(HS_FK,JSON.stringify(F)); }catch(e){} }
+/* 운영 관리(hoseo_ops)에서 배치한 강사를 운영센터 학급에 보탬: 운영 관리에 로그인해 받은 학급에서 학교 · 프로그램(· 시작일)으로 짝을 찾음.
+   운영센터 자료(o.main · o.inst)는 바꾸지 않고 보일 때만 씀. 강사 배정 출처 = 운영센터 직접 → 매칭 시트 강사명 → 운영 관리 */
+let MGR_IX=null;
+const mgrNm=v=>String(v||'').replace(/\[[^\]]*\]|\([^)]*\)|\s/g,'').replace(/초등학교$/,'초');
+function mgrIndex(){ const F=hsFullGet(); if(!F||!Array.isArray(F.rows)) return null; if(MGR_IX&&MGR_IX.F===F) return MGR_IX;
+ const P={}, T={}, M=new Map(); (F.programs||[]).forEach(p=>P[p.key]=p.name); (F.instructors||[]).forEach(t=>T[t.id]=t);
+ F.rows.forEach(r=>{ if(r.status==='cancel'||(!r.inst&&!r.asst)) return; const k=mgrNm(r.school)+'|'+mgrNm(P[r.prog]||r.prog); if(!M.has(k)) M.set(k,[]); M.get(k).push(r); });
+ return MGR_IX={F,T,M}; }
+function mgrInstOf(o){ const X=mgrIndex(); if(!X||!o) return null; const L=X.M.get(mgrNm(o.org)+'|'+mgrNm(o.prog)); if(!L) return null;
+ const r=L.find(x=>x.start&&x.start===o.start)||(L.length===1?L[0]:null); if(!r) return null;
+ const who=id=>{ if(!id) return null; const x=(DB.insts||[]).find(y=>y.opsId===id), t=X.T[id]||{}; return x||(t.name?{id:'',name:t.name,phone:t.phone||'',email:t.email||''}:null); };
+ const m=who(r.inst), a=who(r.asst); return m||a?{main:m,asst:a}:null; }
 
 /* 항목 이름 (모르는 항목은 원래 이름 그대로 보여 줌) */
 const HS_RL={no:['번호','기본'],school:['학교명','기본'],srcSchool:['학교명(원본)','기본'],region:['지역(원본)','기본'],addr:['주소','기본'],org:['운영 대학','기본'],grade:['학년','기본'],label:['학급 구분','기본'],status:['운영 상태','기본'],season:['시기','기본'],biz:['사업','기본'],out:['외부 학급','기본'],hub:['늘봄허브','기본'],
@@ -10145,15 +10159,16 @@ function pgmClassesHTML(ops){ const today=asOf(), N=ops.length;
 function pgmInstHTML(ops){ const M=new Map(), N=ops.length;
  ops.forEach((o,i)=>{ const ban=N>1?`${i+1}반`:'이 학급', A=opInstNames(o), add=(key,v,role)=>{ const e=M.get(key)||{...v,role,bans:[]}; if(role==='주강사') e.role=role; if(!e.bans.includes(ban)) e.bans.push(ban); M.set(key,e); };
   A.main.forEach(x=>add(x.id,{x},'주강사')); A.asst.forEach(x=>add(x.id,{x},'보조강사'));
-  if(!A.main.length&&!A.asst.length&&o.inst&&!INST_NOT_NAME.test(String(o.inst).trim())) add('n:'+o.inst,{nm:o.inst,tel:o.itel||''},/보조/.test(o.itype||'')?'보조강사':'주강사'); });
+  if(!A.main.length&&!A.asst.length&&o.inst&&!INST_NOT_NAME.test(String(o.inst).trim())) add('n:'+o.inst,{nm:o.inst,tel:o.itel||''},/보조/.test(o.itype||'')?'보조강사':'주강사');
+  else if(!A.main.length&&!A.asst.length){ const G=mgrInstOf(o); if(G){ [[G.main,'주강사'],[G.asst,'보조강사']].forEach(([x,role])=>{ if(!x) return; if(x.id) add(x.id,{x,src:'운영 관리'},role); else add('n:'+x.name,{nm:x.name,tel:x.phone||'',src:'운영 관리'},role); }); } } });
  const L=[...M.values()];
  const card=e=>{ const x=e.x, nm=x?x.name:e.nm, tel=x?x.phone:e.tel, n=x?asgOf(x).n:(DB.ops||[]).filter(o=>!(o.main||[]).length&&o.inst===e.nm).length;
   const fl=x?(x.fields||[]).join(' · '):'', st=x?(x.status||'신청'):'';
-  const hd=`<span class="mt-av">${esc(String(nm||'?').slice(0,1))}</span><b>${esc(nm)}</b><span class="pgi-r ${e.role==='보조강사'?'a':''}">${e.role}</span><span class="sp"></span><span class="pgi-st ${x?(st==='확정'?'ok':''):'warn'}">${x?esc(st):'강사 현황에 없음'}</span>`;
+  const hd=`<span class="mt-av">${esc(String(nm||'?').slice(0,1))}</span><b>${esc(nm)}</b><span class="pgi-r ${e.role==='보조강사'?'a':''}">${e.role}</span><span class="sp"></span><span class="pgi-st ${x?(st==='확정'?'ok':''):'warn'}">${x?esc(st):'강사 현황에 없음'}</span>${e.src?`<span class="pgi-src">${e.src}</span>`:''}`;
   return `<article class="pgi">${x?`<button type="button" class="pgi-h pgi-go" data-inst="${x.id}" aria-label="${esc(nm)} 강사 카드 열기">${hd}</button>`:`<div class="pgi-h">${hd}</div>`}
    <dl class="pgi-kv"><dt>연락처</dt><dd>${tel?`<a href="tel:${esc(tel)}">${esc(tel)}</a>`:'-'}</dd><dt>이메일</dt><dd>${x&&x.email?`<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:'-'}</dd><dt>분야</dt><dd>${esc(fl||'-')}</dd><dt>지역</dt><dd>${esc((x&&x.area)||'-')}</dd></dl>
    <div class="pgi-b">${e.bans.map(b=>`<span>${b}</span>`).join('')}<span>전체 배정 <b class="num">${n}</b>학급</span></div>
-   ${x?'':'<p class="pgi-note">운영시트에만 있는 강사예요. 강사 현황에서 운영 관리와 연결하면 자세한 정보가 채워져요.</p>'}</article>`; };
+   ${x?'':`<p class="pgi-note">${e.src?'운영 관리에서 배치한 강사예요.':'운영시트에만 있는 강사예요.'} 강사 현황에서 운영 관리와 연결하면 자세한 정보가 채워져요.</p>`}</article>`; };
  return `<section class="pgm-sec" aria-labelledby="pgmIns"><div class="pgm-sh"><h3 id="pgmIns">배정된 강사 <span class="num">${L.length}</span></h3><span class="pgm-hint">운영시트 · 강사 현황 기준</span></div>
   ${L.length?`<div class="pgi-l">${L.map(card).join('')}</div>`:'<p class="pgm-none">아직 배정된 강사가 없어요 · 아래 강사 직접 배정에서 고를 수 있어요</p>'}</section>`; }
 function pgmNotesHTML(g){ const o=g.ops[0], h=g.hub, NT=o.notes||[];
