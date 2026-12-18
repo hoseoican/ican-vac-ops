@@ -2857,6 +2857,20 @@ html.win-dragging,html.win-dragging *{cursor:grabbing!important;user-select:none
 .ia-sl path,.ia-sl circle{stroke:#fff;stroke-width:1.2;transition:transform .2s var(--ease-out)}
 .ia-sl:hover path{transform:scale(1.03)}
 .ia-sl.dim{opacity:.35}
+.ia-pw{position:relative}
+.ia-pie.hvg .ia-sl:not(.hv){opacity:.45}
+.ia-sl.hv path{transform:scale(1.05)}
+.ia-leg li.hv button,.ia-leg li.hv .ia-lx{background:var(--card2)}
+.ia-tt{position:absolute;z-index:5;left:0;top:0;width:max-content;max-width:280px;transform:translate(-50%,-100%) scale(.97);transform-origin:50% 100%;opacity:0;pointer-events:none;display:grid;gap:4px;padding:10px 13px;border-radius:12px;background:#15202B;color:#fff;box-shadow:0 10px 28px rgba(21,32,43,.22);font-size:13.5px;line-height:1.45;transition:opacity .14s var(--ease-out),transform .14s var(--ease-out)}
+.ia-tt.on{opacity:1;transform:translate(-50%,-100%)}
+.ia-tt.dn{transform:translate(-50%,0) scale(.97);transform-origin:50% 0}.ia-tt.dn.on{transform:translate(-50%,0)}
+.ia-tt b{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:800}
+.ia-tt b i{width:10px;height:10px;border-radius:3px;flex:none}
+.ia-tn{font-weight:700;color:#DDE6EC}.ia-tn em{font-style:normal;color:#fff;font-size:15px}
+.ia-tm{color:#C9D5DD;font-size:12.5px}
+.ia-tp{color:#E7EEF2;font-size:13px;word-break:keep-all;overflow-wrap:break-word}
+.ia-tt small{color:#AFC0CB;font-size:12px}
+@media (prefers-reduced-motion:reduce){.ia-tt{transition:opacity .14s}}
 .ia-sl.on path{transform:scale(1.05)}
 .ia-sl text{font-size:8.5px;font-weight:800;text-anchor:middle;pointer-events:none}
 .ia-ct{font-size:20px;font-weight:800;fill:var(--ink);text-anchor:middle;font-variant-numeric:tabular-nums}
@@ -9636,27 +9650,51 @@ const IA_RG=n=>{ const t=String(n||'').replace(/(특별자치시|광역시)$/,''
 const IA_COL=[['#9FBBD3','#0B3457'],['#B6CCEB','#1E3F6E'],['#F6CE93','#6B4310'],['#C9DDB0','#33501A'],['#F2B6A6','#7A2E1C'],['#D5C9EC','#45337A'],['#F4C9DC','#7A2448'],['#D9DEE3','#36424D']];
 function iaHtml(){
  return `<section class="card ia" aria-labelledby="iaH"><div class="card-h"><h2 id="iaH">지역별 강사</h2><span class="ia-sum num" id="iaSum"></span><span class="sp"></span><span class="ia-key">첫 번째 활동 지역 기준 · 누르면 그 지역 강사만 보여요</span></div>
-  <div class="ia-st" id="iaSt"><div class="ia-pw"><svg id="iaPie" class="ia-pie" viewBox="-74 -74 148 148" role="img" aria-labelledby="iaH"></svg><ul class="ia-leg" id="iaLeg"></ul></div>
+  <div class="ia-st" id="iaSt"><div class="ia-pw"><svg id="iaPie" class="ia-pie" viewBox="-74 -74 148 148" role="img" aria-labelledby="iaH"></svg><ul class="ia-leg" id="iaLeg"></ul><div class="ia-tt" id="iaTt" role="tooltip" aria-hidden="true"></div></div>
    <aside class="ia-side" id="iaSide" aria-label="상태별 강사"></aside></div></section>`;
 }
 function iaDraw(el,L){
  const pie=$('#iaPie',el); if(!pie) return; const fin=L.filter(x=>x.status==='확정'), side=L.filter(x=>x.status!=='확정');
  $('#iaSide',el).innerHTML=['확정','신청','검토','보류'].map(stt=>{ const G=L.filter(x=>(x.status||'신청')===stt), more=G.length>40?G.length-40:0;
   return `<section class="ia-q q-${({확정:'fin',신청:'new',검토:'rev',보류:'hold'})[stt]}"><h4>${stt}<em class="num">${G.length}</em></h4><div class="ia-names">${G.slice(0,40).map(x=>`<button type="button" class="ia-sc ia-nm" data-id="${esc(x.id)}">${esc(x.name||'이름 없음')}</button>`).join('')}${more?`<span class="ia-more">외 ${more}명</span>`:''}${G.length?'':'<span class="ia-none">없음</span>'}</div></section>`; }).join('');
- const C={}; L.forEach(x=>{ const k=isRgs(x.area)[0]||'미정'; C[k]=(C[k]||0)+1; });
+ const C={}, P={}; L.forEach(x=>{ const k=isRgs(x.area)[0]||'미정'; C[k]=(C[k]||0)+1; (P[k]=P[k]||[]).push(x); });
  const R=Object.entries(C).filter(([k])=>k!=='미정').sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko')), top=R.slice(0,7), rest=R.slice(7);
  const S=[...top.map(([k,v],i)=>({k,l:k,v,c:IA_COL[i]})), ...(rest.length?[{k:'',l:`그 밖의 지역 ${rest.length}곳`,v:rest.reduce((s,[,v])=>s+v,0),c:IA_COL[7],more:rest.map(([k])=>k)}]:[]), ...(C['미정']?[{k:'미정',l:'지역 미정',v:C['미정'],c:['#ECEFF2','#4A5560']}]:[])];
- const T=S.reduce((s,x)=>s+x.v,0), RO=66, RI=38, sel=IS.rg; let a=-Math.PI/2;
+ S.forEach(s=>s.ppl=s.more?s.more.flatMap(k=>P[k]||[]):(P[s.k]||[]));
+ const T=S.reduce((s,x)=>s+x.v,0), RO=66, RI=38, sel=IS.rg; let a=-Math.PI/2; IA_S={S,T};
  const arc=(a0,a1)=>{ const lg=a1-a0>Math.PI?1:0, p=(r,t)=>`${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`; return `M${p(RO,a0)}A${RO} ${RO} 0 ${lg} 1 ${p(RO,a1)}L${p(RI,a1)}A${RI} ${RI} 0 ${lg} 0 ${p(RI,a0)}Z`; };
- pie.innerHTML=T?S.map(s=>{ const f=s.v/T, a0=a, a1=a+Math.max(f*2*Math.PI-(S.length>1?.012:0),.002); a+=f*2*Math.PI; const m=(a0+a1)/2, pc=Math.round(f*100);
+ pie.innerHTML=T?S.map((s,si)=>{ const f=s.v/T, a0=a, a1=a+Math.max(f*2*Math.PI-(S.length>1?.012:0),.002); a+=f*2*Math.PI; const m=(a0+a1)/2, pc=Math.round(f*100);
    const g=S.length===1?`<circle r="${(RO+RI)/2}" fill="none" stroke="${s.c[0]}" stroke-width="${RO-RI}"/>`:`<path d="${arc(a0,a1)}" fill="${s.c[0]}"/>`;
-   return `<g class="ia-sl ${sel&&s.k===sel?'on':''} ${sel&&s.k!==sel?'dim':''}" ${s.k?`data-rg="${esc(s.k)}"`:''}><title>${esc(s.l)} ${s.v}명 · ${pc}%</title>${g}${pc>=7?`<text x="${(Math.cos(m)*(RO+RI)/2).toFixed(1)}" y="${(Math.sin(m)*(RO+RI)/2+3).toFixed(1)}" style="fill:${s.c[1]}">${pc}%</text>`:''}</g>`; }).join('')+(()=>{ const cur=sel&&S.find(x=>x.k===sel); return `<text class="ia-ct" y="0">${n(cur?cur.v:T)}</text><text class="ia-cu" y="13">${cur?esc(cur.l)+' 강사':'전체 강사'}</text>`; })()
+   return `<g class="ia-sl ${sel&&s.k===sel?'on':''} ${sel&&s.k!==sel?'dim':''}" data-si="${si}" ${s.k?`data-rg="${esc(s.k)}"`:''}>${g}${pc>=7?`<text x="${(Math.cos(m)*(RO+RI)/2).toFixed(1)}" y="${(Math.sin(m)*(RO+RI)/2+3).toFixed(1)}" style="fill:${s.c[1]}">${pc}%</text>`:''}</g>`; }).join('')+(()=>{ const cur=sel&&S.find(x=>x.k===sel); return `<text class="ia-ct" y="0">${n(cur?cur.v:T)}</text><text class="ia-cu" y="13">${cur?esc(cur.l)+' 강사':'전체 강사'}</text>`; })()
   :`<circle r="${(RO+RI)/2}" fill="none" stroke="#ECEFF2" stroke-width="${RO-RI}"/><text class="ia-cu" y="4">강사 없음</text>`;
- $('#iaLeg',el).innerHTML=S.map(s=>`<li>${s.k?`<button type="button" data-rg="${esc(s.k)}" aria-pressed="${sel===s.k}">`:`<span class="ia-lx" title="${esc(s.more.join(', '))}">`}<i style="background:${s.c[0]}"></i><span class="ia-ln">${esc(s.l)}</span><b class="num">${s.v}명</b><em class="num">${T?Math.round(s.v/T*100):0}%</em>${s.k?'</button>':'</span>'}</li>`).join('');
+ $('#iaLeg',el).innerHTML=S.map((s,si)=>`<li data-si="${si}">${s.k?`<button type="button" data-rg="${esc(s.k)}" aria-pressed="${sel===s.k}">`:`<span class="ia-lx" title="${esc(s.more.join(', '))}">`}<i style="background:${s.c[0]}"></i><span class="ia-ln">${esc(s.l)}</span><b class="num">${s.v}명</b><em class="num">${T?Math.round(s.v/T*100):0}%</em>${s.k?'</button>':'</span>'}</li>`).join('');
  $('#iaSum',el).innerHTML=`전체 <b>${L.length}</b>명 · 확정 <b>${fin.length}</b>명 · 확정 전 <b>${side.length}</b>명`;
+}
+let IA_S={S:[],T:0};
+function iaTip(el,si,anchor){
+ const tt=$('#iaTt',el), pw=$('.ia-pw',el); if(!tt||!pw) return;
+ $$('.ia-sl',el).forEach(g=>g.classList.toggle('hv',si!=null&&g.dataset.si===String(si)));
+ $('#iaPie',el).classList.toggle('hvg',si!=null);
+ $$('.ia-leg li',el).forEach(li=>li.classList.toggle('hv',si!=null&&li.dataset.si===String(si)));
+ if(si==null){ tt.classList.remove('on'); tt.setAttribute('aria-hidden','true'); return; }
+ const s=IA_S.S[si]; if(!s) return; const pc=IA_S.T?Math.round(s.v/IA_S.T*100):0, M=12, ppl=s.ppl||[];
+ tt.innerHTML=`<b><i style="background:${s.c[0]}"></i>${esc(s.l)}</b><span class="ia-tn"><em class="num">${s.v}</em>명 · <em class="num">${pc}</em>%</span>${s.more?`<span class="ia-tm">${esc(s.more.join(', '))}</span>`:''}${ppl.length?`<span class="ia-tp">${ppl.slice(0,M).map(x=>esc(x.name||'이름 없음')).join(', ')}${ppl.length>M?` 외 ${ppl.length-M}명`:''}</span>`:''}${s.k?'<small>누르면 이 지역 강사만 보여요</small>':''}`;
+ /* 창은 늘 그 조각 가운데 위(자리 없으면 아래)에 — 목록을 가리지 않게 */
+ const g=$(`.ia-sl[data-si="${si}"]`,el), sh=g&&(g.querySelector('path,circle')), pr=pw.getBoundingClientRect(), ar=(sh||anchor).getBoundingClientRect();
+ const lb=g&&g.querySelector('text'), lr=lb?lb.getBoundingClientRect():null, cx=lr?lr.left+lr.width/2:ar.left+ar.width/2, cy=lr?lr.top+lr.height/2:ar.top+ar.height/2;
+ tt.classList.add('on'); tt.setAttribute('aria-hidden','false');
+ const w=tt.offsetWidth, h=tt.offsetHeight, card=pw.closest('.card')||pw, top=Math.max(card.getBoundingClientRect().top,0), dn=cy-h-16<top;
+ tt.classList.toggle('dn',dn);
+ tt.style.left=Math.max(w/2+4,Math.min(pr.width-w/2-4,cx-pr.left))+'px'; tt.style.top=(cy-pr.top+(dn?14:-14))+'px';
 }
 function iaWire(el,redraw){
  const st=$('#iaSt',el); if(!st) return;
+ const pw=$('.ia-pw',st);
+ if(pw){ pw.onpointermove=e=>{ if(e.pointerType==='touch') return; const h=e.target.closest('[data-si]'); if(!h){ if(pw._si!=null){ pw._si=null; iaTip(el,null); } return; }
+   const si=+h.dataset.si; if(pw._si===si) return; pw._si=si; iaTip(el,si,h); };
+  pw.onpointerleave=()=>{ pw._si=null; iaTip(el,null); };
+  pw.addEventListener('focusin',e=>{ const li=e.target.closest('li[data-si]'); if(li){ pw._si=+li.dataset.si; iaTip(el,pw._si,li); } });
+  pw.addEventListener('focusout',()=>{ pw._si=null; iaTip(el,null); }); }
  st.onclick=e=>{ const sc=e.target.closest('.ia-sc'); if(sc){ isCard(sc.dataset.id,sc); return; }
   const p=e.target.closest('[data-rg]'); if(!p) return; const k=p.dataset.rg; IS.rg=IS.rg===k?'':k; $$('.is-rg button',el).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rg===IS.rg))); redraw(); };
 }
