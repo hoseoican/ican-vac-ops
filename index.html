@@ -2830,6 +2830,26 @@ html.win-dragging,html.win-dragging *{cursor:grabbing!important;user-select:none
 .lin-un{justify-self:start}
 .lin-un.arm{background:var(--badT);border-color:var(--bad);color:var(--bad)}
 @media (max-width:560px){.lin-st b{font-size:13px}.lin-st small,.lin-tg{font-size:11.5px}}
+/* 캔이 매니저: 옆 메뉴 아래 카드(사업 현황 센터 위) */
+.nt-side{display:block;margin-bottom:10px}
+.nt-sb{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font:inherit;text-align:left;cursor:pointer;transition:background .2s,transform .16s var(--ease-out)}
+.nt-sb:hover{background:rgba(255,255,255,.22)}
+.nt-sb:active{transform:scale(.98)}
+.nt-sb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.nt-sb[aria-expanded="true"]{background:rgba(255,255,255,.26)}
+.nt-sb .nt-av{width:36px;height:36px;background:#fff}
+.nt-sb .nt-av svg{width:34px;height:34px;transform:none!important;transition:none}
+.mg-hd .sp{flex:1}
+.nt-st{display:grid;min-width:0}
+.nt-st strong{font-size:14.5px;font-weight:800;line-height:1.25;color:#fff}
+.nt-st small{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.86);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-sb .nt-c{position:static;margin-left:auto;border-color:transparent;flex:none}
+.nt-sb.has .nt-st small{color:#fff}
+.app.mini .nt-st{display:none}
+.app.mini .nt-sb{justify-content:center;padding:10px 6px}
+.app.mini .nt-sb .nt-c{position:absolute;right:4px;top:4px;margin:0}
+.nt-p.nt-dock{position:fixed;top:auto;right:auto;z-index:130;transform-origin:0 100%;color:var(--text)}
+@media (max-width:900px){.nt-p.nt-dock{width:auto;max-height:min(80vh,680px)}}
 .pgm-ft{flex:none;display:flex;align-items:center;gap:8px;padding:12px 26px;border-top:1px solid var(--line);background:#fff}
 .pgm-ft .sp{flex:1}
 @media (max-width:760px){.pgm-cl-h{grid-template-columns:auto minmax(0,1fr);gap:8px 12px}.pgm-ci,.pgm-sent{grid-column:1/-1}.pgm-per b{font-size:28px}.pgm-ft{padding:10px 16px}}
@@ -4825,12 +4845,14 @@ body.nr .rv{display:none!important}
   <div class="side-hd"><div class="lg-brand"><i>i</i><span id="bzSide">방학집중형<small>초등방과후 운영센터</small></span></div><button type="button" class="side-tg" id="sideTg" aria-label="메뉴 접기" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>
   <nav class="nav" id="nav"></nav>
   <div class="side-foot">
+   <div class="nt nt-side"><button type="button" class="nt-sb" id="ntBtn" aria-label="캔이 매니저 · 오늘 할 일 보기" aria-expanded="false" aria-controls="ntPanel"><span class="mg-av nt-av" aria-hidden="true"></span><span class="nt-st"><strong>캔이 매니저</strong><small id="ntSub">오늘 할 일 보기</small></span><span class="nt-c num" id="ntCnt" hidden>0</span></button></div>
    <a class="to-doc" href="https://hoseoican.github.io/ican-center/" id="toDoc" target="_blank" rel="noopener" title="AI·SW교육센터 사업 현황 센터로 이동"><span class="td-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg></span><span class="td-t"><b>AI·SW교육센터</b>사업 현황 센터</span><span class="td-go">이동하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></a>
   </div>
  </aside>
+ <div class="nt-p nt-dock" id="ntPanel" role="dialog" aria-label="캔이 매니저" hidden></div>
  <main class="main" id="main" tabindex="-1">
   <div class="top"><button type="button" class="nav-mb" id="navMb" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><h1 id="pageTitle"></h1><span class="biz"><i></i><span id="bizName">2027 초등학교 방과후 프로그램 공급사업(방학집중형)</span></span><span class="sp"></span><span class="saved" id="saved" aria-live="polite"><i></i><span class="lv-t">저장됨</span></span>
-   <div class="tb-r"><a class="nt-b tb-set" href="#set" aria-label="설정" title="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><div class="nt"><button type="button" class="nt-b" id="ntBtn" aria-label="알림" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="nt-c num" id="ntCnt" hidden>0</span></button><div class="nt-p" id="ntPanel" role="dialog" aria-label="알림" hidden></div></div>
+   <div class="tb-r"><a class="nt-b tb-set" href="#set" aria-label="설정" title="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
    <div class="me tb-me"><button type="button" class="me-b" id="meBtn" aria-expanded="false"><span class="av" id="meAv"></span><span class="me-t"><b id="meName"></b><small>운영진</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="me-m" id="meMenu" hidden><button type="button" id="logout">로그아웃</button></div></div></div></div>
   <div id="view"></div>
  </main>
@@ -8053,7 +8075,7 @@ function ntItems(){ const t=new Date(), today=`${t.getFullYear()}-${pad(t.getMon
  const qn=(DB.qna||[]).filter(q=>!q.answer).length; if(qn) L.push({k:`qna:${qn}`,kind:'Q&A',c:'#ee7fac',t:`답변 기다리는 질문 ${qn}건`,s:'답변 필요',go:'qna'});
  return L; }
 function ntPaint(ring){ const L=ntItems(), un=L.filter(x=>!DB.ntSeen.includes(x.k)).length, c=$('#ntCnt'), b=$('#ntBtn'); if(!c) return;
- c.hidden=!un; c.textContent=un>9?'9+':un; b.classList.toggle('has',un>0); b.setAttribute('aria-label',un?`알림 ${un}건`:'알림');
+ c.hidden=!un; c.textContent=un>9?'9+':un; b.classList.toggle('has',un>0); b.setAttribute('aria-label',un?`캔이 매니저 · 새 알림 ${un}건`:'캔이 매니저 · 오늘 할 일 보기'); const sb=$('#ntSub'); if(sb) sb.textContent=un?`새 알림 ${un}건`:'오늘 할 일 보기';
  if(ring&&un){ b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); } }
 /* ───────── 투데이 패널: 주간 띠 + 하루 타임라인 + 다가오는 일정 ───────── */
 let TD_SEL=null;
@@ -8104,6 +8126,8 @@ function tdBind(p){ $$('[data-td]',p).forEach(b=>b.onclick=e=>{ e.preventDefault
  $$('.td-it,.td-al a,.td-more',p).forEach(a=>a.onclick=()=>ntClose()); }
 /* ───────── 알림 = 매니저 캔이의 메시지 ─────────
    오늘 할 일·지난 마감·새 서류·강사 지원·질문·내일 행사·이번 주 지급을 대화처럼 보내 줌. 아래 빠른 답장으로 더 물어볼 수 있음 */
+/* 캔이 매니저 카드(옆 메뉴 아래, 사업 현황 센터 위) 얼굴은 그림이 정해진 뒤 넣음 */
+queueMicrotask(()=>{ const a=$('#ntBtn .nt-av'); if(a&&typeof MG_AV==='string') a.innerHTML=MG_AV; });
 const MG_AV=`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mgC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7EB2DE"/><stop offset=".55" stop-color="#B7D5EE"/><stop offset="1" stop-color="#6CA4D3"/></linearGradient></defs>
  <ellipse cx="32" cy="58" rx="16" ry="3" fill="rgba(21,32,43,.10)"/><rect x="14" y="10" width="36" height="46" rx="9" fill="url(#mgC)"/><ellipse cx="32" cy="11" rx="18" ry="5" fill="#E3EEF8"/><ellipse cx="32" cy="11" rx="13" ry="3" fill="#BFD7EC"/>
  <rect x="14" y="40" width="36" height="7" fill="#D6F06A" opacity=".9"/><circle cx="25.5" cy="28" r="2.6" fill="#24394B"/><circle cx="38.5" cy="28" r="2.6" fill="#24394B"/><circle cx="26.3" cy="27.2" r=".8" fill="#fff"/><circle cx="39.3" cy="27.2" r=".8" fill="#fff"/>
@@ -8150,14 +8174,14 @@ function ntOpen(){ const p=$('#ntPanel'), b=$('#ntBtn'); if(!p.hidden){ ntClose(
  p.innerHTML=`<div class="mg-hd"><span class="mg-av big">${MG_AV}</span><div><b>캔이 매니저</b><small id="mgSt"><i></i>오늘 일을 살펴보는 중</small></div><span class="sp"></span><button type="button" class="mg-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="mg-log" id="mgLog" role="log" aria-live="polite"></div>
   <div class="mg-qr" id="mgQr">${MG_Q.map(([k,l])=>`<button type="button" data-q="${k}">${l}</button>`).join('')}</div>`;
- p.hidden=false; b.setAttribute('aria-expanded','true'); const sp=springEase(240,20);
- p.animate([{opacity:0,transform:'translateY(-10px) scale(.95)'},{opacity:1,transform:'none'}],{duration:sp.duration,easing:sp.easing});
+ p.hidden=false; ntDock(); b.setAttribute('aria-expanded','true'); const sp=springEase(240,20);
+ p.animate([{opacity:0,transform:'translateY(10px) scale(.96)'},{opacity:1,transform:'none'}],{duration:sp.duration,easing:sp.easing});
  const log=$('#mgLog',p), st=$('#mgSt',p); let seq=Promise.resolve(), fast=false;
  try{ fast=sessionStorage.getItem('ivac-mg-day')===ymd(TODAY); sessionStorage.setItem('ivac-mg-day',ymd(TODAY)); }catch(e){}
  const bubble=(m,who)=>{ const r=document.createElement('div'); r.className=`mg-row ${who}`; r.innerHTML=who==='me'?`<div class="mg-b me">${esc(m)}</div>`:`<span class="mg-av">${MG_AV}</span><div class="mg-b ${m.warn?'warn':''}">${m.h}${m.a?`<div class="mg-acts">${m.a}</div>`:''}</div>`;
   log.appendChild(r); const s2=springEase(300,19); r.animate([{opacity:0,transform:`translateY(10px) scale(.92)`,transformOrigin:who==='me'?'100% 100%':'0 100%'},{opacity:1,transform:'none',transformOrigin:who==='me'?'100% 100%':'0 100%'}],{duration:s2.duration,easing:s2.easing});
   $$('.mg-act',r).forEach(a=>a.onclick=()=>ntClose()); log.scrollTo({top:log.scrollHeight,behavior:'smooth'}); return r; };
- const typing=()=>{ const r=document.createElement('div'); r.className='mg-row bot'; r.innerHTML=`<span class="mg-av">${MG_AV}</span><div class="mg-b ty" aria-label="입력 중"><i></i><i></i><i></i></div>`; log.appendChild(r);
+ const typing=()=>{ const r=document.createElement('div'); r.className='mg-row bot'; r.innerHTML=`<span class="mg-av">${MG_AV}</span><div class="mg-b ty" role="status" aria-label="입력 중"><i></i><i></i><i></i></div>`; log.appendChild(r);
   $$('.ty i',r).forEach((d,i)=>d.animate([{transform:'translateY(0)',opacity:.4},{transform:'translateY(-4px)',opacity:1},{transform:'translateY(0)',opacity:.4}],{duration:900,iterations:Infinity,delay:i*150,easing:'ease-in-out'}));
   log.scrollTo({top:log.scrollHeight,behavior:'smooth'}); return r; };
  const say=(m,wait)=>{ seq=seq.then(()=>new Promise(res=>{ if(!p.isConnected||p.hidden) return res(); if(fast){ bubble(m,'bot'); return res(); } const t=typing(); setTimeout(()=>{ t.remove(); bubble(m,'bot'); setTimeout(res,140); },wait||520); })); return seq; };
@@ -8168,7 +8192,11 @@ function ntOpen(){ const p=$('#ntPanel'), b=$('#ntBtn'); if(!p.hidden){ ntClose(
  p.onkeydown=e=>{ if(e.key==='Escape'){ ntClose(); b.focus(); } };
  L.forEach(x=>{ if(!DB.ntSeen.includes(x.k)) DB.ntSeen.push(x.k); }); DB.ntSeen=DB.ntSeen.slice(-300); save(); ntPaint();
  setTimeout(()=>document.addEventListener('pointerdown',ntOut,true),0); }
-function ntOut(e){ if(!e.target.closest('.nt')) ntClose(); }
+/* 창 자리: 넓은 화면은 옆 메뉴 오른쪽에 아래를 맞춤, 900px 이하는 화면 아래 가득 */
+function ntDock(){ const p=$('#ntPanel'), sd=$('#side'); if(!p||!sd) return; if(innerWidth<=900){ Object.assign(p.style,{left:'8px',right:'8px',bottom:'8px',top:'auto'}); return; }
+ const r=sd.getBoundingClientRect(); Object.assign(p.style,{left:Math.round(r.right+12)+'px',right:'auto',bottom:Math.max(12,Math.round(innerHeight-r.bottom))+'px',top:'auto'}); }
+addEventListener('resize',()=>{ const p=$('#ntPanel'); if(p&&!p.hidden&&!p.style.translate) ntDock(); });
+function ntOut(e){ if(!e.target.closest('.nt, #ntPanel')) ntClose(); }
 function ntClose(){ const p=$('#ntPanel'); document.removeEventListener('pointerdown',ntOut,true); if(!p||p.hidden) return; p.hidden=true; $('#ntBtn').setAttribute('aria-expanded','false'); }
 function meToggle(){ const m=$('#meMenu'), b=$('#meBtn'); m.hidden=!m.hidden; b.setAttribute('aria-expanded',String(!m.hidden)); if(!m.hidden){ m.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'}); setTimeout(()=>document.addEventListener('pointerdown',meOut,true),0); } }
 function meOut(e){ if(!e.target.closest('.tb-me')){ $('#meMenu').hidden=true; $('#meBtn').setAttribute('aria-expanded','false'); document.removeEventListener('pointerdown',meOut,true); } }
