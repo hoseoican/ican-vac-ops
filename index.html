@@ -1479,10 +1479,10 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 /* 크게 보기 */
 .pgv-wrap{position:fixed;top:0;right:0;bottom:0;z-index:180;display:grid;padding:20px}
 .pgv-dim{position:absolute;inset:0;background:rgba(238,241,245,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0}
-.pgv{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;border-radius:28px;background:#fff;box-shadow:0 30px 80px rgba(11,22,32,.25);overflow:hidden;outline:none;min-height:0}
+.pgv{position:relative;display:grid;grid-template-columns:minmax(280px,.62fr) minmax(0,1.38fr);gap:0;border-radius:28px;background:#fff;box-shadow:0 30px 80px rgba(11,22,32,.25);overflow:hidden;outline:none;min-height:0}
 .pgv-l{position:relative;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:40px 30px 26px;background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 16%,#fff),color-mix(in srgb,var(--fc) 6%,#F6F8FA))}
 .pgv-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;perspective:1600px}
-.pgv-stack{position:relative;width:min(100%,620px);aspect-ratio:4/3;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.23,1,.32,1)}
+.pgv-stack{position:relative;width:min(100%,440px);aspect-ratio:4/3;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.23,1,.32,1)}
 .pgv-card{position:absolute;inset:0;border-radius:22px;transform-style:preserve-3d}
 .pgv-card img{width:100%;height:100%;object-fit:cover;border-radius:22px;display:block;background:#fff}
 .pgv-card.back2{transform:translate3d(26px,-22px,-90px) rotate(5deg);opacity:.55;filter:saturate(.6)}
@@ -4689,6 +4689,25 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 .pgv-ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px;font-size:13.5px;line-height:1.6;color:var(--text)}.pgv-lb{display:inline-block;margin-right:8px;font-size:13px;color:var(--mute);font-weight:700}
 .pgv-h3s{font-size:13px;font-weight:500;color:var(--mute);margin-left:8px}
 .pgv-ct{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.pgv-ct th,.pgv-ct td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:pre-line}.pgv-ct thead th{font-size:13px;color:var(--mute);font-weight:600;background:var(--card2)}.pgv-ct tbody th{font-weight:600;white-space:nowrap}.pgv-ct .r{text-align:right;white-space:nowrap}.pgv-ct tr.z td,.pgv-ct tr.z th{color:var(--mute);font-weight:400}.pgv-ct tfoot th,.pgv-ct tfoot td{font-weight:700;border-bottom:0}.pgv-ctw{font-size:13px;font-weight:600;color:#B4532A}
+/* 프로그램 보기: 카드는 작게, 오른쪽 내용은 크게 읽히게 */
+@media (min-width:901px){.pgv-r{gap:22px;padding:34px 44px 30px}}
+.pgv-ct td{overflow-wrap:anywhere}
+.pgv-sec h3{font-size:17.5px;margin-bottom:8px}
+.pgv-h3s{font-size:14.5px}
+.pgv-sec p{font-size:17.5px;line-height:1.7}
+.pgv-ul{font-size:16px;line-height:1.65;gap:6px}
+.pgv-lb{font-size:15px}
+.pgv-kw span{font-size:14.5px;padding:4px 11px}
+.pgv-k dt{font-size:14.5px}
+.pgv-k dd{font-size:18px}
+.pgv-ct{font-size:15px}
+.pgv-ct thead th{font-size:14px}
+.pgv-ct th,.pgv-ct td{padding:10px 12px}
+.pgv-ctw{font-size:14px}
+.pgv-dn{font-size:16px}
+.pgv-lk{font-size:14.5px}
+.pgv-dk dt{font-size:14.5px}
+.pgv-dk dd{font-size:15px}
 .dn-l li.empty{display:block;color:var(--mute);font-size:13px;padding:8px 6px;white-space:nowrap}
 .c-kind{--k-ink:#143A5A;--k-a:#11548C;--k-bg:#EEF3F7;--k-ln:#D3E1EC;--ez:cubic-bezier(.23,1,.32,1)}
 .kv{position:relative;z-index:2;flex:none;display:flex;flex-direction:column;gap:12px;padding:6px 0 4px}
