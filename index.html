@@ -4092,7 +4092,9 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 .is-rd{max-width:230px}
 .is-rd text{font-size:9.5px}
 /* 강사 비교 */
-.cmp{position:sticky;bottom:12px;z-index:20;margin-top:14px;padding:12px 16px 14px;border-radius:18px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(21,32,43,.14),inset 0 0 0 1px var(--line);transition:box-shadow .2s,transform .2s}
+/* 비교함: 비어 있으면 표 아래 제자리, 강사를 담았거나 끌고 있을 때만 화면 아래에 떠 있음(그래프 · 표를 가리지 않게) */
+.cmp{position:relative;bottom:12px;z-index:20;margin-top:14px;padding:12px 16px 14px;border-radius:18px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(21,32,43,.14),inset 0 0 0 1px var(--line);transition:box-shadow .2s,transform .2s}
+.cmp.live,.cmp.want{position:sticky}
 .cmp.want{box-shadow:0 14px 36px rgba(17,84,140,.22),inset 0 0 0 2px var(--data);transform:translateY(-4px)}
 .cmp-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .cmp-bar h3{margin:0;font-size:16px;font-weight:900;letter-spacing:-.02em}
@@ -4794,7 +4796,7 @@ const PV_ON=/[?&]preview(=|&|$)/.test(location.search);
 const CONFIG = { API_URL:PV_ON?'':(window.ICAN_API||''), CENTER_URL:(window.ICAN_CENTER||''), DOC_URL:'https://claude.ai/artifact/QaM1abYgEBovNrSLpyCK3m', STAFF:['최수지','한이슬','관리자'], DEMO_PW:'1234', FOLDER_URL:'' };
 const esc0=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 사업 정보: config.js ICAN_BIZ (key = 운영 관리 사업 구분, short = 화면에 크게 쓰는 이름) */
-const BIZ=Object.assign({key:'rural',name:'초등방과후(소외지역형)',short:'소외지역형',season:'',terms:['1학기','2학기']},window.ICAN_BIZ||{});
+const BIZ=Object.assign({key:'rural',name:'초등방과후(소외지역형)',short:'소외지역형',season:'',terms:['1학기','2학기'],demo:false},window.ICAN_BIZ||{});
 /* 운영 시기: 1학기 · 2학기 · 여름방학 · 겨울방학. 저장 키 = 연도-코드. 사업 config terms에 있는 이름은 예전처럼 1 · 2(그 순서), 그 밖은 s1 · s2 · su · wi */
 const TERM_STD=['겨울방학','1학기','여름방학','2학기']   /* 한 해 안 순서(겨울방학 1~2월 → 1학기 → 여름방학 → 2학기) */, TERM_FIX={'1학기':'s1','2학기':'s2','여름방학':'su','겨울방학':'wi'};
 const tCode=nm=>{ const B=BIZ.terms&&BIZ.terms.length?BIZ.terms:['1학기','2학기'], i=B.indexOf(nm); return i>=0?String(i+1):TERM_FIX[nm]||nm; };
@@ -4820,7 +4822,7 @@ const LIVE=!!CONFIG.API_URL;   /* config.js에 서버 주소가 있으면 실제
 const KEY=LIVE?'ivac-ops-live':'ivac-ops-v1';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let DB = store.get(KEY) || JSON.parse(JSON.stringify(SEED));
-/* 실제 운영 또는 config ICAN_BIZ.demo:false(방학집중형)에서는 예시 자료(서류·Q&A·행사·직원 일정·강사·지원·예시 학급 · 지출)를 넣지 않음 */
+/* 실제 운영 또는 ICAN_BIZ.demo:false(기본값 — 소외지역형 · 방학집중형 모두. 예시가 필요하면 config에 demo:true)에서는 예시 자료(서류·Q&A·행사·직원 일정·강사·지원·예시 학급 · 지출)를 넣지 않음 */
 const NOEX=LIVE||BIZ.demo===false;
 if(NOEX&&!(DB.mig&&DB.mig.noex)){ DB.mig=DB.mig||{}; DB.mig.noex=1;   /* 예전에 넣어 둔 예시 자료 정리 */
  const exDoc=new Set(['S-261201-A1F3','S-261201-B7K2','S-261202-C4M9','S-261203-D8P1']), exQ=new Set(['11월 강사비 입금일이 궁금해요','출석부에 학교 선생님 서명이 꼭 있어야 하나요?','수업일지 특이사항 칸']);
@@ -9581,7 +9583,7 @@ function cmpWhy(A,B,c){
 }
 function cmpDock(){
  const C=IS.cmp||[], L=C.map(id=>DB.insts.find(x=>x.id===id)).filter(Boolean), f=IS.cf, ps=CATALOG.filter(p=>!f||p.field===f);
- return `<section class="cmp" id="cmp" aria-label="강사 비교">
+ return `<section class="cmp${L.length?' live':''}" id="cmp" aria-label="강사 비교">
   <div class="cmp-bar"><h3>강사 비교</h3>
    <label>분야<select class="sel" id="cmpF"><option value="">전체</option>${FIELD_ORDER.map(x=>`<option ${f===x?'selected':''}>${x}</option>`).join('')}</select></label>
    <label>프로그램<select class="sel" id="cmpP"><option value="">고르지 않음</option>${ps.map(p=>`<option ${IS.cp===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
@@ -9703,7 +9705,7 @@ VIEWS.insts=(el)=>{
  (DB.insts||[]).forEach(x=>{ const f=fieldsOf(x.fields); if(JSON.stringify(f)!==JSON.stringify(x.fields||[])) x.fields=f; });
  const A=DB.insts, cnt=s=>A.filter(x=>x.status===s).length;
  if(LIVE&&hsKey()) setTimeout(()=>insOpsPull(false),0);
- el.innerHTML=`${LIVE?'':`<p class="soon"><b>미리보기</b> 실제 운영 주소(hoseoican.github.io/ican-vac-ops)에서는 운영 관리(hoseo_ops)에서 이 사업 학급에 배치된 강사가 자동으로 들어와요(운영 월별 현황에서 운영 관리에 한 번 로그인). 여기서는 예시 강사로 보여 줘요. 강사 정보는 운영 관리에서 고치고, 여기서는 보기만 해요.</p>`}
+ el.innerHTML=`${LIVE?'':`<p class="soon"><b>미리보기</b> 실제 운영 주소(hoseoican.github.io/ican-vac-ops)에서는 운영 관리(hoseo_ops)에서 이 사업 학급에 배치된 강사가 자동으로 들어와요(운영 월별 현황에서 운영 관리에 한 번 로그인). 강사 정보는 운영 관리에서 고치고, 여기서는 보기만 해요.</p>`}
  ${(()=>{ const ms=bMonthsList(), now=ymd(TODAY).slice(0,7), cm=ms.find(k=>(DB.ipay.months[k]||[]).some(r=>!r.paid))||(ms.includes(now)?now:ms[0]), names=[...new Set(Object.values(DB.ipay.months).flat().map(r=>r.name).filter(Boolean))], tot=Object.keys(DB.ipay.months).reduce((s,k)=>s+ipSum(k),0), tax=Object.keys(DB.ipay.months).reduce((s,k)=>s+ipPeople(DB.ipay.months[k]).reduce((q,[nm,v])=>q+ipTax(nm,v).tax,0),0), R=DB.ipay.months[cm]||[], wait=R.filter(r=>!r.paid).length;
    if(BIZ.instPay===false) return `<section class="ac-kpi is-kp">${[['강사','전체',A.length],['확정','배치 확정',cnt('확정')],['검토','서류 · 면접 확인',cnt('검토')],['신청','새로 들어온 강사',cnt('신청')]].map(([l,d,v])=>`<div class="ac-k"><span>${l}</span><b class="num">${v}<small>명</small></b><em>${d}</em></div>`).join('')}</section>`;   /* 강사비 없는 사업: 강사비 · 원천세 칸 대신 상태별 인원 */
    return `<section class="ac-kpi is-kp"><div class="ac-k"><span>강사 · 확정</span><b class="num">${A.length}<small>명</small></b><em>확정 ${cnt('확정')} · 검토 ${cnt('검토')} · 신청 ${cnt('신청')}</em></div><div class="ac-k"><span>강사비 받은 강사</span><b class="num">${names.length}<small>명</small></b><em>누계 ${n(tot)}원</em></div><div class="ac-k"><span>원천세 누계</span><b class="num">${n(tax)}</b><em>원</em></div><a class="ac-k ${wait?'warn':''}" href="#ipay" data-ipm2="${cm}"><span>${ymLabel(cm)} 지급 대기</span><b class="num">${wait}<small>/ ${R.length}줄</small></b><em>강사비 지급 화면으로</em></a></section>`; })()}
