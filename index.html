@@ -674,6 +674,18 @@ body.isl-on .app{transform:scale(.97);border-radius:22px;overflow:clip;filter:sa
 .rc-lg{position:relative;width:88%;height:auto;user-select:none;pointer-events:none}
 .rc-card .back small{color:#9A3B3F}
 /* 달력으로 버튼 */
+.hm-tg{display:inline-flex;align-items:center;gap:6px;height:36px;margin-right:8px;padding:0 12px 0 15px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,transform .16s var(--ease-out)}
+.hm-tg:hover{background:var(--card2)}
+.hm-tg:active{transform:scale(.97)}
+.hm-tg:focus-visible{outline:2px solid var(--data);outline-offset:2px}
+.hm-tg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg);transition:transform .22s var(--ease-out)}
+.c-cal.fold .hm-tg svg{transform:none}
+.hm-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s var(--ease-out),opacity .2s}
+.hm-wrap>.hm{min-height:0;overflow:clip;overflow-clip-margin:14px}
+.c-cal.fold .hm-wrap>.hm{overflow:hidden}
+.c-cal.fold .hm-wrap{grid-template-rows:0fr;opacity:0}
+.c-cal.fold .hm-foot{margin-top:2px}
+@media (prefers-reduced-motion:reduce){.hm-wrap,.hm-tg svg{transition:none}}
 .cal-go{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px 0 12px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 12px rgba(21,32,43,.18);transition:transform .14s var(--ease-out),background .2s,box-shadow .2s}
 .cal-go svg{width:17px;height:17px;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round}
 .cal-go:hover{background:#26394A;box-shadow:0 6px 16px rgba(21,32,43,.24)}
@@ -4519,7 +4531,7 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 .hc-nav{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--mute)}.hc-nav:hover{color:var(--text);border-color:#9CBDD8}.hc-nav svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hc-today{margin-left:auto;border:0;background:#E3EDF6;color:#0B497D;font:inherit;font-size:13.5px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer}
 .hc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.hc-w{text-align:center;font-size:13px;font-weight:700;color:var(--mute2);padding:2px 0 4px}.hc-w.sun{color:#D6455B}.hc-w.sat{color:#3B6FD8}
+.hc-w{text-align:center;font-size:13px;font-weight:700;color:var(--mute2);padding:2px 0 4px}.hc-w.sun{color:#C63A50}.hc-w.sat{color:#3B6FD8}
 .hc-d{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:84px;padding:5px 5px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;text-align:left;cursor:pointer;min-width:0;transition:border-color .15s,box-shadow .15s,transform .15s var(--ease-out)}
 .hc-d.off{border:0;background:none;cursor:default}
 .hc-d:hover{border-color:#9CBDD8;box-shadow:0 4px 12px rgba(21,32,43,.06);transform:translateY(-1px)}
@@ -4527,14 +4539,14 @@ tr.mute td{color:var(--mute2)}.rp-dn{margin:0 0 12px;color:var(--mute);font-size
 .hc-d.has{background:#F7FAFC}
 .hc-d.today{border-color:#005BA8;box-shadow:inset 0 0 0 1px #005BA8}
 .hc-n{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--text)}
-.hc-d.sun .hc-n{color:#D6455B}.hc-d.sat .hc-n{color:#3B6FD8}
+.hc-d.sun .hc-n{color:#C63A50}.hc-d.sat .hc-n{color:#3B6FD8}
 .hc-n em{font-style:normal;font-size:12px;font-weight:800;color:#0B497D;background:#E3EDF6;border-radius:999px;padding:0 6px}
 .hc-i{display:flex;align-items:center;gap:4px;font-size:12.5px;line-height:1.35;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hc-i i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--fc)}
 .hc-i b{color:var(--text);font-weight:700}
 .hc-e{font-size:12px;font-weight:700;color:#C2410C;background:#FFF1EA;border-radius:6px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hc-m{font-size:12px;color:var(--mute2);font-weight:600}
-.hc-i .num{margin-left:auto;flex:none;font-size:11.5px;letter-spacing:-.2px;color:var(--mute2)}
+.hc-m{font-size:12px;color:#66727D;font-weight:600}
+.hc-i .num{margin-left:auto;flex:none;font-size:11.5px;letter-spacing:-.2px;color:#66727D}
 .hc-i b{min-width:0;overflow:hidden;text-overflow:clip;letter-spacing:-.3px}
 .hc-d{padding:5px 4px 6px}.hc-i{gap:3px;font-size:12px}.hc-i i{width:5px;height:5px}.hc-g{gap:3px}
 
@@ -5105,8 +5117,8 @@ VIEWS.dash=(el)=>{
    <div class="rg-b rg-pie"><div class="reg-h"><h3>${KINDV()?'구분별 학급':'지역별 학급'}</h3><span class="sp"></span><span class="reg-m">${KINDV()?'운영 구분':'시·군'} · 학급 수</span></div><div class="dn pie"><div class="pie-c"><svg id="regPie" viewBox="-66 -66 132 132" role="img" aria-label="지역별 학급 비율"></svg></div><ul class="dn-l" id="regPieLeg"></ul></div></div>
    <div class="rg-b"><div class="reg-h"><h3>${KINDV()?(F.kind==='전체'?'구분별 운영':`${esc(F.kind)} 프로그램`):'프로그램별 학급'}</h3><span class="sp"></span><span class="reg-m">${KINDV()&&F.kind==='전체'?'학급 · 차시 · 인원':'학급 · 인원'}</span><button type="button" class="isl-open" id="progMore" aria-haspopup="dialog">자세히 보기</button></div><div class="pb" id="progChart"></div></div>
   </section>
-  <section class="card c-cal" aria-labelledby="calH"><div class="card-h"><h2 id="calH">수업 일정</h2><span class="sp"></span><button type="button" class="cal-go" id="calGo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>달력으로</button></div>
-   <div class="hm" id="hm"></div>
+  <section class="card c-cal" aria-labelledby="calH"><div class="card-h"><h2 id="calH">수업 일정</h2><span class="sp"></span><button type="button" class="hm-tg" id="hmTg" aria-expanded="false" aria-controls="hmWrap"><span>펼치기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="cal-go" id="calGo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>달력으로</button></div>
+   <div class="hm-wrap" id="hmWrap" inert><div class="hm" id="hm"></div></div>
    <div class="hm-foot" id="hmFoot"></div>
   </section>
 
@@ -5330,6 +5342,14 @@ function drawHeat(S){
   if(L.length||evs.length) chartTip(t,`<b>${md(k)}(${WDN[dt(k).getDay()]})</b>${evs.map(e=>`<div class="tip-ev"><span>행사</span>${esc(e.title)}</div>`).join('')}${L.slice().sort((a,b)=>String(a.t1).localeCompare(String(b.t1))).map(o=>`<div><span>${esc(o.t1||'')}</span>${esc(so(o))} · ${esc(pn(o.prog))}</div>`).join('')}`);
   t.onclick=()=>{ CALSEL=k; CALYM=k.slice(0,7); stickerGo($('.c-cal'),'cal'); }; });
  $('#calGo').onclick=()=>stickerGo($('.c-cal'),'cal');
+ hmFold();
+}
+/* 수업 일정 접기 · 펼치기: 처음(화면을 새로 열 때마다)에는 접힘 — 요약 한 줄만. 이 화면 안에서는 고른 상태 유지 */
+let HM_OPEN=false;
+function hmFold(){
+ const c=$('.c-cal'), b=$('#hmTg'), w=$('#hmWrap'); if(!c||!b||!w) return;
+ const paint=()=>{ c.classList.toggle('fold',!HM_OPEN); b.setAttribute('aria-expanded',String(HM_OPEN)); b.firstElementChild.textContent=HM_OPEN?'접기':'펼치기'; w.inert=!HM_OPEN; };
+ paint(); b.onclick=()=>{ HM_OPEN=!HM_OPEN; paint(); };
 }
 /* 스티커처럼 떼어서 넘어가기 */
 let PASTE=false;
