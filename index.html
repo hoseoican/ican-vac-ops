@@ -1710,6 +1710,9 @@ body.pg-dragging{cursor:grabbing;user-select:none}
 .kb-v:focus-visible,.kb-a:focus-visible{outline:none;border-color:var(--data);box-shadow:0 0 0 3px color-mix(in srgb,var(--data) 20%,transparent)}.kb-a:disabled{background:var(--card2);color:var(--mute2)}
 .ke-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-4px 0 12px}.ke-sum:empty{display:none}.ke-sum span{padding:9px 12px;border-radius:12px;background:var(--card2)}.ke-sum span.on{background:color-mix(in srgb,var(--data) 11%,#fff)}.ke-sum small{display:block;font-size:12.5px;font-weight:700;color:var(--mute)}.ke-sum b{font-size:15px}
 .kx-el{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.kx-elh{font-size:13.5px;font-weight:800;color:var(--mute);margin-bottom:4px}
+.kx-by>summary{cursor:pointer;margin-bottom:0;padding:4px 2px;border-radius:8px}.kx-by[open]>summary{margin-bottom:4px}.kx-by>summary:hover{color:var(--text)}.kx-by>summary:focus-visible{outline:2px solid var(--data2);outline-offset:2px}
+.xc-und{margin:12px 2px 0;font-size:14px;color:var(--mute)}.xc-und b{color:var(--text)}
+.kx-rent{margin:8px 0 0;font-size:13.5px;color:var(--mute)}.kx-rent b{color:var(--text)}
 .kx-er{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'d a' 't a';column-gap:10px;row-gap:1px;align-items:center;width:100%;padding:9px 8px;border-radius:10px;font-size:13.5px;cursor:pointer}.kx-er:hover{background:var(--card2)}.kx-er:focus-visible{outline:2px solid var(--data);outline-offset:-2px}
 .kx-er b{grid-area:t;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-er em{display:none}.kx-er>span:last-child{grid-area:a;font-weight:800;white-space:nowrap}.kx-er>span:first-child{grid-area:d;color:var(--mute);font-size:13px}
 
@@ -4793,8 +4796,6 @@ body.nr .rv{display:none!important}
 .rc-ac{display:flex;gap:8px;margin-top:auto}
 .rc-ac .btn{flex:1;justify-content:center;height:40px;font-size:14.5px}
 .rc-ac .btn:last-child{flex:0 0 90px}
-.rc-ex{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:11px 14px;border-radius:14px;border:1px dashed #CCD3DB;background:#F9FAFC;font-size:14px;color:#4A4A44}
-.rc-ex b{color:#A4470F;margin-right:4px}
 @media (max-width:760px){.rc-sum{grid-template-columns:1fr}.rc-kp div{flex:1}}
 /* 운영 월별 현황 타일형(레퍼런스: 부드러운 카드 · 반원 게이지 · 세로 캡슐) */
 .mh{display:grid;gap:16px;margin:0 0 16px}
@@ -5278,7 +5279,7 @@ body:not([data-rt="dash"]) .tcol{border-radius:22px}
 .kn-lw{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .kn-lw.open{grid-template-columns:minmax(0,1fr) minmax(340px,380px)}
 .kn-list{display:grid;gap:10px;min-width:0}
-.kn-r{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.15fr) auto minmax(120px,auto);grid-template-areas:"av who pg chs st";align-items:center;gap:6px 16px;padding:14px 18px 14px 14px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #E5E8EB,0 6px 16px rgba(50,46,40,.05);cursor:pointer;transition:transform .14s var(--ease-out),box-shadow .2s}
+.kn-r{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.15fr) minmax(0,3.1fr) 120px;grid-template-areas:"av who pg chs st";align-items:center;gap:6px 16px;padding:14px 18px 14px 14px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #E5E8EB,0 6px 16px rgba(50,46,40,.05);cursor:pointer;transition:transform .14s var(--ease-out),box-shadow .2s}
 .kn-r:hover{box-shadow:0 0 0 1px #D5DADF,0 12px 24px rgba(50,46,40,.09)}.kn-r:active{transform:scale(.99)}
 .kn-r:focus-visible{outline:3px solid #2C2A28;outline-offset:2px}
 .kn-r.kn-on{background:#F0F5F9;box-shadow:0 0 0 2.5px #243D52,0 10px 22px rgba(36,61,82,.12)}
@@ -5723,7 +5724,12 @@ const kitLabel=p=>(kitProgs().find(x=>x.p===p)||{}).label||p;
 const KIT_OPS=BIZ.kitOps===true, kitKey=c=>plinkOf(c)||c.name;
 /* 교구비 예산: 직접 적은 값, 없으면(kitOps 사업) 편성표 재료구입비 */
 const kitBud=()=>+DB.kitBudget||(KIT_OPS?+((DB.bplan&&DB.bplan.items||[]).find(x=>x.id==='sup-mat')||{}).amt||0:0);
-const kitOver=()=>{ const b=kitBud(); return b?Math.max(0,kitUsed()-b):0; };
+/* 교구비 가운데 시설 · 장비임차비로 잡는 금액(단가표 rent 줄: 교구 렌탈 · 시설 임차) */
+const kitRentP=p=>((kcOf(p)||{}).items||[]).some(it=>it.rent);
+const kitRent=()=>kitProgs().reduce((s,x)=>s+(kitRentP(x.p)?x.rows.reduce((a,k)=>a+kcOf(x.p).items.reduce((t,it)=>t+(it.rent?kQty(k,it)*(+it.unit||0):0),0),0):0),0);
+/* 예산목록에서 온 교구 구매 건(b.kit). 교구비 합계 안에 이미 들어 있는 돈이라 「잡아 둔 예산」에서 뺌 */
+const kitBuys=()=>DB.budget.filter(b=>b.kit&&!b.auto&&b.bm==='sup-mat');
+const kitOver=()=>{ const b=kitBud(); return b?Math.max(0,kitUsed()-kitRent()-b):0; };
 function kitSeed(){ let ch=false;
  CATALOG.forEach(c=>{ const p=kitKey(c); if(DB.kitComp[p]) return; const alt=[c.name,c.opName,c.alias].find(x=>x&&x!==p&&DB.kitComp[x]); if(alt){ DB.kitComp[p]=DB.kitComp[alt]; delete DB.kitComp[alt]; ch=true; } });   /* 운영 데이터 이름이 바뀌면 구성품도 따라 옮김 */
  const K=window.ICAN_KIT; if(!K||!K.progs||DB.kitSeedVer===K.ver) return ch;
@@ -5732,17 +5738,18 @@ function kitSeed(){ let ch=false;
  Object.entries(K.progs).forEach(([nm,v])=>{ const c=progOf({prog:nm}), p=c?kitKey(c):nm, cur=DB.kitComp[p];
   if(cur&&cur.items&&cur.items.length&&cur.src!=='sheet') return;
   const cols=(v.cols||[]).map(([k,org,inst,n,ses])=>({k,org,inst,n:+n||0,ses:+ses||0}));
-  DB.kitComp[p]={note:v.note||'',src:'sheet',cols,items:v.items.map(([ses,name,unit,by,cq],i)=>{ const it={id:'s'+i,ses,name,unit:+unit||0,per:1,by:/^(stu|cls)$/.test(by||'')?by:'',rule:/^(stu|cls)$/.test(by||'')?'':String(by||'')};
-   if(cq&&typeof cq==='object') it.cq=cq;
-   return it; })}; });
+  DB.kitComp[p]={note:v.note||'',src:'sheet',cols,items:v.items.map(([ses,name,unit,by,cq,op],i)=>{ if(op&&op.x) return null; const it={id:'s'+i,ses,name,unit:+unit||0,per:1,by:/^(stu|cls)$/.test(by||'')?by:'',rule:/^(stu|cls)$/.test(by||'')?'':String(by||'')};
+   if(cq&&typeof cq==='object') it.cq=cq; if(op&&op.rent) it.rent=1;
+   return it; }).filter(Boolean)}; });   /* op.x = 배부는 하지만 교구비 금액에는 안 넣는 줄(보유 · 태블릿 · 활동지 인쇄 등), op.rent = 재료구입비가 아니라 시설 · 장비임차비 */
  DB.kitSeedVer=K.ver; return true; }
-/* 교구재 목록 열(학급)과 운영 학급 짝짓기: 같은 기관 → 같은 강사 → 인원 · 차시가 가까운 열 */
+/* 교구재 목록 열(학급)과 운영 학급 짝짓기: 같은 기관 → 같은 강사 → 인원 · 차시가 가까운 열. 강사까지 같은 학급을 먼저 짝지음 */
 const kOrg=x=>{ const A=(window.ICAN_KIT||{}).alias||{}, s0=String(x||'').trim(), s=A[s0]||s0; return s.replace(/\s|등학교|학교/g,''); };   /* alias: 교구재 목록 이름 → 운영시트 이름 */
-function kitColMatch(O){ const M=new Map(), used=new Set();
- O.forEach(o=>{ const c=progOf(o); if(!c) return; const C=(DB.kitComp[kitKey(c)]||{}).cols; if(!C||!C.length) return;
-  const cand=C.filter(x=>!used.has(kitKey(c)+'|'+x.k)&&kOrg(x.org)===kOrg(o.org)); if(!cand.length) return;
-  const sc=x=>(x.inst&&o.inst&&String(o.inst).includes(x.inst)?0:100)+Math.abs((+x.n||0)-(+o.n||0))+Math.abs((+x.ses||0)-(+o.ses||0));
-  const best=cand.sort((a,b)=>sc(a)-sc(b))[0]; used.add(kitKey(c)+'|'+best.k); M.set(o.no,best.k); }); return M; }
+function kmHid(t){ let h=5381; for(const c of String(t)) h=((h*33)^c.codePointAt(0))>>>0; return 'k'+h.toString(36); }   /* 글자 → 짧은 부호. 공개되는 config.js에는 강사 이름 대신 '#부호'를 적음 */
+function kitColMatch(O){ const M=new Map(), used=new Set(), IN=new Map((DB.insts||[]).map(x=>[x.id,x.name])), nm=o=>new Set([...String(o.inst||'').split(/[,·/\s]+/),...[...(o.main||[]),...(o.asst||[])].map(id=>IN.get(id))].filter(Boolean).flatMap(t=>[t,'#'+kmHid(t)]));
+ [true,false].forEach(first=>O.forEach(o=>{ if(M.has(o.no)) return; const c=progOf(o); if(!c) return; const C=(DB.kitComp[kitKey(c)]||{}).cols; if(!C||!C.length) return; const who=nm(o), same=x=>!!x.inst&&who.has(x.inst);
+  const cand=C.filter(x=>!used.has(kitKey(c)+'|'+x.k)&&kOrg(x.org)===kOrg(o.org)&&(!first||same(x))); if(!cand.length) return;
+  const sc=x=>(same(x)?0:100)+Math.abs((+x.n||0)-(+o.n||0))+Math.abs((+x.ses||0)-(+o.ses||0));
+  const best=cand.sort((a,b)=>sc(a)-sc(b))[0]; used.add(kitKey(c)+'|'+best.k); M.set(o.no,best.k); })); return M; }
 function kitOpsSync(){ if(!KIT_OPS) return false; let ch=kitSeed(); const seen=new Set(), O=mtOn()?DB.ops.filter(o=>o.match):DB.ops, CM=kitColMatch(O);
  O.forEach(o=>{ const c=progOf(o); if(!c||o.no==null) return; const id='op'+o.no; seen.add(id);
   const v={prog:kitKey(c),org:String(o.org||''),region:SHORT(regionOf(o.city))||'',cls:1,n:+o.n||0,ses:+o.ses||(o.dates||[]).length||0,col:CM.get(o.no)||''}, k=DB.kit.find(x=>x.id===id);
@@ -5959,7 +5966,7 @@ function progSpend(){ const out=new Map(), key=(k,p)=>k+'|'+p.no, get=(k,p)=>{ c
  const oBy=new Map(DB.ops.map(o=>['op'+o.no,o]));
  CATALOG.forEach(p=>{ const kk=plinkOf(p)||p.name; let c=0; DB.kit.filter(k=>k.prog===kk).forEach(k=>{ const v=kitCost(k), o=k.auto==='ops'&&oBy.get(k.id); if(!v) return; if(o){ if(inF(o)){ const x=get(kindOf(o),p); x.kit+=v; if(kDone) x.done+=v; else x.plan+=v; } } else c+=v; }); if(c) put(p,'kit',c,kDone); });   /* 운영 학급에서 온 교구 칸은 그 학급 구분으로 */
  const names=CATALOG.map(p=>[p,nkey(p.name)]).filter(([,k])=>k.length>=3).sort((a,b)=>b[1].length-a[1].length);
- DB.budget.filter(b=>!b.auto).forEach(b=>{ const t=nkey(`${b.desc||''} ${b.note||''}`), hit=names.find(([,k])=>t.includes(k)); if(hit) put(hit[0],'etc',+b.amt||0,!!b.done); });
+ DB.budget.filter(b=>!b.auto&&!b.kit).forEach(b=>{ const t=nkey(`${b.desc||''} ${b.note||''}`), hit=names.find(([,k])=>t.includes(k)); if(hit) put(hit[0],'etc',+b.amt||0,!!b.done); });
  return [...out.values()]; }
 function kGauge(a,c,size){ const pct=a.amt?a.done/a.amt*100:0;
  return `<span class="kv-gw ${size||''}">${bGauge({pd:a.amt?a.done/a.amt:0,pct:a.amt?a.done/a.amt:0},c)}<span class="kv-gp num">${a.amt?(pct>0&&pct<1?'&lt;1':Math.round(pct)):'—'}${a.amt?'<small>%</small>':''}</span></span>`; }
@@ -7466,22 +7473,35 @@ const kmN=v=>Math.max(0,Math.round(+v||0));
 /* 강사 × 프로그램 묶음과 강사 없는 학급 */
 /* 미리보기에서 운영현황이 비어 있으면 예시 학급(화면에만, 저장 안 함)으로 보여 줌 */
 let KM_DOPS=null;
-function kmOps(){ if(LIVE||(DB.ops||[]).length) return DB.ops||[]; if(KM_DOPS) return KM_DOPS;
+function kmOps(){ if(NOEX||(DB.ops||[]).length) return DB.ops||[]; if(KM_DOPS) return KM_DOPS;
  let P=[]; try{ P=kitProgs().map(x=>x.p); }catch(e){} if(!P.length) P=CATALOG.map(c=>plinkOf(c)||c.name); P=P.slice(0,6);
  const S=['천안 성환초','아산 배방초','당진 합덕초','서산 해미초','홍성 갈산초','예산 덕산초','공주 유구초','논산 연무초','청양 정산초','태안 안면초'];
  KM_DOPS=[]; P.forEach((p,i)=>{ for(let j=0;j<4;j++){ const no=9000+i*10+j; KM_DOPS.push({no,prog:p,org:S[(i*3+j)%S.length],n:12+((i*7+j*5)%13),cls:1,start:'2027-03-0'+(2+j%3),end:'2027-06-2'+(j%9),main:[]}); } }); return KM_DOPS; }
-function kmDemoAsg(){ if(LIVE||kmOps().some(o=>(o.main||[]).length||o.inst)) return null; const pool=(DB.insts||[]).filter(x=>x.status==='확정'); const I=pool.length?pool:(DB.insts||[]); if(!I.length) return null;
+function kmDemoAsg(){ if(NOEX||kmOps().some(o=>(o.main||[]).length||o.inst)) return null; const pool=(DB.insts||[]).filter(x=>x.status==='확정'); const I=pool.length?pool:(DB.insts||[]); if(!I.length) return null;
  const A=new Map(), byP={}; kmOps().forEach(o=>{ (byP[kmKey(o)]=byP[kmKey(o)]||[]).push(o); }); let k=0;
  Object.values(byP).forEach(L=>{ L.sort((a,b)=>String(a.start).localeCompare(String(b.start))||a.no-b.no).forEach((o,i)=>{ if(i%7!==6) A.set(o.no,I[(k+Math.floor(i/2))%I.length].id); }); k+=3; }); return A; }   /* 학급 2개마다 강사 한 명, 일곱 번째 학급은 미배정으로 남겨 예시를 보여 줌 */
+/* 교구재 목록(config ICAN_KIT) → 교구 구성. 항목 {id,name,by,per,back,src:'sheet',cq:{학급 열:수량|'own'},rule}. cq가 있으면 학급별 수량을 시트 그대로 쓰고, 'own'(보유) · 수량 없는 교구는 무엇마다 · 몇 개씩으로 셈.
+   ver가 바뀌면 시트에서 온 구성만 새로 바꾸고 화면에서 고친 구성은 남김. 예전 미리보기 예시 구성(「강사용 교구 상자」가 든 것) · 예시 배부 · 예시 재고는 이때 지움(ivac-kitm-backup에 보관) */
+const KM_DEMO=['코딩 로봇 키트','태블릿','만들기 재료 꾸러미','작품 보관 파일','뉴스포츠 용품 세트','조끼(색깔별)','활동지 묶음','보드게임 세트','환경 실험 키트','돋보기','감정 카드','역사 카드 게임','교재','강사용 교구 상자'];
+function kmSeed(){ const K=window.ICAN_KIT; if(!K||!K.progs||DB.kitm.seedVer===K.ver) return 0; const S=DB.kitm.set; let cnt=0;
+ const demo=Object.keys(S).filter(p=>S[p].some(it=>it.name==='강사용 교구 상자')&&S[p].every(it=>KM_DEMO.includes(it.name)));
+ if(demo.length){ try{ localStorage.setItem('ivac-kitm-backup',JSON.stringify(DB.kitm)); }catch(e){} demo.forEach(p=>delete S[p]);
+  DB.kitm.hand=DB.kitm.hand.filter(h=>!(demo.includes(h.p)&&/^2027-02-2\d$/.test(h.date||'')&&!h.memo)); KM_DEMO.forEach(nm=>{ if(!Object.values(S).some(L=>L.some(it=>it.name===nm))) delete DB.kitm.stock[nm]; }); }
+ Object.entries(K.progs).forEach(([nm,v])=>{ const c=progOf({prog:nm}), p=c?(plinkOf(c)||c.name):nm, cur=S[p]; if(cur&&cur.length&&!cur.every(it=>it.src==='sheet')) return;
+  const L=v.items.filter(x=>x[5]&&x[5].km).map(([,name,,rule,q,op])=>{ const t=op.nm||name, [by,per,back]=op.km, it={id:kmHid(t),name:t,by,per,back:!!back,src:'sheet',rule:String(rule||'')}; const cq=op.kq||(op.est?null:q); if(cq&&Object.keys(cq).length) it.cq=cq; return it; });
+  if(L.length){ S[p]=L; cnt+=L.length; } else if(cur) delete S[p]; });
+ DB.kitm.seedVer=K.ver; return cnt; }
 function kmRows(){ const M=new Map(), un=[], DA=kmDemoAsg();
  kmOps().forEach(o=>{ const p=kmKey(o); if(!p) return; const ids=(o.main||[]).length?o.main:(o.inst?['n:'+o.inst]:(DA&&DA.has(o.no)?[DA.get(o.no)]:[])); if(!ids.length){ un.push(o); return; }
   ids.forEach(id=>{ const k=id+'|'+p; if(!M.has(k)) M.set(k,{key:k,inst:id,p,ops:[]}); M.get(k).ops.push(o); }); });
- const R=[...M.values()]; R.forEach(r=>{ r.who=kmInst(r.inst); r.cls=r.ops.reduce((s,o)=>s+Math.max(1,+o.cls||1),0); r.stu=r.ops.reduce((s,o)=>s+(+o.n||0),0);
+ const CM=kitColMatch(kmOps()); const R=[...M.values()]; R.forEach(r=>{ r.col=CM; r.who=kmInst(r.inst); r.cls=r.ops.reduce((s,o)=>s+Math.max(1,+o.cls||1),0); r.stu=r.ops.reduce((s,o)=>s+(+o.n||0),0);
   r.start=r.ops.map(o=>o.start).filter(Boolean).sort()[0]||''; r.end=r.ops.map(o=>o.end).filter(Boolean).sort().pop()||''; r.h=kmHand(r.key); r.st=kmSt(r); });
  const SO={todo:0,out:1,done:2}, fo=p=>{ const i=FIELD_ORDER.indexOf(kmField(p)); return i<0?99:i; };
  R.sort((a,b)=>fo(a.p)-fo(b.p)||a.p.localeCompare(b.p,'ko')||SO[a.st]-SO[b.st]||a.who.name.localeCompare(b.who.name,'ko')); return {R,un}; }   /* 프로그램 순서(분야 순서 → 프로그램 이름) → 할 일 → 강사 이름   /* 할 일(배부 전 → 회수 대기 → 끝남) 순서
 /* 한 묶음에 필요한 교구 수 */
-function kmNeed(r,it){ const per=+it.per||0; return Math.ceil(it.by==='stu'?per*r.stu:it.by==='inst'?per:per*r.cls); }
+function kmNeed(r,it){ const per=+it.per||0;
+ if(it.cq){ let inst=0; const s=r.ops.reduce((a,o)=>{ const c=r.col&&r.col.get(o.no), v=c?it.cq[c]:0; if(v!=='own') return a+(+v||0); if(it.by==='inst'){ inst=per; return a; } return a+Math.ceil(it.by==='stu'?per*(+o.n||0):per*1); },0); return s+inst; }   /* 시트 수량 그대로 · 보유로 적힌 학급만 계산 */
+ return Math.ceil(it.by==='stu'?per*r.stu:it.by==='inst'?per:per*r.cls); }
 function kmSt(r){ const h=r.h; if(!h) return 'todo'; const back=kmSet(r.p).some(it=>it.back&&kmN((h.q||{})[it.id])>0); return h.retDate||!back?'done':'out'; }
 const KM_ST={todo:['배부 전','todo'],out:['회수 대기','out'],done:['끝남','done']};
 /* 교구 이름별 재고: 보유 · 나가 있음(반납형) · 써서 없어짐(소모형) · 분실 · 앞으로 필요 */
@@ -7491,13 +7511,13 @@ function kmStock(R){ const S={}, get=n=>S[n]||(S[n]={name:n,own:kmN(DB.kitm.stoc
  R.forEach(r=>{ const L=kmSet(r.p); if(!r.h){ L.forEach(it=>{ get(it.name).need+=kmNeed(r,it); }); return; }
   L.forEach(it=>{ const s=get(it.name), q=kmN((r.h.q||{})[it.id]), rt=kmN((r.h.ret||{})[it.id]), ls=kmN((r.h.lost||{})[it.id]);
    if(!it.back) s.used+=q; else { s.lost+=ls; if(!r.h.retDate) s.out+=q; else s.out+=Math.max(0,q-rt-ls); } }); });
- return Object.values(S).map(s=>({...s,left:s.own-s.out-s.used-s.lost,progs:[...s.progs]})).map(s=>({...s,short:Math.max(0,s.need-s.left)})).sort((a,b)=>b.short-a.short||a.name.localeCompare(b.name,'ko')); }
+ return Object.values(S).map(s=>({...s,left:s.own-s.out-s.used-s.lost,progs:[...s.progs]})).map(s=>({...s,short:s.name in DB.kitm.stock?Math.max(0,s.need-s.left):0})).sort((a,b)=>b.short-a.short||a.name.localeCompare(b.name,'ko')); }
 function kmProgList(R,un){ const P=new Map(); const add=p=>{ if(!P.has(p)) P.set(p,{p,field:kmField(p),cls:0,insts:new Set()}); return P.get(p); };
  R.forEach(r=>{ const x=add(r.p); x.cls+=r.cls; x.insts.add(r.inst); }); un.forEach(o=>{ add(kmKey(o)).cls+=Math.max(1,+o.cls||1); }); Object.keys(DB.kitm.set).forEach(add); try{ kitProgs().forEach(x=>add(x.p)); }catch(e){}
  const fo=f=>{ const i=FIELD_ORDER.indexOf(f); return i<0?99:i; };
  return [...P.values()].sort((a,b)=>fo(a.field)-fo(b.field)||a.p.localeCompare(b.p,'ko')); }
 /* 미리보기 예시: 구성이 하나도 없을 때만 */
-function kmDemo(){ if(LIVE||Object.keys(DB.kitm.set).length) return; const {R}=kmRows(); if(!R.length) return;
+function kmDemo(){ if(NOEX||Object.keys(DB.kitm.set).length) return; const {R}=kmRows(); if(!R.length) return;
  const byF={창의과학:[['코딩 로봇 키트','stu',1,true],['태블릿','stu',0.5,true]],문화예술:[['만들기 재료 꾸러미','stu',1,false],['작품 보관 파일','stu',1,false]],체육:[['뉴스포츠 용품 세트','cls',1,true],['조끼(색깔별)','stu',1,true]],
   교과교육:[['활동지 묶음','stu',1,false],['보드게임 세트','cls',2,true]],기후환경:[['환경 실험 키트','stu',1,false],['돋보기','stu',0.5,true]],학교적응정서:[['감정 카드','cls',2,true],['활동지 묶음','stu',1,false]],인문사회:[['역사 카드 게임','cls',2,true],['태블릿','stu',0.5,true]]};
  kmProgList(R,[]).forEach(x=>{ const L=(byF[x.field]||[['교재','stu',1,false]]).map(([name,by,per,back])=>({id:uid(),name,by,per,back})); L.push({id:uid(),name:'강사용 교구 상자',by:'inst',per:1,back:true}); DB.kitm.set[x.p]=L; });
@@ -7513,15 +7533,18 @@ const AK_ART={"coins": "<svg viewBox=\"0 0 190 104\"><rect x=\"10\" y=\"90\" wid
 const akArt=k=>AK_ART[k]?AK_ART[k].replace("<svg ","<svg class=\"ak-art\" aria-hidden=\"true\" "):"";
 /* 교구 이름으로 그림 고르기(이름에 든 낱말로, 없으면 상자) */
 const KM_ICO_K=[['로봇','코딩 로봇'],['태블릿','태블릿'],['드론','연습용 드론'],['3D','3D 펜'],['펜','3D 펜'],['뉴스포츠','뉴스포츠 공'],['공','뉴스포츠 공'],['조끼','팀 조끼'],['돋보기','돋보기'],['카드','감정 카드'],['보드','보드게임'],['게임','보드게임'],['활동지','활동지 묶음'],['교재','활동지 묶음'],['파일','활동지 묶음'],['실험','과학 실험 꾸러미'],['점토','점토 꾸러미'],['물감','물감 세트'],['미술','미술 재료 꾸러미'],['꾸러미','만들기 재료 꾸러미'],['재료','만들기 재료 꾸러미'],['키트','만들기 재료 꾸러미'],['그림책','영어 그림책'],['책','토론 도서'],['도서','토론 도서'],['악기','리듬 악기'],['스피커','블루투스 스피커'],['안경','보호 안경'],['지도','마을 지도 판'],['인형','손 인형'],['줄넘기','줄넘기'],['온습도','온습도계'],['온도','온습도계'],['소품','연극 소품 상자'],['상자','도예 도구 상자']];
-const kmIco=n=>{ n=String(n||''); const k=KM_ICO_K.find(([w])=>n.includes(w)); return KM_ICO[(k&&k[1])||'도예 도구 상자']||''; };
+const kmIco=n=>{ n=String(n||''); const k=KM_ICO_K.find(([w])=>w==='공'?/공($|[\s(])/.test(n):n.includes(w)); return KM_ICO[(k&&k[1])||'도예 도구 상자']||''; };
 const kmFc=p=>FIELD_LINE[kmField(p)]||'#8E968F';
+const kmRule=it=>it.cq?(it.rule.replace(/^-$/,'')?esc(it.rule):'교구재 목록 수량'):`${KM_BY[it.by]} ${+it.per}개`;
+/* 교구재 목록에 열이 없는 학급(같은 기관 다른 학급 칸에 합쳐 적힌 것은 뺌) */
+const kmMissOps=r=>kmSet(r.p).some(it=>it.cq)?r.ops.filter(o=>!r.col.get(o.no)&&!r.ops.some(y=>y!==o&&y.org===o.org&&r.col.get(y.no))):[];
 const kmLate=r=>r.st==='out'&&!!r.end&&dday(r.end)<0;
 const kmS=r=>r.st==='out'&&kmLate(r)?'late':r.st;   /* 보기 상태: 배부할 차례 · 쓰는 중 · 돌려받을 차례 · 끝남 */
 const KM_SL={todo:'배부할 차례',out:'쓰는 중',late:'돌려받을 차례',done:'끝남'};
 const kmMD=d=>d?d.slice(5).replace('-','/'):'';
 if(!KM.sort) KM.sort='prog';
 
-VIEWS.kitm=(el)=>{ kmDemo(); const {R,un}=kmRows(), S=kmStock(R), C={todo:0,out:0,late:0,done:0}; R.forEach(r=>C[kmS(r)]++);
+VIEWS.kitm=(el)=>{ try{ kitOpsSync(); }catch(e){} kmDemo(); const {R,un}=kmRows(), S=kmStock(R), C={todo:0,out:0,late:0,done:0}; R.forEach(r=>C[kmS(r)]++);
  const short=S.filter(s=>s.short>0);
  el.innerHTML=`<div class="kn">
   <div class="kn-hd"><span class="sp"></span><div class="kn-tabs" role="tablist" aria-label="교구 관리 보기">${[['inst','배부 · 회수',C.todo+C.late],['stock','재고',short.length],['prog','교구 구성',0]].map(([k,l,n])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${KM.tab===k}">${l}${n?`<em class="num">${n}</em>`:''}</button>`).join('')}</div></div>
@@ -7550,7 +7573,8 @@ function kmInstHTML(R,un,C,short){ const P=[...new Set(R.map(r=>r.p))], q=KM.q.t
 function kmRowHTML(r){ const set=kmSet(r.p), s=kmS(r), orgs=[...new Set(r.ops.map(o=>o.org))];
  const d=s==='todo'?(r.start?dday(r.start):null):(r.end?dday(r.end):null);
  const due=!set.length?'':s==='todo'?(d==null?'':d>0?`수업 시작 D-${d}`:d===0?'오늘 시작':'수업 중'):s==='out'?(d==null?'':d===0?'오늘 끝':`수업 끝 D-${d}`):s==='late'?`끝난 지 ${-d}일`:(r.h&&r.h.retDate?`회수 ${kmMD(r.h.retDate)}`:'다 씀');
- const chips=set.map(it=>`<span class="kn-ch" title="${esc(it.name)}${it.back?'':' (소모품)'}">${kmIco(it.name)}<b class="num">${r.h?kmN((r.h.q||{})[it.id]):kmNeed(r,it)}</b></span>`).join('');
+ const vis=set.filter(it=>(r.h?kmN((r.h.q||{})[it.id]):kmNeed(r,it))>0), CH=vis.length>7?6:7;
+ const chips=vis.slice(0,CH).map(it=>`<span class="kn-ch" title="${esc(it.name)}${it.back?'':' (소모품)'}">${kmIco(it.name)}<b class="num">${r.h?kmN((r.h.q||{})[it.id]):kmNeed(r,it)}</b></span>`).join('')+(vis.length>CH?`<span class="kn-ch more" title="${esc(vis.slice(CH).map(it=>it.name).join(', '))}"><b class="num">+${vis.length-CH}종</b></span>`:'');
  return `<article class="kn-r ${s} ${KM.sel===r.key?'kn-on':''}" data-key="${esc(r.key)}" tabindex="0" role="button" aria-pressed="${KM.sel===r.key}" aria-label="${esc(r.who.name)} ${esc(r.p)} ${KM_SL[s]} 자세히" style="--fc:${kmFc(r.p)}">
   <span class="kn-av" aria-hidden="true">${esc((r.who.name||'?').slice(0,1))}</span>
   <span class="kn-who"><b>${esc(r.who.name)}</b><small>${esc(orgs.slice(0,2).join(' · '))}${orgs.length>2?` 외 ${orgs.length-2}`:''}</small></span>
@@ -7562,7 +7586,7 @@ const kmStep=(attr,id,v,max,label)=>`<span class="kn-stp" role="group" aria-labe
 function kmPanelHTML(r){ const set=kmSet(r.p), s=kmS(r), h=r.h, orgs=[...new Set(r.ops.map(o=>o.org))];
  let mid='', foot='';
  if(!set.length){ mid=`<p class="kn-pe">이 프로그램은 교구 구성이 아직 없어요. 구성을 정하면 학급 · 학생 수에 맞춰 나눠 줄 수가 자동으로 나와요.</p>`; foot=`<button type="button" class="btn p" data-setp="${esc(r.p)}">교구 구성 정하기</button>`; }
- else if(s==='todo'){ mid=`<h3>나눠 줄 교구</h3><div class="kn-pi">${set.map(it=>`<div class="kn-it"><span class="kn-ic">${kmIco(it.name)}</span><span class="kn-in"><b>${esc(it.name)}</b><small>${KM_BY[it.by]} ${+it.per}개${it.back?'':' · 소모품'}</small></span>${kmStep('data-id',it.id,kmNeed(r,it),null,it.name+' 나눠 줄 수')}</div>`).join('')}</div>
+ else if(s==='todo'){ mid=`<h3>나눠 줄 교구</h3><div class="kn-pi">${set.map(it=>`<div class="kn-it"><span class="kn-ic">${kmIco(it.name)}</span><span class="kn-in"><b>${esc(it.name)}</b><small>${kmRule(it)}${it.back?'':' · 소모품'}</small></span>${kmStep('data-id',it.id,kmNeed(r,it),null,it.name+' 나눠 줄 수')}</div>`).join('')}</div>
    <div class="kn-pf"><label class="fld"><span>나눠 준 날</span><input type="date" id="kmD" value="${ymd(TODAY)}"></label><label class="fld"><span>메모</span><input id="kmM" placeholder="예: 택배로 보냄" autocomplete="off"></label></div>`;
   foot=`<button type="button" class="btn p" id="kmGive">배부 완료</button>`; }
  else if(s==='out'||s==='late'){ const B=set.filter(it=>it.back&&kmN((h.q||{})[it.id])>0), U=set.filter(it=>!it.back);
@@ -7576,6 +7600,7 @@ function kmPanelHTML(r){ const set=kmSet(r.p), s=kmS(r), h=r.h, orgs=[...new Set
  return `<aside class="kn-p" id="kmX" aria-labelledby="kmXT" style="--fc:${kmFc(r.p)}">
   <header><span class="kn-av" aria-hidden="true">${esc((r.who.name||'?').slice(0,1))}</span><div><b id="kmXT">${esc(r.who.name)}</b><em class="kn-pill ${s}">${set.length?KM_SL[s]:'구성 없음'}</em></div><button type="button" class="btn sm" id="kmXClose">닫기</button></header>
   <div class="kn-pp"><b>${esc(r.p)}</b><small>학급 ${r.cls} · 학생 ${r.stu}명 · ${esc(orgs.join(', '))}</small></div>
+  ${kmMissOps(r).length?`<p class="kn-pe">교구재 목록에 없는 학급이 ${kmMissOps(r).length}개 있어요(${esc([...new Set(kmMissOps(r).map(o=>o.org))].join(', '))}). 나눠 줄 수를 직접 확인해 주세요.</p>`:''}
   ${mid}<footer>${set.length&&s==='todo'?`<button type="button" class="btn ghost" data-setp="${esc(r.p)}">교구 구성 보기</button>`:''}<span class="sp"></span>${foot}</footer></aside>`; }
 
 /* 교구 구성: 프로그램 카드(분야 색 · 교구 그림) → 고르면 아래에 구성 편집 · 강사별 수량 */
@@ -7593,7 +7618,7 @@ function kmProgHTML(R,un){ const P=kmProgList(R,un); if(KM.psel&&!P.find(x=>x.p=
 /* 강사별로 나눠 줄 수량(구성을 저장하면 자동으로 계산) */
 function kmMatrixHTML(cur,rs,set){ const tot=set.map(it=>rs.reduce((s,r)=>s+(r.h?kmN((r.h.q||{})[it.id]):kmNeed(r,it)),0));
  return `<section class="card km-mx" aria-labelledby="kmMxT"><div class="card-h"><h2 id="kmMxT">강사별 나눠 줄 수량</h2><span class="km-sub">강사 ${rs.length}명 · 구성을 저장하면 학급 · 학생 수에 맞춰 자동으로 계산돼요</span></div>
-  ${rs.length?`<div class="km-tw"><table class="km-t km-mxt"><thead><tr><th>강사</th><th class="r">학급</th><th class="r">학생</th>${set.map(it=>`<th class="r" title="${esc(KM_BY[it.by]+' '+(+it.per))}">${esc(it.name)}</th>`).join('')}<th>상태</th></tr></thead>
+  ${rs.length?`<div class="km-tw"><table class="km-t km-mxt"><thead><tr><th>강사</th><th class="r">학급</th><th class="r">학생</th>${set.map(it=>`<th class="r" title="${kmRule(it)}">${esc(it.name)}</th>`).join('')}<th>상태</th></tr></thead>
   <tbody>${rs.map(r=>`<tr><th scope="row">${esc(r.who.name)}<small>${esc([...new Set(r.ops.map(o=>o.org))].slice(0,2).join(' · '))}</small></th><td class="r num">${r.cls}</td><td class="r num">${r.stu}</td>${set.map(it=>{ const n=r.h?kmN((r.h.q||{})[it.id]):kmNeed(r,it); return `<td class="r num">${n}</td>`; }).join('')}<td><span class="km-pill ${r.st}">${KM_ST[r.st][0]}</span></td></tr>`).join('')}</tbody>
   <tfoot><tr><th scope="row">합계</th><td class="r num">${rs.reduce((s,r)=>s+r.cls,0)}</td><td class="r num">${rs.reduce((s,r)=>s+r.stu,0)}</td>${tot.map(n=>`<td class="r num"><b>${n}</b></td>`).join('')}<td></td></tr></tfoot></table></div>`:'<p class="km-none">이 프로그램에 강사가 배정된 학급이 아직 없어요</p>'}</section>`; }
 /* 예시 강사: 이 프로그램에서 학급이 가장 많은 강사(없으면 학급 1 · 학생 15) */
@@ -7603,10 +7628,10 @@ const kmExTxt=(by,per,ex)=>`예: ${ex.name?esc(ex.name)+' 강사':'한 강사'}(
 const kmEdRow=(it,tot,ex)=>`<div class="km-row" data-id="${it.id}">
  <label class="km-f1"><span>교구 이름</span><input class="km-in" data-k="name" value="${esc(it.name)}" placeholder="예: 코딩 로봇 키트" autocomplete="off"></label>
  <div class="km-f2" role="group" aria-label="무엇마다 몇 개씩"><span>무엇마다 · 몇 개씩</span><div class="km-f2r"><div class="km-byg">${Object.entries(KM_BY).map(([k,l])=>`<button type="button" class="km-by" data-by="${k}" aria-pressed="${it.by===k}">${l}</button>`).join('')}</div>
-  <div class="km-perw"><input class="km-in num" data-k="per" type="number" min="0" step="0.5" inputmode="decimal" value="${+it.per||0}" aria-label="몇 개씩"><span>개씩</span></div></div></div>
+  <div class="km-perw"><input class="km-in num" data-k="per" type="number" min="0" step="any" inputmode="decimal" value="${+it.per||0}" aria-label="몇 개씩"><span>개씩</span></div></div></div>
  <div class="km-f3"><span>돌려받기</span><button type="button" class="km-tg" data-k="back" aria-pressed="${!!it.back}">${it.back?'반납':'소모'}</button></div>
  <button type="button" class="btn sm ghost km-del" aria-label="${esc(it.name||'교구')} 빼기">빼기</button>
- <p class="km-ex">${kmExTxt(it.by,it.per,ex||{name:'',cls:1,stu:15})} · 이 프로그램 전체 <b class="num km-tot">${tot}</b>개</p></div>`;
+ <p class="km-ex">${it.cq?`26겨울 교구재 목록의 학급별 수량을 그대로 써요${it.rule?` · 시트 기준 ${esc(it.rule)}`:''}`:kmExTxt(it.by,it.per,ex||{name:'',cls:1,stu:15})} · 이 프로그램 전체 <b class="num km-tot">${tot}</b>개</p></div>`;
 
 /* 재고: 소나무색 판(창고 · 강사에게 · 잃어버림) → 교구 카드(남은 높이 + 앞으로 줄 것 선) */
 if(!KM.sf) KM.sf='all';
@@ -7665,7 +7690,7 @@ function kmWire(el,body,R,un,S){ const re=()=>VIEWS.kitm(el), find=k=>R.find(r=>
   const del=tr.querySelector('.km-del'); del.onclick=()=>{ if(!del.dataset.arm){ del.dataset.arm='1'; del.textContent='한 번 더'; del.classList.add('arm'); setTimeout(()=>{ if(del.isConnected){ delete del.dataset.arm; del.textContent='빼기'; del.classList.remove('arm'); } },3000); return; } tr.remove(); tb.dataset.dirty='1'; }; };
  if(tb){ tb.querySelectorAll('.km-row').forEach(bindRow);
   $('#kmAdd',body).onclick=()=>{ $('#kmEmpty',body)?.remove(); tb.insertAdjacentHTML('beforeend',kmEdRow({id:uid(),name:'',by:'cls',per:1,back:true},0,JSON.parse(tb.dataset.ex||'{}'))); const tr=tb.lastElementChild; tr.dataset.dirty='1'; bindRow(tr); tr.querySelector('input').focus(); };
-  $('#kmSave',body).onclick=e=>{ const b=e.currentTarget; const L=[...tb.querySelectorAll('.km-row')].map(tr=>({id:tr.dataset.id,name:tr.querySelector('[data-k=name]').value.trim(),by:(tr.querySelector('.km-by[aria-pressed=true]')||{dataset:{by:'cls'}}).dataset.by,per:Math.max(0,+tr.querySelector('[data-k=per]').value||0),back:tr.querySelector('[data-k=back]').getAttribute('aria-pressed')==='true'})).filter(x=>x.name);
+  $('#kmSave',body).onclick=e=>{ const b=e.currentTarget; const L=[...tb.querySelectorAll('.km-row')].map(tr=>({id:tr.dataset.id,name:tr.querySelector('[data-k=name]').value.trim(),by:(tr.querySelector('.km-by[aria-pressed=true]')||{dataset:{by:'cls'}}).dataset.by,per:Math.max(0,+tr.querySelector('[data-k=per]').value||0),back:tr.querySelector('[data-k=back]').getAttribute('aria-pressed')==='true'})).filter(x=>x.name).map(x=>{ const o=kmSet(KM.psel).find(y=>y.id===x.id); if(!o) return x; if(['name','by','per','back'].every(k=>o[k]===x[k])) return o; return o.by===x.by&&o.per===x.per&&o.cq?{...x,cq:o.cq,rule:o.rule}:x; });   /* 이름 · 반납만 고치면 시트 수량 유지, 무엇마다 · 몇 개씩을 고치면 그 기준으로 다시 셈 */
    const dup=L.map(x=>x.name).find((n,i,a)=>a.indexOf(n)!==i); if(dup){ toast(`「${dup}」이 두 번 들어 있어요. 하나로 합쳐 주세요`); return; }
    kmSaving(b,()=>{ if(L.length) DB.kitm.set[KM.psel]=L; else delete DB.kitm.set[KM.psel]; save(`${KM.psel} 교구 구성을 저장했어요`); re(); }); }; }
  /* 재고 */
@@ -7679,7 +7704,7 @@ const kmDirty=body=>!!(body.querySelector('#kmRowsT[data-dirty],#kmRowsT .km-row
 /* 배부 · 회수 창 */
 function kmHead(r){ return `<div class="km-dh" style="--fc:${FIELD_LINE[kmField(r.p)]||'#8E968F'}"><b>${esc(r.who.name)}</b><span>${esc(r.p)}</span><small>학급 ${r.cls} · 학생 ${r.stu} · ${esc([...new Set(r.ops.map(o=>o.org))].join(', '))}</small></div>`; }
 function kmGiveDlg(r,el){ if(!r) return; const set=kmSet(r.p), h=r.h;
- openDlg('교구 배부',`${kmHead(r)}<table class="km-t km-dt"><thead><tr><th>교구</th><th class="r">계산</th><th class="r">나눠 줄 수</th></tr></thead><tbody>${set.map(it=>`<tr><th scope="row">${esc(it.name)}${it.back?'':' <em class="km-cons">소모</em>'}</th><td class="r num km-calc">${KM_BY[it.by]} ${+it.per} → ${kmNeed(r,it)}</td><td class="r"><input class="km-in num" type="number" min="0" inputmode="numeric" data-id="${it.id}" value="${h?kmN((h.q||{})[it.id]):kmNeed(r,it)}" aria-label="${esc(it.name)} 나눠 줄 수"></td></tr>`).join('')}</tbody></table>
+ openDlg('교구 배부',`${kmHead(r)}<table class="km-t km-dt"><thead><tr><th>교구</th><th class="r">계산</th><th class="r">나눠 줄 수</th></tr></thead><tbody>${set.map(it=>`<tr><th scope="row">${esc(it.name)}${it.back?'':' <em class="km-cons">소모</em>'}</th><td class="r num km-calc">${kmRule(it)} → ${kmNeed(r,it)}</td><td class="r"><input class="km-in num" type="number" min="0" inputmode="numeric" data-id="${it.id}" value="${h?kmN((h.q||{})[it.id]):kmNeed(r,it)}" aria-label="${esc(it.name)} 나눠 줄 수"></td></tr>`).join('')}</tbody></table>
   <div class="km-dr"><label class="fld"><span>배부한 날</span><input type="date" id="kmD" value="${h&&h.date||ymd(TODAY)}"></label><label class="fld w"><span>메모</span><input id="kmM" value="${esc(h&&h.memo||'')}" placeholder="예: 택배로 보냄" autocomplete="off"></label></div>`,
   `<button type="button" class="btn" id="dCancel">닫기</button><button type="button" class="btn p" id="kmGo">배부 완료</button>`);
  $('#kmGo').onclick=e=>{ const b=e.currentTarget, q={}; $('#dlgBody').querySelectorAll('[data-id]').forEach(i=>{ q[i.dataset.id]=kmN(i.value); }); const d=$('#kmD').value||ymd(TODAY);
@@ -7760,19 +7785,22 @@ function kitExpBulk(){ const P=kitProgs().filter(q=>q.cost>0).map(q=>({...q,left
   on.forEach(c=>{ const q=P[+c.dataset.i]; DB.kitExp.push({id:uid(),prog:q.p,date:d,amt:val(+c.dataset.i),desc:`${q.label} 교구 구입`,payee:V[+c.dataset.i].value.trim()||py}); });
   kitSync(); save(`교구비 지출 ${on.length}건(${n(on.reduce((t,c)=>t+val(+c.dataset.i),0))}원)을 등록했어요`); closeDlg(); kxTop(); };
  upd(); }
+let KX_BY=false;   /* 예산목록 구매 건 펼침 */
 function kxTop(first){
- const P=kitProgs(), used=kitUsed(), bud=kitBud(), pct=bud?used/bud:0, max=Math.max(1,...P.map(x=>x.cost));
+ const P=kitProgs(), rent=kitRent(), used=kitUsed()-rent, bud=kitBud(), pct=bud?used/bud:0, max=Math.max(1,...P.map(x=>x.cost)), BY=kitBuys();
  const b=$('#kxBud'); if(!b) return;
- const spent=kitExpSum(), sp=bud?spent/bud:0, E=[...(DB.kitExp||[])].sort((a,c)=>String(c.date).localeCompare(String(a.date)));
+ const spent=kitExpSum()+BY.filter(x=>x.done).reduce((t,x)=>t+(+x.amt||0),0), sp=bud?spent/bud:0, E=[...(DB.kitExp||[])].sort((a,c)=>String(c.date).localeCompare(String(a.date)));
  b.innerHTML=`<div class="card-h"><h2 id="kxBudT">교구비 예산</h2><span class="sp"></span><button type="button" class="btn sm" id="kxExpM">여러 개 한 번에</button><button type="button" class="btn p sm" id="kxExp">${ic('plus')}지출 등록</button></div>
   <div class="kx-b3"><span><small>잡아 둔 금액 (신청 합계)</small><b class="num">${n(used)}<em>원</em></b></span><span class="sp1"><small>지출한 금액</small><b class="num">${n(spent)}<em>원</em></b></span><span><small>남은 예산${bud?` (예산 ${man(bud)}원)`:''}</small><b class="num ${bud&&bud-used<0?'neg':''}">${bud?n(bud-Math.max(used,spent)):'—'}<em>원</em></b></span></div>
   <div class="meter kx-m2"><i class="pl ${pct>1?'over':''}" style="width:${first?0:Math.min(100,pct*100)}%;--w:${Math.min(100,pct*100)}%"></i><i class="dn" style="width:${first?0:Math.min(100,sp*100)}%;--w:${Math.min(100,sp*100)}%"></i></div>
   <div class="meter-l"><span><i class="kx-lg dn"></i>지출 <b>${(sp*100).toFixed(1)}%</b> · <i class="kx-lg pl"></i>잡아 둠 <b>${(pct*100).toFixed(1)}%</b></span><span>쓸 예정 <b>${won(Math.max(0,used-spent))}</b></span></div>
+  ${rent?`<p class="kx-rent">교구 렌탈 · 시설 임차 <b class="num">${n(rent)}원</b>은 시설·장비임차비로 따로 잡았어요</p>`:''}
+  ${BY.length?`<details class="kx-el kx-by"${KX_BY?' open':''}><summary class="kx-elh">예산목록 구매 건 ${BY.length}건 · ${n(BY.reduce((t,x)=>t+(+x.amt||0),0))}원</summary>${BY.map(x=>`<button type="button" class="kx-er" data-by="${DB.budget.indexOf(x)}"><span class="num">${esc(bWhen(x)||'날짜 미정')} · ${x.done?'집행 완료':'지출 예정'}${x.payee?` · ${esc(x.payee)}`:''}</span><b>${esc(x.desc)}</b><em></em><span class="num">${n(+x.amt||0)}원</span></button>`).join('')}</details>`:''}
   ${E.length?`<div class="kx-el"><div class="kx-elh">지출 등록 ${E.length}건</div>${E.slice(0,KX_EALL?999:4).map(x=>`<button type="button" class="kx-er" data-ex="${esc(x.id)}"><span class="num">${esc(String(x.date||'').slice(2).replace(/-/g,'.'))}${x.prog?` · ${esc(kitLabel(x.prog))}`:''}${x.payee?` · ${esc(x.payee)}`:''}</span><b>${esc(x.desc||'교구 구입')}</b><em>${esc(x.payee||'')}</em><span class="num">${n(+x.amt||0)}원</span></button>`).join('')}${E.length>4?`<button type="button" class="btn ghost sm" id="kxEAll">${KX_EALL?'접기':`${E.length-4}건 더 보기`}</button>`:''}</div>`:''}${bud&&used>bud?`<p class="kx-warn" role="alert">${ic('cal')}<span>교구비가 ${KIT_OPS?'재료구입비 ':''}예산보다 <b class="num">${n(used-bud)}원</b> 많아요. 예산 변경이나 학급 · 단가 조정이 필요해요.</span></p>`:''}
   <div class="fld" style="margin-top:14px"><label for="kb">교구비 예산(원)</label><input id="kb" inputmode="numeric" value="${+DB.kitBudget?n(DB.kitBudget):''}" placeholder="${bud?n(bud)+' (재료구입비)':''}" autocomplete="off"></div>`;
  $('#kb').oninput=e=>{ const v=e.target.value.replace(/[^\d]/g,''); e.target.value=v?n(+v):''; };
  $('#kb').onchange=e=>{ DB.kitBudget=+e.target.value.replace(/[^\d]/g,'')||0; save('예산을 저장했어요'); kxTop(); };
- $('#kxExp').onclick=()=>kitExpDlg(); $('#kxExpM').onclick=()=>kitExpBulk(); $$('[data-ex]',b).forEach(r=>r.onclick=()=>kitExpDlg((DB.kitExp||[]).find(x=>x.id===r.dataset.ex))); const ea=$('#kxEAll',b); if(ea) ea.onclick=()=>{ KX_EALL=!KX_EALL; kxTop(); };
+ $('#kxExp').onclick=()=>kitExpDlg(); $('#kxExpM').onclick=()=>kitExpBulk(); $$('[data-by]',b).forEach(r=>r.onclick=()=>budDialog(+r.dataset.by)); { const d=$('.kx-by',b); if(d) d.ontoggle=()=>{ KX_BY=d.open; }; } $$('[data-ex]',b).forEach(r=>r.onclick=()=>kitExpDlg((DB.kitExp||[]).find(x=>x.id===r.dataset.ex))); const ea=$('#kxEAll',b); if(ea) ea.onclick=()=>{ KX_EALL=!KX_EALL; kxTop(); };
  const L=P.filter(x=>x.cost>0).slice(0,10);
  $('#kxBars').innerHTML=L.map((x,i)=>`<button type="button" class="kx-bar ${x.p===KS.p?'on':''}" data-p="${esc(x.p)}" aria-pressed="${x.p===KS.p}"><span class="kx-bn">${esc(x.label)}</span><span class="kx-bt"><i style="width:${first?0:x.cost/max*100}%;--w:${x.cost/max*100}%;--d:${i*45}ms"></i></span><b class="num">${man(x.cost)}</b></button>`).join('')||'<p class="empty">교구비가 아직 없어요</p>';
  if(first) requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#kxBud .meter i,#kxBars i').forEach(i=>i.style.width=i.style.getPropertyValue('--w'))));
@@ -8271,7 +8299,7 @@ async function xsFromFile(f){ try{ const EJ=await xlLoad(), wb=new EJ.Workbook()
    보내는 것: 편성표(구분·비목·편성액), 비목·달별 집행 합계(쓴 돈/쓸 예정), 운영 큰 숫자 4개. 강사·학교 이름 같은 개인 정보는 보내지 않음 */
 const HUB_API=window.ICAN_HUB_API||'';
 function hubSummary(){ const grpOf=k=>{ const x=secOf(k); return x.g===x.s?x.s:`${x.g} > ${x.s}`; };
- const day=b=>{ const k=bDays(b)[0]||b.pdate||''; return /^\d{2}\.\d{2}\.\d{2}$/.test(k)?'20'+k.replace(/\./g,'-'):/^\d{4}-\d{2}-\d{2}$/.test(k)?k:''; };
+ const day=b=>{ const k=bDays(b)[0]||b.pdate||''; return /^\d{2}\.\d{2}\.\d{2}$/.test(k)?'20'+k.replace(/\./g,'-'):/^\d{4}-\d{2}-\d{2}$/.test(k)?k:b.bl&&monthKey(k)?monthKey(k)+'-01':''; };
  const G={}; DB.budget.forEach(b=>{ const d=day(b); if(!d) return; const it=bmOf(b.bm), cat=it?it.name:'편성 외', st=b.done?'done':'plan', k=[cat,d.slice(0,7),st].join('|'); const g=G[k] ||= {date:d,cat,sub:'',amount:0,status:st,n:0}; g.amount+=(+b.amt||0); g.n++; if(d<g.date) g.date=d; });
  const S=stats(DB.ops);
  return { src:'운영센터', site:location.origin+location.pathname, period:{start:DB.bplan.start||'',end:DB.bplan.end||''},
@@ -8389,7 +8417,7 @@ function bDrop(c,L){ const it=bmOf(L.bm), st=bmStat(it); const chip=document.cre
  }
 function bLog(first){ const tb=$('#bdTb'); if(!tb) return; const q=BG.q.trim();
  const L=DB.budget.map((b,i)=>({...b,i})).filter(b=>{ const it=bmOf(b.bm); if(BG.sec!=='all'&&(!it||it.sec!==BG.sec)) return false; return !q||(b.desc+b.payee+b.note+(it?it.name:'')).includes(q); });
- tb.innerHTML=L.map((b,j)=>{ const it=bmOf(b.bm), sc=it?secOf(it.sec):null; return `<tr data-i="${b.i}"><td class="num">${b.i+1}</td><td>${it?`<span class="bd-tag" style="--c:${sc.c}">${esc(it.name)}</span>`:'<span class="bd-tag no">미지정</span>'}</td><td class="num">${esc(bWhen(b))}</td><td class="wrap"><b>${esc(b.desc)}</b>${+b.ses?`<small class="bd-sesb">${b.ses}차시</small>`:''}</td><td>${esc(mask(b.payee))}</td><td class="r num">${n(b.unit)}</td><td class="r num">${n(b.cnt)}</td><td class="r num"><b>${n(b.amt)}</b></td><td><label class="ck"><input type="checkbox" data-b="${b.i}" data-k="done" ${b.done?'checked':''} ${bLocked(b)?'disabled':''} aria-label="지출 완료"><span></span></label></td><td>${esc(b.note)}</td><td class="r bd-act">${b.auto?`<a class="btn sm ghost" href="#${b.auto==='kit'?'kit':'ipay'}" data-go="${esc(b.auto)}">${b.auto==='kit'?'교구비 화면':'강사비 화면'}</a>`:`<button class="btn sm ghost" type="button" data-e="${b.i}">수정</button><button class="btn sm ghost danger" type="button" data-x="${b.i}">삭제</button>`}</td></tr>`; }).join('')||`<tr><td colspan="11" class="empty">지출 기록이 없어요</td></tr>`;
+ tb.innerHTML=L.map((b,j)=>{ const it=bmOf(b.bm), sc=it?secOf(it.sec):null; return `<tr data-i="${b.i}"><td class="num">${b.i+1}</td><td>${it?`<span class="bd-tag" style="--c:${sc.c}">${esc(it.name)}</span>`:'<span class="bd-tag no">미지정</span>'}</td><td class="num">${esc(bWhen(b))}</td><td class="wrap"><b>${esc(b.desc)}</b>${+b.ses?`<small class="bd-sesb">${b.ses}차시</small>`:''}</td><td>${esc(mask(b.payee))}</td><td class="r num">${n(b.unit)}</td><td class="r num">${n(b.cnt)}</td><td class="r num"><b>${n(b.amt)}</b></td><td><label class="ck"><input type="checkbox" data-b="${b.i}" data-k="done" ${b.done?'checked':''} ${bLocked(b)?'disabled':''} aria-label="지출 완료"><span></span></label></td><td>${esc(b.note)}</td><td class="r bd-act">${b.auto?`<a class="btn sm ghost" href="#${b.auto.startsWith('kit')?'kit':'ipay'}" data-go="${esc(b.auto)}">${b.auto.startsWith('kit')?'교구비 화면':'강사비 화면'}</a>`:`<button class="btn sm ghost" type="button" data-e="${b.i}">수정</button><button class="btn sm ghost danger" type="button" data-x="${b.i}">삭제</button>`}</td></tr>`; }).join('')||`<tr><td colspan="11" class="empty">지출 기록이 없어요</td></tr>`;
  $$('tr[data-i]',tb).forEach((r,j)=>r.animate([{opacity:0,transform:'translateX(-12px)'},{opacity:1,transform:'none'}],{duration:360,delay:Math.min(j,12)*35,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}));
  $$('[data-b]',tb).forEach(c=>c.onchange=()=>{ const b=DB.budget[c.dataset.b]; b[c.dataset.k]=c.checked; save(c.dataset.k==='done'?(c.checked?'지출 완료로 바꿨어요':'지출 예정으로 바꿨어요'):(c.checked?'서류 구비로 표시했어요':'서류 미구비로 바꿨어요')); if(c.dataset.k==='done') refresh(); });
  $$('[data-e]',tb).forEach(x=>x.onclick=()=>budDialog(+x.dataset.e)); $$('[data-vc]',tb).forEach(x=>x.onclick=()=>vchDialog(+x.dataset.vc));
@@ -8466,7 +8494,7 @@ function bMonthOpen(k,src){ if($('#bmW')) return; const first=bMonthsList()[0], 
  const close=()=>{ $('#bmDim').animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}); sh.animate([{transform:'none'},{transform:'translateX(105%)'}],{duration:320,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'}).onfinish=()=>{ kill(); src&&src.focus({preventScroll:true}); }; };
  $('#bmX').onclick=close; $('#bmDim').onclick=close; w.onkeydown=e=>{ if(e.key==='Escape'&&!$('#dlg').open) close(); };
  $('#moAdd').onclick=()=>{ kill(); budDialog(null,null,dFmt(new Date(+k.slice(0,4),+k.slice(5)-1,1))); };
- $$('[data-e]',sh).forEach(b=>b.onclick=()=>{ kill(); const a=b.dataset.auto; if(a){ if(a.startsWith('ipay:')) IP.m=a.slice(5); location.hash=a==='kit'?'kit':'ipay'; } else budDialog(+b.dataset.e); });
+ $$('[data-e]',sh).forEach(b=>b.onclick=()=>{ kill(); const a=b.dataset.auto; if(a){ if(a.startsWith('ipay:')) IP.m=a.slice(5); location.hash=a.startsWith('kit')?'kit':'ipay'; } else budDialog(+b.dataset.e); });
  setTimeout(()=>$('#bmX').focus({preventScroll:true}),60); }
 /* 비목 상세: 카드에서 오른쪽 시트가 펼쳐짐 */
 function bmOpen(id,src){ const it=bmOf(id); if(!it||$('#bmW')) return; const st=bmStat(it), sc=secOf(it.sec), stt=bState(st.pct);
@@ -8495,7 +8523,7 @@ function bmOpen(id,src){ const it=bmOf(id); if(!it||$('#bmW')) return; const st=
 addEventListener('hashchange',()=>{ if($('#bmW')){ $('#bmW').remove(); document.body.classList.remove('opc-on'); } });
 function bmOptions(sel){ return BSEC.map(s=>`<optgroup label="${esc(s.s)}">${DB.bplan.items.filter(x=>x.sec===s.k).map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')+`<option value="" ${!sel?'selected':''}>비목 미지정</option>`; }
 function budDialog(i,bm,when){
- if(i!=null&&DB.budget[i]&&DB.budget[i].auto){ const a=DB.budget[i].auto; if(a.startsWith('ipay:')) IP.m=a.slice(5); location.hash=a==='kit'?'kit':'ipay'; return; }
+ if(i!=null&&DB.budget[i]&&DB.budget[i].auto){ const a=DB.budget[i].auto; if(a.startsWith('ipay:')) IP.m=a.slice(5); location.hash=a.startsWith('kit')?'kit':'ipay'; return; }
  const isNew=i==null, b=isNew?{bm:bm||'',item:'',when:when||'',days:when?[when]:[],desc:'',payee:'',unit:0,cnt:1,ses:0,amt:0,paid:'',doc:false,done:false,note:''}:DB.budget[i];
  openDlg(isNew?'지출 등록':'지출 수정',`<div class="grid2"><div class="fld"><label for="b-bm">비목</label><select id="b-bm">${bmOptions(b.bm)}</select></div><div class="fld"><label for="b-when">사용 날짜 <small>여러 날 고를 수 있어요</small></label><input id="b-when" placeholder="날짜를 고르세요…" autocomplete="off"></div></div>
   <div class="fld"><label for="b-desc">주요 내용</label><input id="b-desc" value="${esc(b.desc)}" autocomplete="off"></div>
@@ -8693,12 +8721,17 @@ function ipaySync(){
 const kitExpSum=()=>(DB.kitExp||[]).reduce((t,x)=>t+(+x.amt||0),0);
 function kitSync(){ kitOpsSync(); DB.kitExp=DB.kitExp||[];
  const ids=new Set(DB.kitExp.map(x=>'kitx:'+x.id)); DB.budget=DB.budget.filter(b=>!String(b.auto||'').startsWith('kitx:')||ids.has(b.auto));
- DB.kitExp.forEach(x=>{ const k='kitx:'+x.id, d=new Date(x.date), v={auto:k,bm:'sup-mat',item:'재료구입비',when:isNaN(d)?'':dFmt(d),desc:`교구비 지출 · ${x.desc||'교구 구입'}`,payee:x.payee||'',unit:+x.amt||0,cnt:1,amt:+x.amt||0,done:true,note:'교구비 화면에서 지출 등록'};
+ const rentBm=bmOf('sup-rent')?'sup-rent':'sup-mat', bmX=x=>kitRentP(x.prog)?rentBm:'sup-mat', nmOf=id=>(bmOf(id)||{}).name||'재료구입비';
+ DB.kitExp.forEach(x=>{ const k='kitx:'+x.id, d=new Date(x.date), v={auto:k,bm:bmX(x),item:nmOf(bmX(x)),when:isNaN(d)?'':dFmt(d),desc:`교구비 지출 · ${x.desc||'교구 구입'}`,payee:x.payee||'',unit:+x.amt||0,cnt:1,amt:+x.amt||0,done:true,note:'교구비 화면에서 지출 등록'};
   const b=DB.budget.find(y=>y.auto===k); if(b) Object.assign(b,v); else DB.budget.push({...v,paid:'',doc:false}); });
- const tot=Math.max(0,kitUsed()-kitExpSum()); let b=DB.budget.find(x=>x.auto==='kit');
- if(!tot){ if(b) DB.budget.splice(DB.budget.indexOf(b),1); return; }
- const v={auto:'kit',bm:'sup-mat',item:'재료구입비',when:b&&b.when||'27.01.',desc:`교구비 잡아 둔 예산 (신청 ${DB.kit.length}건${DB.kitExp.length?` · 지출 ${DB.kitExp.length}건 뺌`:''})`,payee:'',unit:tot,cnt:1,amt:tot,done:false,note:'교구비 화면에서 연동 · 지출 등록 전'};
- if(b) Object.assign(b,v); else DB.budget.push({...v,paid:'',doc:false,done:false}); }
+ /* 잡아 둔 예산 = 교구비 합계 − 지출 등록 − 예산목록에 따로 있는 구매 건(두 번 세지 않게). 교구 렌탈 · 시설 임차는 시설 · 장비임차비로 따로 */
+ const expR=DB.kitExp.filter(x=>kitRentP(x.prog)).reduce((t,x)=>t+(+x.amt||0),0), B=kitBuys(), buy=B.reduce((t,b)=>t+(+b.amt||0),0), rent=kitRent();
+ const hold=(auto,bm,tot,desc)=>{ tot=Math.max(0,Math.round(tot)); let b=DB.budget.find(x=>x.auto===auto); if(!tot){ if(b) DB.budget.splice(DB.budget.indexOf(b),1); return; }
+  const v={auto,bm,item:nmOf(bm),when:b&&b.when||'27.01.',desc,payee:'',unit:tot,cnt:1,amt:tot,done:false,note:'교구비 화면에서 연동 · 지출 등록 전'};
+  if(b) Object.assign(b,v); else DB.budget.push({...v,paid:'',doc:false,done:false}); };
+ const cut=[DB.kitExp.length?`지출 ${DB.kitExp.length}건`:'',B.length?`예산목록 구매 ${B.length}건`:''].filter(Boolean).join(' · ');
+ hold('kit','sup-mat',kitUsed()-rent-(kitExpSum()-expR)-buy,`교구비 잡아 둔 예산 (신청 ${DB.kit.length}건${cut?` · ${cut} 뺌`:''})`);
+ hold('kit:rent',rentBm,rent-expR,'교구 렌탈 · 시설 임차 잡아 둔 예산'); }
 let ipT=0; function ipSave(msg){ ipaySync(); save(msg); }
 /* ── 강사 수업 기록 연동: 강사 지원센터 「강의 후 서류 제출」의 수업 날짜·시간 → 수업 일정(학급 날짜)·강사비 지급 ──
    같은 강사·학교·프로그램·달에 기록이 여러 번이면 가장 늦게 낸 기록을 씀. 기록한 달은 매칭 시트가 다시 덮어쓰지 않음 */
@@ -9614,7 +9647,7 @@ function rpNeed(m){ const L=[];
  const R=DB.ipay.months[m]||[]; const g=new Map(); R.forEach(r=>{ const k=`${r.role}|${r.unit}`, x=g.get(k)||{role:r.role,unit:+r.unit||0,ses:0,ppl:new Set()}; x.ses+=ipSes(r); if(r.name) x.ppl.add(r.name); g.set(k,x); });
  const ip=BIZ.instPay===false?[]:[...g.values()].sort((a,b)=>a.role.localeCompare(b.role)).map(x=>({item:'강사비',sub:x.role,basis:`${n(x.unit)}원 × ${n(x.ses)}차시${x.ppl.size?` (${x.ppl.size}명)`:''}`,amt:x.unit*x.ses}));
  L.push(...ip);
- DB.budget.filter(b=>bMonth(b)===m&&!String(b.auto||'').startsWith('ipay:')).forEach(b=>{ const it=bmOf(b.bm); L.push({item:it?it.name:'미지정',sub:b.desc,basis:+b.unit&&+b.cnt?(+b.ses?`${n(b.unit)}원 × ${b.ses}차시 × ${b.cnt}명`:`${n(b.unit)}원 × ${b.cnt}${b.auto==='kit'?'식':'회'}`):'',amt:+b.amt||0,bm:b.bm}); });
+ DB.budget.filter(b=>bMonth(b)===m&&!String(b.auto||'').startsWith('ipay:')).forEach(b=>{ const it=bmOf(b.bm); L.push({item:it?it.name:'미지정',sub:b.desc,basis:+b.unit&&+b.cnt?(+b.ses?`${n(b.unit)}원 × ${b.ses}차시 × ${b.cnt}명`:`${n(b.unit)}원 × ${b.cnt}${/^kit(:rent)?$/.test(b.auto||'')?'식':'회'}`):'',amt:+b.amt||0,bm:b.bm}); });
  return L; }
 function rpExec(m){ return DB.bplan.items.filter(it=>+it.amt>0).map(it=>{ const L=DB.budget.filter(b=>b.bm===it.id), cum=L.filter(b=>bMonth(b)&&bMonth(b)<m).reduce((s,b)=>s+(+b.amt||0),0), plan=L.filter(b=>bMonth(b)===m).reduce((s,b)=>s+(+b.amt||0),0), [ac,sm]=acctOf(it.id); return {it,ac,sm,amt:+it.amt,cum,left:+it.amt-cum,plan}; }); }
 /* 현장 사진: 이 컴퓨터 브라우저(IndexedDB)에 따로 보관 */
@@ -9953,9 +9986,10 @@ const pdOfMonth=(y,mo)=>{ const last=new Date(y,mo+1,0).getDate(); return [...ne
 /* 쓴 날(k) 다음에 오는 가장 가까운 지출일. 지출일이 없으면 쓴 날 그대로 */
 const prDate=(m,k)=>{ if(!k) return ''; if(m==='법인카드'&&+DB.cardDay){ const y=+k.slice(0,4), mo=+k.slice(5,7), last=new Date(y,mo+1,0).getDate(), cd=+DB.cardDay; return ymd(new Date(y,mo,Math.min(cd>=32?last:cd,last))); } if(!DB.payDays.length) return k; const y=+k.slice(0,4), mo=+k.slice(5,7)-1, dd=+k.slice(8,10); const a=pdOfMonth(y,mo).find(d=>d>=dd); if(a) return ymd(new Date(y,mo,a)); return ymd(new Date(y,mo+1,pdOfMonth(y,mo+1)[0])); };
 
-function payDateOf(b){ if(b.pdate) return {k:b2k(b.pdate),auto:false}; const m=bMethod(b), d=bDays(b).map(b2k).filter(Boolean).sort()[0]||b2k(b.when); const k=prDate(m,d); return k?{k,auto:true}:null; }
+const monOnly=v=>/^\s*\d{2,4}\D+\d{1,2}\D*$/.test(String(v||''));   /* 'YY.MM.' = 달까지만 정해진 날짜. 달력에서는 그 달 합계에만 넣고(YYYY-MM-00) 날짜 칸에는 안 넣음 */
+function payDateOf(b){ if(b.pdate) return monOnly(b.pdate)?{k:prDate('',b2k(b.pdate)),auto:true}:{k:b2k(b.pdate),auto:false}; const m=bMethod(b), d=bDays(b).map(b2k).filter(Boolean).sort()[0]||b2k(b.when); const k=prDate(m,d); return k?{k,auto:true}:null; }
 function xcFeed(){ const F={}; const add=(k,x)=>{ if(!k) return; (F[k]=F[k]||[]).push(x); };
- DB.budget.forEach((b,i)=>{ if(String(b.auto||'').startsWith('ipay:')) return; const it=bmOf(b.bm), sc=it?secOf(it.sec):null, days=bDays(b).map(b2k).filter(Boolean), amt=+b.amt||0, per=days.length?Math.round(amt/days.length):amt;
+ DB.budget.forEach((b,i)=>{ if(String(b.auto||'').startsWith('ipay:')) return; const it=bmOf(b.bm), sc=it?secOf(it.sec):null, days=bDays(b).map(v=>monOnly(v)?monthKey(v)+'-00':b2k(v)).filter(Boolean), amt=+b.amt||0, per=days.length?Math.round(amt/days.length):amt;
   if(days.length) days.forEach(k=>add(k,{t:'use',i,title:b.desc,item:it?it.name:'미지정',c:sc?sc.c:'#8A93A6',amt:per,full:amt,done:!!b.done,multi:days.length}));
   const pd=payDateOf(b); if(pd&&pd.k) add(pd.k,{t:'pay',i,title:b.desc,item:it?it.name:'미지정',c:'#E08A00',amt,done:!!b.done,auto:pd.auto,meth:bMethod(b)}); });
  const ipr=DB.payRule['인건비(원천징수)']||{off:1,day:10};
@@ -9982,7 +10016,7 @@ VIEWS.vouch=(el)=>{
     <button class="btn sm" type="button" id="xcSt">${ic('plus')}팀 일정</button><button class="btn sm" type="button" id="xcEv">${ic('plus')}행사</button><button class="btn a sm" type="button" id="xcAdd">${ic('plus')}지출</button></div>
     <div class="xc-lys">${lay('use','쓴 날','u')}${lay('pay','지급일','p')}${lay('staff','팀 일정','s')}${lay('ev','행사','e')}<span class="sp"></span><span class="xc-rules"><span><i class="pd-dot"></i>지출일 ${DB.payDays.length?'매달 '+DB.payDays.map(pdLabel).join(' · '):'없음'}</span>${+DB.cardDay?`<span><i class="pd-dot cd"></i>법인카드 다음 달 ${pdLabel(+DB.cardDay)}</span>`:''}<span class="pd-from">${payLocked()?'현황 센터에서 정함':'현황 센터와 연결하면 받아 와요'}</span></span></div>
     <div class="xc-w">${'일월화수목금토'.split('').map((x,i)=>`<span class="${i===0?'sun':i===6?'sat':''}">${x}</span>`).join('')}<span class="wk">합계</span></div>
-    <div class="xc-g">${cells}</div></section>
+    <div class="xc-g">${cells}</div>${(U=>U.length?`<p class="xc-und">쓸 날짜가 정해지지 않은 지출 <b class="num">${U.length}건 · ${n(U.reduce((t,x)=>t+x.amt,0))}원</b>은 ${mm}월 사용 금액에만 넣었어요</p>`:'')(F[XC.ym+'-00']||[])}</section>
    <aside class="card xc-side" id="xcSide"></aside></div></div>`;
  const side=()=>{ const k=XC.sel, M=F[k]||[], S=SD[k]||[], E=EV[k]||[], d=dt(k), tot=M.reduce((s,x)=>s+x.amt,0), box=$('#xcSide');
   box.innerHTML=`<div class="xc-sh"><small>${d.getFullYear()}년 ${d.getMonth()+1}월</small><h3><b class="num">${d.getDate()}</b>일 ${WDN[d.getDay()]}요일</h3><span class="xc-st num">${tot?n(tot)+'원':'지출 없음'}</span></div>
@@ -11184,7 +11218,7 @@ function schPaint(first){ const inl=SCH.inline&&$('#snSch'), w=inl||$('#schSh');
 /* ───────── 추천 강사: 운영현황 프로그램 칸에서 이 학급에 맞는 확정 강사를 점수로 고름 ─────────
    소외지역형이라 지역이 가장 큼. 지역 30 · 분야/프로그램 20 · 면접 15 · 고르게 배정 15 · 경력 10 · 서류 10.
    면접 기록이 없으면 면접을 빼고 나머지 85점을 100점으로 바꿔 셈(규정 보완안 10번과 같은 결측 처리).
-   같은 요일 · 시간에 다른 수업이 있거나, 다른 지역에서만 활동하고 원거리도 어려우면 추천에서 빼고 이유를 보여 줌 */
+   같은 요일 · 시간에 다른 수업이 있거나, 다른 지역에서만 활동하고 원거리도 어려우면 추천에서 빼고 「제외」 인원수만 보여 줌(이름은 나열하지 않음) */
 const REC_W=[['area','지역',30,'#1D9E75'],['fit','분야',20,'#4F86B5'],['iv','면접',15,'#8E7CC0'],['fair','고르게',15,'#C99A2E'],['yrs','경력',10,'#D9845F'],['doc','서류',10,'#4F7DA3']];
 const recEul=w=>{ const c=String(w||'').charCodeAt(String(w||'').length-1)-0xAC00; return c>=0&&c<11172&&c%28?'을':'를'; };
 /* 시 · 군 이웃: 지도(GEO) 경계선이 맞닿은 곳. 처음 한 번만 셈 */
@@ -11211,8 +11245,8 @@ function recFor(g){ const o=g.ops[0], h=g.hub, mine=new Set(g.ops.map(x=>x.id||x
  const pool=(DB.insts||[]).filter(x=>x.status==='확정'&&!on.has(x.id)), C=[], X=[];
  pool.forEach(x=>{ const R=isRgs(x.area), same=R.filter(r=>SA.includes(r)), nb=R.filter(r=>near.has(r)), g0=asgOf(x), docs=isDocN(x,'강의 전'), yrs=+x.years||0, iv=x.ivs&&isFinite(x.ivs.s)?x.ivs:null;
   const cl=g0.L.filter(y=>!mine.has(y.id||y.no)).map(y=>({y,c:recClash(slot,recSlots(y))})).find(z=>z.c);
-  if(cl){ X.push({x,why:'시간 겹침',t:`${cl.c.d} ${recHM(cl.c.a)} ${cl.y.org||''} 수업`}); return; }
-  if(R.length&&!same.length&&!nb.length&&!x.rural){ X.push({x,why:'지역 맞지 않음',t:`${R.join(', ')}에서만 활동 · 원거리 어려움`}); return; }
+  if(cl){ X.push(x); return; }
+  if(R.length&&!same.length&&!nb.length&&!x.rural){ X.push(x); return; }
   const P=[x.p1,x.p2].includes(o.prog), F=(x.fields||[]).includes(o.field);
   const S={area:same.length?1:nb.length?.6:!R.length?.15:x.rural?.25:0,fit:P?1:F?.65:0,iv:iv?Math.min(1,iv.s/100):null,fair:Math.max(0,1-g0.n/4),yrs:Math.min(1,yrs/8),doc:docT?docs/docT:0};
   const use=REC_W.filter(([k])=>S[k]!=null), W=use.reduce((a,[,,w])=>a+w,0), pts={}; use.forEach(([k,,w])=>{ pts[k]=S[k]*w*100/W; });
@@ -11255,8 +11289,7 @@ function recHTML(g){ const r=recFor(g), top=r.C.slice(0,3);
    <tr><td>서류</td><td class="r num">10</td><td>강의 전 서류 낸 비율</td></tr>
    <tr><td colspan="3">빼는 강사: 같은 요일 · 시간에 다른 수업이 있는 강사, 다른 지역에서만 활동하고 원거리도 어려운 강사</td></tr></tbody></table></div>
   <div class="rc-sum"><p>${recSummary(r)}</p><div class="rc-kp"><div><b class="num">${r.C.length}</b><span>후보</span></div><div><b class="num">${r.local.length}</b><span>같은 시 · 군</span></div><div class="${r.X.length?'w':''}"><b class="num">${r.X.length}</b><span>제외</span></div></div></div>
-  ${top.length?`<div class="rc-g">${top.map(card).join('')}</div>`:''}
-  ${r.X.length?`<p class="rc-ex">${[...new Set(r.X.map(z=>z.why))].map(k=>`<span><b>${k}</b> ${r.X.filter(z=>z.why===k).map(z=>`${esc(z.x.name)} · ${esc(z.t)}`).join(' / ')}</span>`).join('')}</p>`:''}</section>`; }
+  ${top.length?`<div class="rc-g">${top.map(card).join('')}</div>`:''}</section>`; }
 function recBind(d,ctx){ const b=$('#rcWhy',d), R=$('#rcRule',d); if(b&&R) b.onclick=()=>{ R.hidden=!R.hidden; b.setAttribute('aria-expanded',String(!R.hidden)); };
  $$('[data-rec]',d).forEach(btn=>btn.onclick=()=>{ const x=instById(btn.dataset.rec); if(!x) return; btn.disabled=true; btn.textContent='배정 중…'; setTimeout(()=>ctx.pick(x,btn.dataset.as),120); }); }
 /* 프로그램 카드 → 카드 줄 바로 아래에 펼쳐 보기 (자세한 내용 + 강사 배정). 같은 카드를 다시 누르면 접힘. keep = 다시 그릴 때 움직임 없이 그대로 */
@@ -11631,6 +11664,11 @@ const COOKIE_SVG=`<svg viewBox="0 0 320 240" aria-hidden="true" class="fc-svg">
   <circle cx="252" cy="142" r="3.5" fill="#BE7629"/><circle cx="240" cy="156" r="3" fill="#BE7629"/></g>
  <g class="fc-tab"><path d="M178 150l92 22-8 36-92-22z" fill="#fff" stroke="#7A4A1E" stroke-width="4" stroke-linejoin="round"/><path d="M188 164l60 14M184 178l48 11" stroke="#C9CED6" stroke-width="3" stroke-linecap="round"/></g>
 </svg>`;
+/* 하루 한 번: 그날 처음 로그인할 때만 띄움. 사람마다 마지막으로 본 날짜를 이 브라우저에 적어 두고, 날짜가 바뀌면(자정) 다시 뜸 */
+const FC_DAY='ivac-ops-fc-day';
+function fortuneDaily(name){ const today=ymd(new Date()), seen=store.get(FC_DAY)||{};
+ if(seen[name]===today){ $('#main')?.focus({preventScroll:true}); return; }
+ store.set(FC_DAY,{...seen,[name]:today}); fortuneShow(name); }
 function fortuneShow(name){
  if($('#fcW')) return; const msg=fcMsg(name), lucky=fcLucky(name), d=new Date(), WD='일월화수목금토';
  const wk=WX.real||WX.kind, wx=wk&&WX.live?`${WX_LOC.name} ${WX_LABEL[wk]} ${WX.t}°`:'';
@@ -11724,7 +11762,20 @@ function taskSeed(){ const T=window.ICAN_TASKS; DB.mig=DB.mig||{}; if(!T||!Array
  const has=new Set(DB.tasks.map(t=>`${t.title}|${t.detail||''}`)); let no=Math.max(0,...DB.tasks.map(t=>+t.no||0)), add=0;
  T.items.forEach(([title,detail,due,owner,done,memo])=>{ if(has.has(`${title}|${detail||''}`)) return; DB.tasks.push({no:++no,title,detail:detail||'',due:due||'',owner:owner||'',done:!!done,memo:memo||''}); add++; });
  DB.mig.taskSeed=T.ver; return add||-1; }
-function enter(name){ try{ vacPurge(); }catch(e){} try{ const n=taskSeed(); if(n) save(n>0?`업무 체크리스트 ${n}건을 넣었어요`:undefined); }catch(e){} try{ kindDemo(); kindDemoSpend(); }catch(e){} try{ if(!DB.mig||!DB.mig.proc){ DB.mig=DB.mig||{}; DB.mig.proc=1; save(); } }catch(e){} try{ if(planMig()) save('예산 편성표(세부 줄)를 반영했어요'); }catch(e){} $('#login').hidden=true; $('#app').hidden=false; $('#meName').textContent=name; $('#meAv').textContent=name.slice(0,1); $('#meAv').style.background=personColor?personColor(name):''; $('#toDoc').href=window.ICAN_HUB_SITE||'https://hoseoican.github.io/ican-center/'; /* 로그인하면 항상 현황 요약부터 */ history.replaceState(null,'',location.pathname+location.search+'#dash'); for(const k in NAVOPEN) delete NAVOPEN[k]; route(); setTimeout(()=>ntPaint(true),900); if(CONFIG.API_URL){ hubPull(); setInterval(()=>{ if(!document.hidden) hubPull(); },30000); addEventListener('focus',()=>{ if(!document.hidden){ hubPull(); mtAuto(); xsAuto(); irAuto(); } }); setTimeout(()=>mtAuto(true),3500); { const hf=()=>{ if(hsKey()&&!document.hidden) hsFetch(); }; setTimeout(hf,7000); setInterval(hf,600000); } setInterval(()=>{ if(!document.hidden) mtAuto(true); },180000); setTimeout(()=>xsAuto(true),5000); setInterval(()=>{ if(!document.hidden) xsAuto(true); },180000); setTimeout(()=>irAuto(true),6500); setInterval(()=>{ if(!document.hidden) irAuto(true); },180000); } }
+/* 예산목록 넣기(config ICAN_SPEND = {ver, items:[[번호, 비목 id, 세부 항목, 날짜, 주요 내용, 대상, 단가, 횟수, 금액, 지출일, 비고, 교구 구매]]}).
+   모두 지출 예정으로 넣음. 이미 적어 둔 같은 지출은 건너뛰고, ver가 바뀌면 화면에서 고치지 않은 줄만 새 값으로 바꿈. 화면에서 지운 줄은 다시 넣지 않음. 마감한 달은 건드리지 않음 */
+function spendSeed(){ const T=window.ICAN_SPEND; DB.mig=DB.mig||{}; if(!T||!Array.isArray(T.items)||DB.mig.spendSeed===T.ver) return null;
+ const seen=new Set(DB.mig.spendIds||[]), old=DB.budget.filter(b=>!b.auto&&!b.bl), hit=new Set(), K=['bm','when','desc','payee','unit','cnt','amt','pdate','note'], sig=b=>JSON.stringify(K.map(k=>b[k]??'')), t0=v=>String(v||'').replace(/\s/g,''), out={add:0,upd:0,same:0,lock:0};
+ T.items.forEach(([no,bm,sub,when,desc,payee,unit,cnt,amt,pdate,memo,kit])=>{ const it=bmOf(bm); if(!it) return; const id='bl'+no, full=/\d\D+\d+\D+\d/.test(when);
+  const v={bm,item:it.name,when,days:full?[when]:[],desc,payee:payee||'',unit:+unit||0,cnt:+cnt||0,ses:0,amt:+amt||0,pdate:pdate||'',note:[(String(sub).match(/\(([^)]+)\)/)||[])[1]||'',memo].filter(Boolean).join(' · ')};
+  const b=DB.budget.find(x=>x.bl===id); if(isClosed(monthKey(when))){ if(!b) out.lock++; return; }
+  if(b){ if(!b.done&&b.bl0===sig(b)&&sig(v)!==sig(b)){ Object.assign(b,v); b.bl0=sig(b); out.upd++; } if(kit) b.kit=1; return; }
+  if(seen.has(id)) return; seen.add(id);
+  const dup=v.amt&&old.find(x=>!hit.has(x)&&x.bm===bm&&+x.amt===v.amt&&(t0(x.desc)===t0(desc)||(payee&&t0(x.payee)===t0(payee)))); if(dup){ hit.add(dup); dup.bl=id; if(kit) dup.kit=1; out.same++; return; }
+  DB.budget.push({...v,method:'',paid:'',doc:false,done:false,evid:[],bl:id,bl0:sig(v),...(kit?{kit:1}:{})}); out.add++; });
+ DB.mig.spendIds=[...seen]; if(!out.lock) DB.mig.spendSeed=T.ver; bMigrate(); try{ kitSync(); }catch(e){} return out; }
+function enter(name){ try{ vacPurge(); }catch(e){} try{ const n=taskSeed(); if(n) save(n>0?`업무 체크리스트 ${n}건을 넣었어요`:undefined); }catch(e){} try{ kindDemo(); kindDemoSpend(); }catch(e){} try{ if(!DB.mig||!DB.mig.proc){ DB.mig=DB.mig||{}; DB.mig.proc=1; save(); } }catch(e){} try{ if(planMig()) save('예산 편성표(세부 줄)를 반영했어요'); }catch(e){}
+ try{ const k=kmSeed(), o=spendSeed(); if(k&&!o) kitSync(); if(k||o){ const m=[k?`교구 관리에 교구 ${k}종`:'',o&&o.add?`예산 현황에 지출 예정 ${o.add}건`:'',o&&o.upd?`바뀐 지출 ${o.upd}건`:''].filter(Boolean).join(', '); save(m?`${m}을 반영했어요`:undefined); } }catch(e){ console.error(e); } $('#login').hidden=true; $('#app').hidden=false; $('#meName').textContent=name; $('#meAv').textContent=name.slice(0,1); $('#meAv').style.background=personColor?personColor(name):''; $('#toDoc').href=window.ICAN_HUB_SITE||'https://hoseoican.github.io/ican-center/'; /* 로그인하면 항상 현황 요약부터 */ history.replaceState(null,'',location.pathname+location.search+'#dash'); for(const k in NAVOPEN) delete NAVOPEN[k]; route(); setTimeout(()=>ntPaint(true),900); if(CONFIG.API_URL){ hubPull(); setInterval(()=>{ if(!document.hidden) hubPull(); },30000); addEventListener('focus',()=>{ if(!document.hidden){ hubPull(); mtAuto(); xsAuto(); irAuto(); } }); setTimeout(()=>mtAuto(true),3500); { const hf=()=>{ if(hsKey()&&!document.hidden) hsFetch(); }; setTimeout(hf,7000); setInterval(hf,600000); } setInterval(()=>{ if(!document.hidden) mtAuto(true); },180000); setTimeout(()=>xsAuto(true),5000); setInterval(()=>{ if(!document.hidden) xsAuto(true); },180000); setTimeout(()=>irAuto(true),6500); setInterval(()=>{ if(!document.hidden) irAuto(true); },180000); } }
 $('#lgForm').onsubmit=async e=>{ e.preventDefault(); const name=$('#lgName').value.trim(), pw=$('#lgPw').value, err=$('#lgErr');
  let ok=false;
  if(LIVE){ const b=$('#lgForm button[type=submit]'); if(b){ b.disabled=true; b.dataset.l=b.textContent; b.textContent='확인하는 중…'; }
@@ -11736,7 +11787,7 @@ $('#lgForm').onsubmit=async e=>{ e.preventDefault(); const name=$('#lgName').val
   } else { err.textContent=j&&j.error==='LOCKED'?'비밀번호를 여러 번 틀려서 10분 동안 막혔어요. 잠시 뒤 다시 해 주세요.':j?'운영진 이름 또는 비밀번호가 맞지 않아요.':'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'; const c=$('#lgForm'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; } }
  else ok=CONFIG.STAFF.includes(name)&&pw===CONFIG.DEMO_PW;
  if(!ok){ err.textContent=!name||!pw?'이름과 비밀번호를 모두 적어 주세요.':'운영진 이름 또는 비밀번호가 맞지 않아요.'; const c=$('#lgForm'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); return; }
- try{ sessionStorage.setItem('ivac-ops-user',name); }catch(e){} enter(name); setTimeout(()=>fortuneShow(name),250); };
+ try{ sessionStorage.setItem('ivac-ops-user',name); }catch(e){} enter(name); setTimeout(()=>fortuneDaily(name),250); };
 $('#ntBtn').onclick=ntOpen; $('#meBtn').onclick=meToggle; $('#ntBtn').addEventListener('keydown',e=>{ if(e.key==='Escape') ntClose(); });
 $('#logout').onclick=()=>{ $('#meMenu').hidden=true; try{ sessionStorage.removeItem('ivac-ops-user'); sessionStorage.removeItem('ivac-ops-token'); }catch(e){} $('#app').hidden=true; $('#login').hidden=false; $('#lgPw').value=''; wxInit(); $('#lgName').focus(); };
 addEventListener('hashchange',()=>{ if(!$('#app').hidden){ route(); $('#main').focus({preventScroll:true}); scrollTo(0,0); } });
@@ -11744,7 +11795,7 @@ $('#wxChip').onclick=wxCycle; wxInit();
 addEventListener('beforeunload',e=>{ if(LIVE&&(LV.dirty||LV.busy)){ livePush(); e.preventDefault(); e.returnValue=''; } });
 let who=null; try{ who=sessionStorage.getItem('ivac-ops-user'); }catch(e){}
 if(LIVE&&!liveToken()) who=null;
-if(who){ enter(who); try{ if(sessionStorage.getItem('ivac-ops-fortune')){ sessionStorage.removeItem('ivac-ops-fortune'); setTimeout(()=>fortuneShow(who),400); } }catch(e){} } else $('#lgName').focus();
+if(who){ enter(who); try{ if(sessionStorage.getItem('ivac-ops-fortune')){ sessionStorage.removeItem('ivac-ops-fortune'); setTimeout(()=>fortuneDaily(who),400); } }catch(e){} } else $('#lgName').focus();
 </script>
 <script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
